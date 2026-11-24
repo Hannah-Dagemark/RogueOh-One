@@ -52,7 +52,7 @@ public final class GameModel {
     private void initSystems() {
         // Order here is the order systems are executed in.
         new ResistanceSystem();
-        new HealthSystem();
+        new HealthSystem(eventBus);
         new PhysicsSystem();
         new TrackingBehaviourSystem();
         new HuntBehaviourSystem();
