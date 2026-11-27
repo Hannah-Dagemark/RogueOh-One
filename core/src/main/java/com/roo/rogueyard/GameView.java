@@ -3,6 +3,7 @@ package com.roo.rogueyard;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.roo.rogueyard.render.GameRenderable;
 import com.roo.rogueyard.render.GameRenderableFactory;
+import com.roo.rogueyard.render.GameRenderableMap;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.game.GameModel;
 import com.roo.rogueyard.shared.game.event.CreateVisualMapEvent;
@@ -21,13 +22,15 @@ public class GameView {
     private final GameRenderableFactory renderableFactory;
 
 
-    private final Map<Entity, GameRenderable> renderables = new HashMap<>();
+    private final Map<Entity, GameRenderable> renderableEntities = new HashMap<>();
+    private final GameRenderableMap currentMap;
 
     public final Consumer<CreateVisualEvent> createVisualListener = this::onCreateVisualEvent;
     public final Consumer<CreateVisualMapEvent> createVisualMapListener = this::onCreateVisualMapEvent;
     public final Consumer<DestroyVisualEvent> destroyVisualListener = this::onDestroyVisualEvent;
 
     public GameView(GameModel model) {
+        currentMap = new GameRenderableMap();
         batch = new SpriteBatch();
         renderableFactory = new GameRenderableFactory();
     }
@@ -37,8 +40,8 @@ public class GameView {
      */
     public void render(float deltaTime) {
         batch.begin();
-        for (var renderable : renderables.values()) {
-            renderable.draw(batch);
+        for (var renderableEntity : renderableEntities.values()) {
+            renderableEntity.draw(batch);
         }
         batch.end();
     }
@@ -56,7 +59,7 @@ public class GameView {
      * Handles CreateVisualEvent events.
      */
     private void onCreateVisualEvent(CreateVisualEvent event) {
-        renderables.put(
+        renderableEntities.put(
                 event.entity(),
                 renderableFactory.fromVisualComponent(
                         event.visualComponent(),
@@ -67,7 +70,7 @@ public class GameView {
      * Handles CreateVisualEvent events.
      */
     private void onDestroyVisualEvent(DestroyVisualEvent event) {
-        renderables.remove(event.entity());
+        renderableEntities.remove(event.entity());
     }
 
     /**
