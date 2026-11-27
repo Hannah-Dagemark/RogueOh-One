@@ -5,6 +5,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.roo.rogueyard.GameView;
 import com.roo.rogueyard.shared.game.GameModel;
+import com.roo.rogueyard.shared.game.event.CreateMapVisualEvent;
 import com.roo.rogueyard.shared.game.event.CreateVisualEvent;
 import com.roo.rogueyard.shared.game.event.DestroyVisualEvent;
 
@@ -25,6 +26,7 @@ public class MainScreen extends BaseScreen {
         gameModel = new GameModel();
         gameView = new GameView(gameModel);
 
+        gameModel.getExternalEventBus().subscribe(CreateMapVisualEvent.class, createMapListener);
         gameModel.getExternalEventBus().subscribe(
                 CreateVisualEvent.class,
                 gameView.createVisualListener);

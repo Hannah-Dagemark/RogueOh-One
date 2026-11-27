@@ -5,6 +5,7 @@ import com.roo.rogueyard.render.GameRenderable;
 import com.roo.rogueyard.render.GameRenderableFactory;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.game.GameModel;
+import com.roo.rogueyard.shared.game.event.CreateVisualMapEvent;
 import com.roo.rogueyard.shared.game.event.CreateVisualEvent;
 import com.roo.rogueyard.shared.game.event.DestroyVisualEvent;
 
@@ -19,9 +20,11 @@ public class GameView {
     private final SpriteBatch batch;
     private final GameRenderableFactory renderableFactory;
 
+
     private final Map<Entity, GameRenderable> renderables = new HashMap<>();
 
     public final Consumer<CreateVisualEvent> createVisualListener = this::onCreateVisualEvent;
+    public final Consumer<CreateVisualMapEvent> createVisualMapListener = this::onCreateVisualMapEvent;
     public final Consumer<DestroyVisualEvent> destroyVisualListener = this::onDestroyVisualEvent;
 
     public GameView(GameModel model) {
@@ -39,6 +42,15 @@ public class GameView {
         }
         batch.end();
     }
+
+
+    /**
+     * Handles CreateVisualEvent events.
+     */
+    private void onCreateVisualMapEvent(CreateVisualMapEvent event) {
+        // TODO: add map to render queue somehow
+    }
+
 
     /**
      * Handles CreateVisualEvent events.
