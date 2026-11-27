@@ -1,7 +1,9 @@
 package com.roo.rogueyard.audio;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.audio.Sound;
+import com.roo.rogueyard.Assets;
 import com.roo.rogueyard.shared.engine.ecs.Component;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.game.GameModel;
@@ -19,24 +21,13 @@ import static com.roo.rogueyard.shared.game.sound.SoundCue.HURT;
 import static com.roo.rogueyard.shared.game.sound.SoundCue.HURT_BADLY;
 
 public class AudioSystem {
-    private Map<String, Sound> sounds = new HashMap<>();
+    private Assets assets;
     private GameEventBus eventBus;
 
     public AudioSystem(GameModel gameModel) {
         eventBus = gameModel.getExternalEventBus();
         //we need to add a loading phase for assets like sound to load in.
         subscribeToAudibleEvents(eventBus);
-    }
-
-    private Sound getSound(String file){
-        return sounds.computeIfAbsent(
-            file,
-            p -> Gdx.audio.newSound(
-                Gdx.files.internal(
-                    file
-                )
-            )
-        );
     }
 
     private void subscribeToAudibleEvents(GameEventBus eventBus){
@@ -77,7 +68,7 @@ public class AudioSystem {
             return;
         }
 
-        Sound sound = getSound(file);
+        Sound sound = assets.getSound(file);
         if  (sound == null){
             return;
         }
