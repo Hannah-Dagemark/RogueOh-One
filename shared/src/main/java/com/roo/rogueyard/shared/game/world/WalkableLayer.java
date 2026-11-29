@@ -143,4 +143,6 @@ public class WalkableLayer {
     public DescendPointEntity[] getDescendPoints() {
         return descendPoints;
     }
+
+    public Entity[] getEnemies() {return enemies;}
 }

@@ -9,7 +9,7 @@ import com.roo.rogueyard.shared.engine.utils.seed.RandomRef;
  */
 public class LayeredMap {
     private final WalkableLayer[] layers;
-    private int currentLayer;
+    private int currentLayerPosition;
     private final int finalPosition;
     private final RandomRef enemyRandomizer;
     private final RandomRef generationRandomizer;
@@ -27,7 +27,7 @@ public class LayeredMap {
         this.difficultyRandomizer = seed.createNewRandom();
         this.layers = generateLayers(size, seed);
         this.finalPosition = size-1;
-        this.currentLayer = 0;
+        this.currentLayerPosition = 0;
     }
 
     /**
@@ -35,10 +35,10 @@ public class LayeredMap {
      * last layer, it runs the newGamePlus() function in the WorldManager
      */
     public void descendLayer() {
-        if (!(this.currentLayer == this.finalPosition)) {
+        if (!(this.currentLayerPosition == this.finalPosition)) {
             getCurrentLayer().clearLayer();
             EntityManager.getInstance().cleanUpEntities();
-            this.currentLayer++;
+            this.currentLayerPosition++;
             getCurrentLayer().activateLayer();
         } else {
             WorldManager.getInstance().newGamePlus();
@@ -50,8 +50,10 @@ public class LayeredMap {
      * @return the current active WalkableLayer instance
      */
     public WalkableLayer getCurrentLayer() {
-        return this.layers[currentLayer];
+        return this.layers[currentLayerPosition];
     }
+
+    public int getCurrentLayerPosition() {return this.currentLayerPosition; }
 
     /**
      * Private layer generator function

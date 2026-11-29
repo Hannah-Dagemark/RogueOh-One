@@ -41,7 +41,9 @@ public class PlayerEntity extends Entity {
     public boolean descendPlayer () {
        DescendPointEntity[] descendPoints = WorldManager.getInstance().currentLayer().getDescendPoints();
        for (DescendPointEntity descendPoint : descendPoints) {
-           float distance = new Vector2(descendPoint.getComponent(TransformComponent.class).position).sub(this.getComponent(TransformComponent.class).position).len();
+           Vector2 playerPosition = this.getComponent(TransformComponent.class).position;
+           Vector2 descendPointPosition = descendPoint.getComponent(TransformComponent.class).position;
+           float distance = new Vector2(descendPointPosition).sub(playerPosition).len();
            if ( distance < 100 ) {
                descendPoint.map.descendLayer();
                return true;

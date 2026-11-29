@@ -135,7 +135,6 @@ public final class ComponentManager {
                     componentListener.onComponentRemoved(entity, removed.getClass());
                 }
             }
-
         }
     }
 

@@ -61,4 +61,10 @@ public final class WorldManager {
     public WalkableLayer currentLayer() {
         return currentMap.getCurrentLayer();
     }
+
+    public LayeredMap currentMap() {return currentMap; }
+
+    public int getCurrentMapSize() {
+        return currentMapSize;
+    }
 }
