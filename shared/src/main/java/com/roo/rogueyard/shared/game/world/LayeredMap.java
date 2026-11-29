@@ -38,6 +38,7 @@ public class LayeredMap {
         if (!(this.currentLayerPosition == this.finalPosition)) {
             getCurrentLayer().clearLayer();
             EntityManager.getInstance().cleanUpEntities();
+            this.layers[currentLayerPosition] = null;
             this.currentLayerPosition++;
             getCurrentLayer().activateLayer();
         } else {
@@ -49,11 +50,15 @@ public class LayeredMap {
      * Get the current active layer
      * @return the current active WalkableLayer instance
      */
-    public WalkableLayer getCurrentLayer() {
+    WalkableLayer getCurrentLayer() {
         return this.layers[currentLayerPosition];
     }
 
-    public int getCurrentLayerPosition() {return this.currentLayerPosition; }
+    /**
+     * Get the current layer number
+     * @return vertical position from top downwards of current layer
+     */
+    int getCurrentLayerPosition() { return this.currentLayerPosition; }
 
     /**
      * Private layer generator function

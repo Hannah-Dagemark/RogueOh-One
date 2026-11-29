@@ -1,5 +1,6 @@
 package com.roo.rogueyard.shared.engine.ecs;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -74,6 +75,6 @@ class OnComponentAddedRemovedListenerTest {
         eventBus.external.dispatch();
 
         // After an update the event must have been recieved by the listener.
-        assertTrue(happened.size() == 1);
+        assertEquals(1, happened.size());
     }
 }

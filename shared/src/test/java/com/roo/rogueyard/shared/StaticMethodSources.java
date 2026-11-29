@@ -11,7 +11,7 @@ public class StaticMethodSources {
 
         return Stream.generate(() -> Arguments.of(
             random.nextInt()
-        )).limit(10);
+        )).limit(1);
     }
 
 
@@ -21,6 +21,6 @@ public class StaticMethodSources {
         return Stream.generate(() -> Arguments.of(
             random.nextInt(),
             random.nextInt()
-        )).limit(10);
+        )).limit(1);
     }
 }

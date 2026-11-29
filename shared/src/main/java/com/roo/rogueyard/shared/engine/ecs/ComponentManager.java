@@ -134,7 +134,7 @@ public final class ComponentManager {
             var removed = components.remove(entity);
             if (removed != null) {
                 for (var componentListener : componentRemovedListeners) {
-                    componentListener.onComponentRemoved(entity, removed.getClass());
+                    componentListener.onComponentRemoved(entity, removed.getClass(), removed);
                 }
             }
         }

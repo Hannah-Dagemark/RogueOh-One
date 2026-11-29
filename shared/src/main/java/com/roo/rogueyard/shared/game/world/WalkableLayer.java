@@ -34,7 +34,7 @@ public class WalkableLayer {
      * @param generationRandomizer The randomiser the layer should use for generating terrain and objects
      * @param enemyRandomizer The randomiser the layer should use for generating enemies and enemy properties
      */
-    public WalkableLayer(LayeredMap map, PseudoSeed seed, int difficultyFactor, RandomRef generationRandomizer, RandomRef enemyRandomizer) {
+    WalkableLayer(LayeredMap map, PseudoSeed seed, int difficultyFactor, RandomRef generationRandomizer, RandomRef enemyRandomizer) {
         this.seed = seed;
         this.layoutSeed = seed.getRandom(generationRandomizer).nextDouble();
         this.standardScaleLayerLayout = getLayerLayout(1);
@@ -46,7 +46,7 @@ public class WalkableLayer {
     /**
      * Activates the current layer, making objects visible and spawning enemies.
      */
-    public void activateLayer() {
+    void activateLayer() {
         enemies = generateEnemies(this.seed.getRandom(enemyRandomizer), this.difficultyFactor);
         for (DescendPointEntity descendPoint : descendPoints) {
             descendPoint.getComponent(VisualComponent.class).visible = true;
@@ -57,7 +57,7 @@ public class WalkableLayer {
     /**
      * Clears the layer of all associated entities and objects, destroying them. This is in essence 'unloading' a layer.
      */
-    public void clearLayer() {
+    void clearLayer() {
         for (Entity enemy : enemies) {
             EntityManager.getInstance().destroyEntity(enemy);
         }
@@ -136,13 +136,19 @@ public class WalkableLayer {
         return result;
     }
 
+    /* The functions below are marked as package-local since they should only be referenced to the current layer through the world manager */
+
     /**
      * Get the layers descend points
      * @return A fixed array of descend point entities
      */
-    public DescendPointEntity[] getDescendPoints() {
+    DescendPointEntity[] getDescendPoints() {
         return descendPoints;
     }
 
-    public Entity[] getEnemies() {return enemies;}
+    /**
+     * Get the layers descend points
+     * @return A fixed array of descend point entities
+     */
+    Entity[] getEnemies() {return enemies;}
 }

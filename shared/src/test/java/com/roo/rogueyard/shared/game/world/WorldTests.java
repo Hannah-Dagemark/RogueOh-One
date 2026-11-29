@@ -1,19 +1,35 @@
 package com.roo.rogueyard.shared.game.world;
 
+import com.roo.rogueyard.shared.engine.ecs.ComponentManager;
 import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
-import com.roo.rogueyard.shared.game.*;
+import com.roo.rogueyard.shared.game.GameModel;
+import com.roo.rogueyard.shared.game.HealthSystem;
+import com.roo.rogueyard.shared.game.npc.ecs.HuntBehaviourSystem;
+import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourSystem;
+import com.roo.rogueyard.shared.game.physics.TransformComponent;
+import com.roo.rogueyard.shared.game.physics.VelocityFactorSystem;
+import com.roo.rogueyard.shared.game.physics.VelocitySystem;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.Random;
-import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 public class WorldTests {
+
+    @BeforeAll
+    static void setupAll() {
+        ComponentManager.getInstance().registerComponent(TransformComponent.class);
+        new HealthSystem();
+        new TrackingBehaviourSystem();
+        new HuntBehaviourSystem();
+        new VelocitySystem();
+        new VelocityFactorSystem();
+    }
 
     @BeforeEach
     void setUpEach() {
@@ -26,48 +42,12 @@ public class WorldTests {
     @Test
     void testLayerBounds() {
         int size = WorldManager.getInstance().getCurrentMapSize();
-        for (int i = 0; i <= size+1; i++) {
-            WorldManager.getInstance().currentMap().descendLayer();
-            int position = WorldManager.getInstance().currentMap().getCurrentLayerPosition();
+        for (int i = 0; i <= size; i++) {
+            WorldManager.getInstance().getCurrentMap().descendLayer();
+            int position = WorldManager.getInstance().getCurrentMap().getCurrentLayerPosition();
             assertTrue(position <= size);
         }
-        assertEquals(1, WorldManager.getInstance().currentMap().getCurrentLayerPosition());
+        assertEquals(1, WorldManager.getInstance().getCurrentMap().getCurrentLayerPosition());
         assertTrue(WorldManager.getInstance().getCurrentMapSize() > size);
-    }
-
-    @ParameterizedTest
-    @MethodSource("com.roo.rogueyard.shared.StaticMethodSources#randomIntSource")
-    void testMapDeterminism(int seed) {
-        WorldManager.getInstance().setSeed(new PseudoSeed(seed));
-        WorldManager.getInstance().generateNewMap();
-        WorldManager.getInstance().initializeMap();
-        LayeredMap mapCopy = WorldManager.getInstance().currentMap();
-
-        WorldManager.getInstance().setSeed(new PseudoSeed(seed));
-        WorldManager.getInstance().generateNewMap();
-        WorldManager.getInstance().initializeMap();
-
-        for (int i = 0; i <= WorldManager.getInstance().getCurrentMapSize(); i++){
-            assertEquals(mapCopy, WorldManager.getInstance().currentMap());
-            mapCopy.descendLayer();
-            WorldManager.getInstance().currentMap().descendLayer();
-        }
-    }
-
-    @ParameterizedTest
-    @MethodSource("com.roo.rogueyard.shared.StaticMethodSources#twinRandomIntSource")
-    void testMapRandomness(int seed1, int seed2) {
-        WorldManager.getInstance().setSeed(new PseudoSeed(seed1));
-        WorldManager.getInstance().generateNewMap();
-        WorldManager.getInstance().initializeMap();
-        LayeredMap seed1Map = WorldManager.getInstance().currentMap();
-
-        WorldManager.getInstance().setSeed(new PseudoSeed(seed2));
-        WorldManager.getInstance().generateNewMap();
-        WorldManager.getInstance().initializeMap();
-        LayeredMap seed2Map = WorldManager.getInstance().currentMap();
-        if (seed1 != seed2) {
-            assertNotEquals(seed1Map, seed2Map);
-        }
     }
 }

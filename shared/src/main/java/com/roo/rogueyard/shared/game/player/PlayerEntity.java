@@ -39,7 +39,7 @@ public class PlayerEntity extends Entity {
     }
 
     public boolean descendPlayer () {
-       DescendPointEntity[] descendPoints = WorldManager.getInstance().currentLayer().getDescendPoints();
+       DescendPointEntity[] descendPoints = WorldManager.getInstance().getCurrentLayerDescendPoints();
        for (DescendPointEntity descendPoint : descendPoints) {
            Vector2 playerPosition = this.getComponent(TransformComponent.class).position;
            Vector2 descendPointPosition = descendPoint.getComponent(TransformComponent.class).position;
