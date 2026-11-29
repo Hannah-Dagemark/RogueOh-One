@@ -2,6 +2,8 @@ package com.roo.rogueyard.shared.game.player;
 import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.game.DirectionType;
+import com.roo.rogueyard.shared.game.event.CompositeEventBus;
+import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.physics.VelocityComponent;
 import com.roo.rogueyard.shared.game.physics.VelocityFactorComponent;
@@ -17,9 +19,11 @@ public class PlayerEntity extends Entity {
     private final Vector2 upVector = new Vector2(0, 1f);
     private final Vector2 downVector = new Vector2(0, -1f);
     public float movementSpeedMultiplier;
+    private CompositeEventBus eventBus;
 
-    public PlayerEntity(int id) {
+    public PlayerEntity(int id, CompositeEventBus eventBus) {
         super(id);
+        this.eventBus = eventBus;
     }
 
     /**
@@ -43,10 +47,12 @@ public class PlayerEntity extends Entity {
      */
     public boolean movePlayer (DirectionType direction) {
         VelocityComponent velocityComponent = this.getComponent(VelocityComponent.class);
+        TransformComponent transformComponent = this.getComponent(TransformComponent.class);
         return switch (direction) {
             case DirectionType.LEFT -> {
                 if (canMovePlayerBy(leftVector)) {
                     velocityComponent.velocity.add(leftVector);
+                    eventBus.external.publish(new TransformPlayerEvent(transformComponent));
                     yield true;
                 }
                 yield false;
@@ -54,6 +60,7 @@ public class PlayerEntity extends Entity {
             case DirectionType.RIGHT -> {
                 if (canMovePlayerBy(rightVector)) {
                     velocityComponent.velocity.add(rightVector);
+                    eventBus.external.publish(new TransformPlayerEvent(transformComponent));
                     yield true;
                 }
                 yield false;
@@ -61,6 +68,7 @@ public class PlayerEntity extends Entity {
             case DirectionType.UP -> {
                 if (canMovePlayerBy(upVector)) {
                     velocityComponent.velocity.add(upVector);
+                    eventBus.external.publish(new TransformPlayerEvent(transformComponent));
                     yield true;
                 }
                 yield false;
@@ -68,6 +76,7 @@ public class PlayerEntity extends Entity {
             case DirectionType.DOWN -> {
                 if (canMovePlayerBy(downVector)) {
                     velocityComponent.velocity.add(downVector);
+                    eventBus.external.publish(new TransformPlayerEvent(transformComponent));
                     yield true;
                 }
                 yield false;

@@ -32,7 +32,7 @@ public final class GameModel {
         initSystems();
         initEntities();
 
-        player = PlayerFactory.createPlayer();
+        player = PlayerFactory.createPlayer(eventBus);
 
         /* Must happen AFTER player creation */
         initInput(player);
