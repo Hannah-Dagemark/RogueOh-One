@@ -4,9 +4,6 @@ import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
-import com.roo.rogueyard.shared.engine.ecs.Entity;
-import com.roo.rogueyard.shared.game.VisualComponent;
-import com.roo.rogueyard.shared.game.physics.TransformComponent;
 
 /**
  * Holds a sprite or sprite sheet that represents a non-game-world element, typically UI. It keeps the sprite up to date

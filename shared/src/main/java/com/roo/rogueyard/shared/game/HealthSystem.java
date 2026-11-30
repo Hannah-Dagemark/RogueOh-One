@@ -3,7 +3,6 @@ package com.roo.rogueyard.shared.game;
 import com.roo.rogueyard.shared.engine.ecs.ECSSystemSingle;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
-import com.roo.rogueyard.shared.game.event.CreateVisualEvent;
 import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
 
 public class HealthSystem extends ECSSystemSingle<HealthComponent> {
