@@ -33,7 +33,7 @@ public class GameView {
     public final Consumer<DestroyVisualEvent> destroyVisualListener = this::onDestroyVisualEvent;
 
     public GameView(GameModel model) {
-        camera = new OrthographicCamera(1800,1000);
+        camera = new OrthographicCamera(1920,1080);
         camera.position.set(camera.viewportWidth / 2f, camera.viewportHeight / 2f, 0);
         camera.update();
 
@@ -75,6 +75,10 @@ public class GameView {
         renderables.remove(event.entity());
     }
 
+    /**
+     * Handles TransformPlayerEvent events
+     * @param event the TransformPlayerEvent dispatched from the event bus
+     */
     private void onTransformPlayerEvent(TransformPlayerEvent event) {
         playerTransform = event.transformComponent();
         updateCameraPosition(); }
@@ -86,6 +90,9 @@ public class GameView {
         batch.dispose();
     }
 
+    /**
+     * Update the camera's position to have the player centered
+     */
     public void updateCameraPosition() {
         if (playerTransform != null) {
             camera.position.set(playerTransform.position, 0);
