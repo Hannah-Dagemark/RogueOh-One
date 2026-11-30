@@ -19,11 +19,9 @@ public class PlayerEntity extends Entity {
     private final Vector2 upVector = new Vector2(0, 1f);
     private final Vector2 downVector = new Vector2(0, -1f);
     public float movementSpeedMultiplier;
-    private CompositeEventBus eventBus;
 
-    public PlayerEntity(int id, CompositeEventBus eventBus) {
+    public PlayerEntity(int id) {
         super(id);
-        this.eventBus = eventBus;
     }
 
     /**
@@ -52,7 +50,6 @@ public class PlayerEntity extends Entity {
             case DirectionType.LEFT -> {
                 if (canMovePlayerBy(leftVector)) {
                     velocityComponent.velocity.add(leftVector);
-                    eventBus.external.publish(new TransformPlayerEvent(transformComponent));
                     yield true;
                 }
                 yield false;
@@ -60,7 +57,6 @@ public class PlayerEntity extends Entity {
             case DirectionType.RIGHT -> {
                 if (canMovePlayerBy(rightVector)) {
                     velocityComponent.velocity.add(rightVector);
-                    eventBus.external.publish(new TransformPlayerEvent(transformComponent));
                     yield true;
                 }
                 yield false;
@@ -68,7 +64,6 @@ public class PlayerEntity extends Entity {
             case DirectionType.UP -> {
                 if (canMovePlayerBy(upVector)) {
                     velocityComponent.velocity.add(upVector);
-                    eventBus.external.publish(new TransformPlayerEvent(transformComponent));
                     yield true;
                 }
                 yield false;
@@ -76,7 +71,6 @@ public class PlayerEntity extends Entity {
             case DirectionType.DOWN -> {
                 if (canMovePlayerBy(downVector)) {
                     velocityComponent.velocity.add(downVector);
-                    eventBus.external.publish(new TransformPlayerEvent(transformComponent));
                     yield true;
                 }
                 yield false;
@@ -125,8 +119,8 @@ public class PlayerEntity extends Entity {
 
     /* Private func to check if a move is eligible */
     private boolean canMovePlayerBy(Vector2 movement){
-        float maxX = 1900;
-        float maxY = 1000;
+        float maxX = 4000;
+        float maxY = 4000;
         /* Currently max position values are arbitrary, TODO: make player-map hitbox detection and use that instead */
 
         Vector2 newPosition = new Vector2(this.getComponent(TransformComponent.class).position).add(movement);
