@@ -1,4 +1,4 @@
 package com.roo.rogueyard.shared.game.event;
 
-public class SoundCueEvent {
+public class PlaySoundEvent {
 }

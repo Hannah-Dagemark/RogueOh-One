@@ -1,12 +1,12 @@
 package com.roo.rogueyard.shared.game.sound;
 
-public enum SoundCue {
+public enum EntitySoundCue {
     HURT,
+    HEAL,
     HURT_BADLY,
     DIE,
-    ATTACK,
-    ARGUE,
-    GIGGLE,
+    ARGUE, // argue.mp3
+    GIGGLE, // giggle/1.mp3 , 2.mp3
     RUN,
     IDLE,
     FART,
