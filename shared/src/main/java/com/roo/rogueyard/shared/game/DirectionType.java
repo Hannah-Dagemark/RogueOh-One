@@ -1,8 +1,8 @@
 package com.roo.rogueyard.shared.game;
 
 /**
- * Enum for passing and taking direction as argument.
- * Mainly useful for positioning functions, used in InputProcessor for example.
+ * Enum for passing and taking direction as argument. Mainly useful for
+ * positioning functions.
  */
 public enum DirectionType {
     UP,

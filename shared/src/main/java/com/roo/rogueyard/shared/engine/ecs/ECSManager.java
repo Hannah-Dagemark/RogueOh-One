@@ -1,10 +1,12 @@
 package com.roo.rogueyard.shared.engine.ecs;
 
+import com.roo.rogueyard.shared.engine.HasStaticState;
+
 /**
- * Handles everything to do with the ECS.
+ * Handles updating the entire ECS system and time.
  */
-public final class ECSManager {
-    private static final ECSManager instance = new ECSManager();
+public final class ECSManager implements HasStaticState {
+    private static ECSManager instance = new ECSManager();
 
     private float deltaTime = 0;
     private float elapsedTime = 0;
@@ -12,8 +14,16 @@ public final class ECSManager {
     private ECSManager() {
     }
 
+    /**
+     * Returns the singleton instance of this class.
+     */
     public static ECSManager getInstance() {
         return instance;
+    }
+
+    @Override
+    public void reset() {
+        instance = new ECSManager();
     }
 
     /**
