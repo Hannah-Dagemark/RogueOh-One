@@ -1,0 +1,7 @@
+package com.roo.rogueyard.shared.game.event;
+
+import com.roo.rogueyard.shared.engine.ecs.Entity;
+import com.roo.rogueyard.shared.game.HealthComponent;
+
+public record UpdateHealthEvent(Entity entity, HealthComponent healthComponent) implements GameEvent{
+}

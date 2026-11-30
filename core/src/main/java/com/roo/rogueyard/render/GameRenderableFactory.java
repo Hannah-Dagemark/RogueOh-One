@@ -1,6 +1,7 @@
 package com.roo.rogueyard.render;
 
 import com.badlogic.gdx.graphics.g2d.Sprite;
+import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.Assets;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.game.VisualComponent;
@@ -27,6 +28,10 @@ public final class GameRenderableFactory {
             default:
                 throw new RuntimeException("Unimplmented visual type.");
         }
+    }
+
+    public GameRenderable fromElementSprite(Sprite sprite, Vector2 position) {
+        return new GameRenderableElement(sprite, position);
     }
 
     private GameRenderable createPlayer(VisualComponent visual, Entity entity) {
