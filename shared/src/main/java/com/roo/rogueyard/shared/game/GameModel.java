@@ -5,6 +5,8 @@ import com.badlogic.gdx.InputMultiplexer;
 import com.roo.rogueyard.shared.engine.ecs.ComponentManager;
 import com.roo.rogueyard.shared.engine.ecs.ECSManager;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
+import com.roo.rogueyard.shared.engine.ecs.EntityManager;
+import com.roo.rogueyard.shared.engine.ecs.SystemManager;
 import com.roo.rogueyard.shared.game.combat.BaseDamageComponent;
 import com.roo.rogueyard.shared.game.combat.WeaponComponent;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
@@ -19,6 +21,7 @@ import com.roo.rogueyard.shared.game.physics.VelocitySystem;
 import com.roo.rogueyard.shared.game.player.PlayerEntity;
 import com.roo.rogueyard.shared.game.player.PlayerFactory;
 import com.roo.rogueyard.shared.game.player.PlayerInputProcessor;
+import com.roo.rogueyard.shared.game.statemachine.GraphBundleManager;
 import com.roo.rogueyard.shared.game.statemachine.StateMachineSystem;
 
 /**
@@ -105,5 +108,14 @@ public final class GameModel {
 
         eventBus.internal.dispatch();
         eventBus.external.dispatch();
+    }
+
+    /** Clears the state of all managers in the game model. */
+    public void resetAllManagers() {
+        EntityManager.getInstance().reset();
+        ComponentManager.getInstance().reset();
+        SystemManager.getInstance().reset();
+        ECSManager.getInstance().reset();
+        GraphBundleManager.getInstance().reset();
     }
 }

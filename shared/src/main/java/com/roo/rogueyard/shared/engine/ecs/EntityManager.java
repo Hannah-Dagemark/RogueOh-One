@@ -4,11 +4,13 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
+import com.roo.rogueyard.shared.engine.HasStaticState;
+
 /**
  * The manager which handles creating, destroying or otherwise affecting entities.
  */
-public final class EntityManager {
-    private static final EntityManager instance = new EntityManager();
+public final class EntityManager implements HasStaticState {
+    private static EntityManager instance = new EntityManager();
 
     private final int maxId = 16777216; // 2^24
 
@@ -23,6 +25,18 @@ public final class EntityManager {
     }
 
     /**
+     * Returns the singleton instance of this class.
+     */
+    public static EntityManager getInstance() {
+        return instance;
+    }
+
+    @Override
+    public void reset() {
+        instance = new EntityManager();
+    }
+
+    /**
      * If there is entity with id 'id', return that entity object. Otherwise, returns blank entity with error ID ( -1 ) :>
      */
     public Entity getEntity(Integer id) {
@@ -34,13 +48,6 @@ public final class EntityManager {
      */
     public void register(Entity entity) {
         idEntityMap.put(entity.id(), entity);
-    }
-
-    /**
-     * Returns the EntityManager instance
-     */
-    public static EntityManager getInstance() {
-        return instance;
     }
 
     /**

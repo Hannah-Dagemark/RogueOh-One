@@ -3,19 +3,29 @@ package com.roo.rogueyard.shared.game.statemachine;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.roo.rogueyard.shared.engine.HasStaticState;
+
 /**
  * Holds all graph bundles.
  */
-class GraphBundleManager {
-    private static final GraphBundleManager instance = new GraphBundleManager();
+public class GraphBundleManager implements HasStaticState {
+    private static GraphBundleManager instance = new GraphBundleManager();
 
     private final List<GraphBundle<?>> graphBundles = new ArrayList<>();
 
     private GraphBundleManager() {
     }
 
+    /**
+     * Returns the singleton instance of this class.
+     */
     public static GraphBundleManager getInstance() {
         return instance;
+    }
+
+    @Override
+    public void reset() {
+        instance = new GraphBundleManager();
     }
 
     /**
