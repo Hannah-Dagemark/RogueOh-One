@@ -1,5 +1,6 @@
 package com.roo.rogueyard;
 
+import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.render.GameRenderable;
@@ -10,6 +11,8 @@ import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.game.GameModel;
 import com.roo.rogueyard.shared.game.event.CreateVisualEvent;
 import com.roo.rogueyard.shared.game.event.DestroyVisualEvent;
+import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
+import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
 import com.roo.rogueyard.shared.game.player.PlayerEntity;
 
@@ -27,11 +30,19 @@ public class GameView {
     private final Map<Entity, GameRenderable> renderableEntities = new HashMap<>();
     private final Map<RenderableElementTypes, GameRenderableElement> renderableElements = new HashMap<>();
 
+    private final OrthographicCamera camera;
+    private TransformComponent playerTransform;
+
+    public final Consumer<TransformPlayerEvent> transformPlayerListener = this::onTransformPlayerEvent;
     public final Consumer<CreateVisualEvent> createVisualListener = this::onCreateVisualEvent;
     public final Consumer<DestroyVisualEvent> destroyVisualListener = this::onDestroyVisualEvent;
     public final Consumer<UpdateHealthEvent> updateHealthListener = this::onUpdateHealthEvent;
 
     public GameView(GameModel model) {
+        camera = new OrthographicCamera(1920,1080);
+        camera.position.set(camera.viewportWidth / 2f, camera.viewportHeight / 2f, 0);
+        camera.update();
+
         batch = new SpriteBatch();
         renderableFactory = new GameRenderableFactory();
 
@@ -42,6 +53,10 @@ public class GameView {
      * Renders everything in the GameView.
      */
     public void render(float deltaTime) {
+        updateCameraPosition();
+        camera.update();
+
+        batch.setProjectionMatrix(camera.combined);
 
         batch.begin();
         for (var renderable : renderableEntities.values()) {
@@ -108,9 +123,26 @@ public class GameView {
     }
 
     /**
+     * Handles TransformPlayerEvent events
+     * @param event the TransformPlayerEvent dispatched from the event bus
+     */
+    private void onTransformPlayerEvent(TransformPlayerEvent event) {
+        playerTransform = event.transformComponent();
+        updateCameraPosition(); }
+
+    /**
      * Free up the resources taken up by this class.
      */
     public void dispose() {
         batch.dispose();
+    }
+
+    /**
+     * Update the camera's position to have the player centered
+     */
+    public void updateCameraPosition() {
+        if (playerTransform != null) {
+            camera.position.set(playerTransform.position, 0);
+        }
     }
 }
