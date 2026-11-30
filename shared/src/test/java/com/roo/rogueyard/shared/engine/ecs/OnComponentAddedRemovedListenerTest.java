@@ -4,11 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.badlogic.gdx.math.Vector2;
+import com.roo.rogueyard.shared.game.GameModel;
 import com.roo.rogueyard.shared.game.VisualComponent;
 import com.roo.rogueyard.shared.game.VisualSystem;
 import com.roo.rogueyard.shared.game.VisualType;
@@ -17,18 +19,19 @@ import com.roo.rogueyard.shared.game.event.CreateVisualEvent;
 import com.roo.rogueyard.shared.game.event.DestroyVisualEvent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 
+// TODO: Move this to game and rename to CreateDestroyVisualEventTest
 class OnComponentAddedRemovedListenerTest {
     private static final CompositeEventBus eventBus = new CompositeEventBus();
 
     @BeforeAll
-    static void setUp() {
+    static void beforeAll() {
         ComponentManager.getInstance().registerComponent(TransformComponent.class);
 
         new VisualSystem(eventBus);
     }
 
     @BeforeEach
-    void setUpEach() {
+    void beforeEach() {
         EntityManager.getInstance().clearEntities();
     }
 
@@ -75,5 +78,10 @@ class OnComponentAddedRemovedListenerTest {
 
         // After an update the event must have been recieved by the listener.
         assertTrue(happened.size() == 1);
+    }
+
+    @AfterAll
+    static void afterAll() {
+        GameModel.resetAllManagers();
     }
 }

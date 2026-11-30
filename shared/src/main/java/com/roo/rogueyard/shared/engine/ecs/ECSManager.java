@@ -3,7 +3,7 @@ package com.roo.rogueyard.shared.engine.ecs;
 import com.roo.rogueyard.shared.engine.HasStaticState;
 
 /**
- * Handles everything to do with the ECS.
+ * Handles updating the entire ECS system and time.
  */
 public final class ECSManager implements HasStaticState {
     private static ECSManager instance = new ECSManager();

@@ -110,12 +110,17 @@ public final class GameModel {
         eventBus.external.dispatch();
     }
 
-    /** Clears the state of all managers in the game model. */
-    public void resetAllManagers() {
+    /** Clears the state of all managers related to the game model. */
+    public static void resetAllManagers() {
         EntityManager.getInstance().reset();
         ComponentManager.getInstance().reset();
         SystemManager.getInstance().reset();
         ECSManager.getInstance().reset();
         GraphBundleManager.getInstance().reset();
+    }
+
+    /** Clears everything to do with the game model. Including managers. */
+    public void dispose() {
+        resetAllManagers();
     }
 }
