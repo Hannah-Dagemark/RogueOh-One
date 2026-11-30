@@ -30,6 +30,12 @@ public final class GameRenderableFactory {
         };
     }
 
+    /**
+     * Create a GameRenderableElement to represent a given UI element graphically at a set position
+     * @param element The element type which should be rendered
+     * @param position The position it should be rendered at
+     * @return the renderable instance of the element
+     */
     public GameRenderableElement fromElement(RenderableElementTypes element, Vector2 position) {
         return switch (element) {
             case RenderableElementTypes.HEALTHBAR -> createHealthBar(position);

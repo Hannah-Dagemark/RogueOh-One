@@ -9,8 +9,8 @@ import com.roo.rogueyard.shared.game.VisualComponent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 
 /**
- * Holds a sprite that represents an entity. It keeps the sprite up to date
- * according to the entity position, scale and so on.
+ * Holds a sprite or sprite sheet that represents a non-game-world element, typically UI. It keeps the sprite up to date
+ * according to the element position, scale and so on.
  */
 public class GameRenderableElement implements GameRenderable {
     private Sprite sprite;
@@ -49,6 +49,10 @@ public class GameRenderableElement implements GameRenderable {
         sprite.setPosition(position.x - sprite.getWidth() / 2, position.y - sprite.getHeight() / 2);
     }
 
+    /**
+     * For elements which use sprite sheets, this can be used to update which sprite in the sprite sheet they use.
+     * @param spritePosition the sprites position in the sprite matrix which should be used to represent the element
+     */
     public void selectSpriteOnSheet(Vector2 spritePosition) {
         if (hasSpriteSheet) {
             float spriteX = sprite.getX();

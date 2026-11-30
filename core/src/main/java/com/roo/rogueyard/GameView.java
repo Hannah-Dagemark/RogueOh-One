@@ -67,6 +67,7 @@ public class GameView {
      * Renders everything in the GameView.
      */
     public void render(float deltaTime) {
+        /* Handle rendering game world entities */
         gameViewport.apply();
         updateCameraPosition();
         camera.update();
@@ -79,6 +80,7 @@ public class GameView {
         }
         batch.end();
 
+        /* Handle rendering UI elements */
         uiViewport.apply();
 
         batch.setProjectionMatrix(uiViewport.getCamera().combined);
@@ -108,6 +110,10 @@ public class GameView {
         renderableEntities.remove(event.entity());
     }
 
+    /**
+     * handles UpdateHealthEvent events, which notify that an entity has had their health impacted in some way
+     * @param event target UpdateHealthEvent
+     */
     private void onUpdateHealthEvent(UpdateHealthEvent event) {
         if (event.entity().getClass() == PlayerEntity.class) {
             float health = event.healthComponent().health;
@@ -137,6 +143,9 @@ public class GameView {
         }
     }
 
+    /**
+     * Helper function to add UI elements upon loading game
+     */
     private void addUiElements() {
         renderableElements.put(
             RenderableElementTypes.HEALTHBAR,
