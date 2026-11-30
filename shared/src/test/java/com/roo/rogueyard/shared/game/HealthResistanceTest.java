@@ -1,28 +1,12 @@
 package com.roo.rogueyard.shared.game;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.roo.rogueyard.shared.game.event.CompositeEventBus;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.roo.rogueyard.shared.engine.ecs.ECSManager;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
 
-class HealthResistanceTest {
-    @BeforeAll
-    static void setUp() {
-
-        new ResistanceSystem();
-        new HealthSystem(new CompositeEventBus());
-    }
-
-    @BeforeEach
-    void setUpEach() {
-        EntityManager.getInstance().clearEntities();
-    }
-
+class HealthResistanceTest extends IntegrationTest {
     @Test
     void testBasicDamage() {
         float maxHealth = 100;
@@ -34,11 +18,11 @@ class HealthResistanceTest {
         var health = entity.getComponent(HealthComponent.class);
         health.accumulatedDamage.basic += damage;
 
-        assertTrue(health.health == maxHealth);
+        assertEquals(maxHealth, health.health);
 
-        ECSManager.getInstance().update(0);
+        gameModel.update(0);
 
-        assertTrue(health.health == maxHealth - damage);
+        assertEquals(maxHealth - damage, health.health);
     }
 
     @Test
@@ -54,11 +38,11 @@ class HealthResistanceTest {
         health.accumulatedDamage.basic += basicDamage;
         health.accumulatedDamage.ranged += rangedDamage;
 
-        assertTrue(health.health == maxHealth);
+        assertEquals(maxHealth, health.health);
 
-        ECSManager.getInstance().update(0);
+        gameModel.update(0);
 
-        assertTrue(health.health == maxHealth - basicDamage - rangedDamage);
+        assertEquals(maxHealth - basicDamage - rangedDamage, health.health);
     }
 
     @Test
@@ -75,10 +59,10 @@ class HealthResistanceTest {
         var health = entity.getComponent(HealthComponent.class);
         health.accumulatedDamage.basic += damage;
 
-        assertTrue(health.health == maxHealth);
+        assertEquals(maxHealth, health.health);
 
-        ECSManager.getInstance().update(0);
+        gameModel.update(0);
 
-        assertTrue(health.health == maxHealth - damage * resistance);
+        assertEquals(maxHealth - damage * resistance, health.health);
     }
 }

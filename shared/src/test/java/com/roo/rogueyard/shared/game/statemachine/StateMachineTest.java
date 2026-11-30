@@ -3,6 +3,7 @@ package com.roo.rogueyard.shared.game.statemachine;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
 
 class StateMachineTest {
@@ -273,6 +274,11 @@ class StateMachineTest {
         main.newState();
 
         assertThrows(IllegalStateException.class, () -> builder.build());
+    }
+
+    @AfterAll
+    static void afterAll() {
+        GraphBundleManager.getInstance().reset();
     }
 
     /** Minimal context used for testing. */

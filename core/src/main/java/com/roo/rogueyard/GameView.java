@@ -47,7 +47,7 @@ public class GameView {
     public final Consumer<UpdateHealthEvent> updateHealthListener = this::onUpdateHealthEvent;
 
     public GameView(GameModel model) {
-        camera = new OrthographicCamera(1920,1080);
+        camera = new OrthographicCamera(1920, 1080);
         camera.position.set(camera.viewportWidth / 2f, camera.viewportHeight / 2f, 0);
         camera.update();
 
@@ -111,34 +111,36 @@ public class GameView {
     }
 
     /**
-     * handles UpdateHealthEvent events, which notify that an entity has had their health impacted in some way
+     * handles UpdateHealthEvent events, which notify that an entity has had their
+     * health impacted in some way
+     *
      * @param event target UpdateHealthEvent
      */
     private void onUpdateHealthEvent(UpdateHealthEvent event) {
         if (event.entity().getClass() == PlayerEntity.class) {
             float health = event.healthComponent().health;
             float maxHealth = event.healthComponent().maxHealth;
-            float healthFactor = health/maxHealth;
+            float healthFactor = health / maxHealth;
             if (healthFactor > 0.9) {
-                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(0,0));
+                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(0, 0));
             } else if (healthFactor > 0.8) {
-                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(0,1));
+                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(0, 1));
             } else if (healthFactor > 0.7) {
-                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(0,2));
+                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(0, 2));
             } else if (healthFactor > 0.6) {
-                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(1,0));
+                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(1, 0));
             } else if (healthFactor > 0.5) {
-                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(1,1));
+                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(1, 1));
             } else if (healthFactor > 0.4) {
-                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(1,2));
+                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(1, 2));
             } else if (healthFactor > 0.3) {
-                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(2,0));
+                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(2, 0));
             } else if (healthFactor > 0.2) {
-                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(2,1));
+                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(2, 1));
             } else if (healthFactor > 0.1) {
-                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(2,2));
+                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(2, 2));
             } else {
-                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(3,0));
+                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(3, 0));
             }
         }
     }
@@ -148,18 +150,20 @@ public class GameView {
      */
     private void addUiElements() {
         renderableElements.put(
-            RenderableElementTypes.HEALTHBAR,
-            renderableFactory.fromElement(RenderableElementTypes.HEALTHBAR, new Vector2(64,camera.viewportHeight-142))
-        );
+                RenderableElementTypes.HEALTHBAR,
+                renderableFactory.fromElement(RenderableElementTypes.HEALTHBAR,
+                        new Vector2(64, camera.viewportHeight - 142)));
     }
 
     /**
      * Handles TransformPlayerEvent events
+     *
      * @param event the TransformPlayerEvent dispatched from the event bus
      */
     private void onTransformPlayerEvent(TransformPlayerEvent event) {
         playerTransform = event.transformComponent();
-        updateCameraPosition(); }
+        updateCameraPosition();
+    }
 
     /**
      * Free up the resources taken up by this class.
