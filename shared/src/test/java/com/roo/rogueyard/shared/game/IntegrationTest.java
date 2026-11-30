@@ -17,6 +17,6 @@ public abstract class IntegrationTest {
 
     @AfterAll
     static void afterAll() {
-        GameModel.resetAllManagers();
+        gameModel.dispose();
     }
 }
