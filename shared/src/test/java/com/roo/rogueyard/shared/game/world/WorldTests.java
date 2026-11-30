@@ -1,38 +1,18 @@
 package com.roo.rogueyard.shared.game.world;
 
-import com.roo.rogueyard.shared.engine.ecs.ComponentManager;
 import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
-import com.roo.rogueyard.shared.game.GameModel;
-import com.roo.rogueyard.shared.game.HealthSystem;
-import com.roo.rogueyard.shared.game.npc.ecs.HuntBehaviourSystem;
-import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourSystem;
-import com.roo.rogueyard.shared.game.physics.TransformComponent;
-import com.roo.rogueyard.shared.game.physics.VelocityFactorSystem;
-import com.roo.rogueyard.shared.game.physics.VelocitySystem;
-import org.junit.jupiter.api.BeforeAll;
+import com.roo.rogueyard.shared.game.IntegrationTest;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class WorldTests {
-
-    @BeforeAll
-    static void setupAll() {
-        ComponentManager.getInstance().registerComponent(TransformComponent.class);
-        new HealthSystem();
-        new TrackingBehaviourSystem();
-        new HuntBehaviourSystem();
-        new VelocitySystem();
-        new VelocityFactorSystem();
-    }
-
+public class WorldTests extends IntegrationTest {
     @BeforeEach
-    void setUpEach() {
+    void beforeEach() {
         Random random = new Random();
         WorldManager.getInstance().setSeed(new PseudoSeed(random.nextInt()));
         WorldManager.getInstance().generateNewMap();

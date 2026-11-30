@@ -11,11 +11,12 @@ import com.roo.rogueyard.shared.game.player.PlayerEntity;
 import java.util.Map;
 
 /**
- * System which scans for nearby enemies to hunt, tracking them if they're within distance and keeping a check on if
- * they are within tracking distance.
+ * System which scans for nearby enemies to hunt, tracking them if they're
+ * within distance and keeping a check on if they are within tracking distance.
  */
 /*
- * TODO: Make the tracking behaviour system more dynamic, able to trigger different responses beyond a simple hunt if a targetable enttiy is located
+ * TODO: Make the tracking behaviour system more dynamic, able to trigger
+ * different responses beyond a simple hunt if a targetable enttiy is located
  */
 public class TrackingBehaviourSystem extends ECSSystemSingle<TrackingBehaviourComponent> {
     public TrackingBehaviourSystem() {

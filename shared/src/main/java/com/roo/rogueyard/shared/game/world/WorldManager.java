@@ -1,5 +1,6 @@
 package com.roo.rogueyard.shared.game.world;
 
+import com.roo.rogueyard.shared.engine.HasStaticState;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointEntity;
@@ -8,8 +9,8 @@ import com.roo.rogueyard.shared.game.world.entities.DescendPointEntity;
  * The Manager which handles the playable world. This is the main interface to use when referencing the current
  * world state, including current layer and enemies.
  */
-public final class WorldManager {
-    private static final WorldManager instance = new WorldManager();
+public final class WorldManager implements HasStaticState {
+    private static WorldManager instance = new WorldManager();
     private WorldManager() {}
 
     private PseudoSeed seed;
@@ -17,11 +18,15 @@ public final class WorldManager {
     private int currentMapSize = 30;
 
     /**
-     * Get the singleton WorldManager instance
-     * @return Singleton WorldManager instance
+     * Returns the singleton instance of this class.
      */
     public static WorldManager getInstance() {
         return instance;
+    }
+
+    @Override
+    public void reset() {
+        instance = new WorldManager();
     }
 
     /**

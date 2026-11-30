@@ -1,20 +1,10 @@
 package com.roo.rogueyard.shared.game.world;
 
 import com.badlogic.gdx.math.Vector2;
-import com.roo.rogueyard.shared.engine.ecs.ComponentManager;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
-import com.roo.rogueyard.shared.game.GameModel;
-import com.roo.rogueyard.shared.game.HealthSystem;
-import com.roo.rogueyard.shared.game.ResistanceSystem;
-import com.roo.rogueyard.shared.game.VisualSystem;
-import com.roo.rogueyard.shared.game.npc.ecs.HuntBehaviourSystem;
-import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourSystem;
-import com.roo.rogueyard.shared.game.physics.PhysicsSystem;
+import com.roo.rogueyard.shared.game.IntegrationTest;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
-import com.roo.rogueyard.shared.game.physics.VelocityFactorSystem;
-import com.roo.rogueyard.shared.game.physics.VelocitySystem;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -23,22 +13,13 @@ import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class LayerTests {
-    @BeforeAll
-    static void setupAll() {
-        ComponentManager.getInstance().registerComponent(TransformComponent.class);
-        new HealthSystem();
-        new TrackingBehaviourSystem();
-        new HuntBehaviourSystem();
-        new VelocitySystem();
-        new VelocityFactorSystem();
-    }
-
+public class LayerTests extends IntegrationTest {
     @Test
     void testNewLayerHasNoEnemies() {
         PseudoSeed testSeed = new PseudoSeed(new Random().nextInt());
         LayeredMap testMap = new LayeredMap(1, testSeed);
-        WalkableLayer testLayer = new WalkableLayer(testMap, testSeed, 10, testSeed.createNewRandom(), testSeed.createNewRandom());
+        WalkableLayer testLayer = new WalkableLayer(testMap, testSeed, 10, testSeed.createNewRandom(),
+                testSeed.createNewRandom());
         assertNull(testLayer.getEnemies());
     }
 
@@ -63,10 +44,12 @@ public class LayerTests {
             assertArrayEquals(testMap1.getCurrentLayer().getLayerLayout(), testMap2.getCurrentLayer().getLayerLayout());
 
             /* Test enemy generation */
-            assertTrue(positionableEntityArraysMatch(testMap1.getCurrentLayer().getEnemies(), testMap2.getCurrentLayer().getEnemies()));
+            assertTrue(positionableEntityArraysMatch(testMap1.getCurrentLayer().getEnemies(),
+                    testMap2.getCurrentLayer().getEnemies()));
 
             /* Test descend point generation */
-            assertTrue(positionableEntityArraysMatch(testMap1.getCurrentLayer().getDescendPoints(), testMap2.getCurrentLayer().getDescendPoints()));
+            assertTrue(positionableEntityArraysMatch(testMap1.getCurrentLayer().getDescendPoints(),
+                    testMap2.getCurrentLayer().getDescendPoints()));
 
             testMap1.descendLayer();
             testMap2.descendLayer();
@@ -75,7 +58,7 @@ public class LayerTests {
 
     private boolean positionableEntityArraysMatch(Entity[] entityArrOne, Entity[] entityArrTwo) {
         if (entityArrOne.length == entityArrTwo.length) {
-            for (int i = 0; i <= entityArrOne.length-1; i++) {
+            for (int i = 0; i <= entityArrOne.length - 1; i++) {
                 Vector2 firstEntityPosition = entityArrOne[i].getComponent(TransformComponent.class).position;
                 Vector2 secondEntityPosition = entityArrOne[i].getComponent(TransformComponent.class).position;
                 if (!firstEntityPosition.epsilonEquals(secondEntityPosition)) {
@@ -87,5 +70,4 @@ public class LayerTests {
             return false;
         }
     }
-
 }
