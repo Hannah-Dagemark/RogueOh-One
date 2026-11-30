@@ -58,7 +58,10 @@ public class TrackingBehaviourSystem extends ECSSystemSingle<TrackingBehaviourCo
                             continue;
                         }
                     }
-                    entity.addComponent(new HuntBehaviourComponent(targetEntity, 1f));
+                    // TODO: Should this replace the old component?
+                    if (entity.getComponent(HuntBehaviourComponent.class) == null) {
+                        entity.addComponent(new HuntBehaviourComponent(targetEntity, 1f));
+                    }
                 }
             }
         }
