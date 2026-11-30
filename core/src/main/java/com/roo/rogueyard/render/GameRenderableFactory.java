@@ -41,7 +41,7 @@ public final class GameRenderableFactory {
     private GameRenderableElement createHealthBar(Vector2 position){
         Texture itemSheet = Assets.getTexture("player/healthbar-spritesheet.png");
         TextureRegion[][] itemGrid = TextureRegion.split(itemSheet, 32, 32);
-        return new GameRenderableElement(itemGrid, position,new Vector2(2,2), new Vector2(0,0));
+        return new GameRenderableElement(itemGrid, position,new Vector2(4,4), new Vector2(0,0));
     }
 
     private GameRenderableElement createInventory(Vector2 position) {

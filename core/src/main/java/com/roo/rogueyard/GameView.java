@@ -1,8 +1,12 @@
 package com.roo.rogueyard;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import com.badlogic.gdx.utils.viewport.Viewport;
 import com.roo.rogueyard.render.GameRenderable;
 import com.roo.rogueyard.render.GameRenderableElement;
 import com.roo.rogueyard.render.GameRenderableFactory;
@@ -33,6 +37,10 @@ public class GameView {
     private final OrthographicCamera camera;
     private TransformComponent playerTransform;
 
+    private Viewport gameViewport;
+
+    private Viewport uiViewport;
+
     public final Consumer<TransformPlayerEvent> transformPlayerListener = this::onTransformPlayerEvent;
     public final Consumer<CreateVisualEvent> createVisualListener = this::onCreateVisualEvent;
     public final Consumer<DestroyVisualEvent> destroyVisualListener = this::onDestroyVisualEvent;
@@ -46,6 +54,12 @@ public class GameView {
         batch = new SpriteBatch();
         renderableFactory = new GameRenderableFactory();
 
+        gameViewport = new FitViewport(camera.viewportWidth, camera.viewportHeight, camera);
+        gameViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+
+        uiViewport = new ScreenViewport();
+        uiViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
+
         addUiElements();
     }
 
@@ -53,6 +67,7 @@ public class GameView {
      * Renders everything in the GameView.
      */
     public void render(float deltaTime) {
+        gameViewport.apply();
         updateCameraPosition();
         camera.update();
 
@@ -62,6 +77,13 @@ public class GameView {
         for (var renderable : renderableEntities.values()) {
             renderable.draw(batch);
         }
+        batch.end();
+
+        uiViewport.apply();
+
+        batch.setProjectionMatrix(uiViewport.getCamera().combined);
+
+        batch.begin();
         for (var renderable : renderableElements.values()) {
             renderable.draw(batch);
         }
@@ -118,7 +140,7 @@ public class GameView {
     private void addUiElements() {
         renderableElements.put(
             RenderableElementTypes.HEALTHBAR,
-            renderableFactory.fromElement(RenderableElementTypes.HEALTHBAR, new Vector2(0,0))
+            renderableFactory.fromElement(RenderableElementTypes.HEALTHBAR, new Vector2(64,camera.viewportHeight-142))
         );
     }
 
