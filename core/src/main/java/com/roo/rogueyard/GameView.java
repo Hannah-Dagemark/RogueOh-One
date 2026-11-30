@@ -23,7 +23,7 @@ public class GameView {
 
 
     private final Map<Entity, GameRenderable> renderableEntities = new HashMap<>();
-    private final GameRenderableMap currentMap;
+    private GameRenderableMap currentMap = new GameRenderableMap();
 
     public final Consumer<CreateVisualEvent> createVisualListener = this::onCreateVisualEvent;
     public final Consumer<CreateVisualMapEvent> createVisualMapListener = this::onCreateVisualMapEvent;
@@ -40,6 +40,7 @@ public class GameView {
      */
     public void render(float deltaTime) {
         batch.begin();
+        currentMap.draw(batch); // TODO: ???
         for (var renderableEntity : renderableEntities.values()) {
             renderableEntity.draw(batch);
         }
@@ -51,7 +52,7 @@ public class GameView {
      * Handles CreateVisualEvent events.
      */
     private void onCreateVisualMapEvent(CreateVisualMapEvent event) {
-        // TODO: add map to render queue somehow
+        currentMap = new GameRenderableMap(event.mapLayout());
     }
 
 
