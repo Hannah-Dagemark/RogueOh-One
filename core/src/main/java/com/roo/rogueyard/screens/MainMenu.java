@@ -30,7 +30,7 @@ public class MainMenu extends BaseScreen {
         testFont = Assets.getFont("inter.ttf", Assets.FontSize.BIG);
 
         batch = new SpriteBatch();
-        batch.getProjectionMatrix().setToOrtho2D(0, 0, 1600, 1000);
+        batch.getProjectionMatrix().setToOrtho2D(0, 0, 1920, 1080);
     }
 
     @Override

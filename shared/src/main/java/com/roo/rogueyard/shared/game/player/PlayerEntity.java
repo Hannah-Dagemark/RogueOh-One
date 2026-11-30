@@ -2,6 +2,8 @@ package com.roo.rogueyard.shared.game.player;
 import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.game.DirectionType;
+import com.roo.rogueyard.shared.game.event.CompositeEventBus;
+import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.physics.VelocityComponent;
 import com.roo.rogueyard.shared.game.physics.VelocityFactorComponent;
@@ -43,6 +45,7 @@ public class PlayerEntity extends Entity {
      */
     public boolean movePlayer (DirectionType direction) {
         VelocityComponent velocityComponent = this.getComponent(VelocityComponent.class);
+        TransformComponent transformComponent = this.getComponent(TransformComponent.class);
         return switch (direction) {
             case DirectionType.LEFT -> {
                 if (canMovePlayerBy(leftVector)) {
@@ -116,8 +119,8 @@ public class PlayerEntity extends Entity {
 
     /* Private func to check if a move is eligible */
     private boolean canMovePlayerBy(Vector2 movement){
-        float maxX = 1900;
-        float maxY = 1000;
+        float maxX = 4000;
+        float maxY = 4000;
         /* Currently max position values are arbitrary, TODO: make player-map hitbox detection and use that instead */
 
         Vector2 newPosition = new Vector2(this.getComponent(TransformComponent.class).position).add(movement);
