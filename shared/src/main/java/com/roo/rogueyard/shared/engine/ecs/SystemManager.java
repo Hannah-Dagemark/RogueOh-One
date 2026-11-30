@@ -8,7 +8,7 @@ import com.roo.rogueyard.shared.engine.HasStaticState;
 /**
  * Handles actions that affect all systems.
  */
-public final class SystemManager implements HasStaticState{
+public final class SystemManager implements HasStaticState {
     private static SystemManager instance = new SystemManager();
 
     private final List<ECSSystem> systems = new ArrayList<>();
