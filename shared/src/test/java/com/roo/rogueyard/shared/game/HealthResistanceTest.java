@@ -2,6 +2,7 @@ package com.roo.rogueyard.shared.game;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.roo.rogueyard.shared.game.event.CompositeEventBus;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,8 +13,9 @@ import com.roo.rogueyard.shared.engine.ecs.EntityManager;
 class HealthResistanceTest {
     @BeforeAll
     static void setUp() {
+
         new ResistanceSystem();
-        new HealthSystem();
+        new HealthSystem(new CompositeEventBus());
     }
 
     @BeforeEach
