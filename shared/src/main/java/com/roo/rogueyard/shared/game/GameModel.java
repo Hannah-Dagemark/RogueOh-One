@@ -82,7 +82,7 @@ public final class GameModel {
 
     /** Set the input vector that controls which direction the player moves. */
     public void setMovementInput(Vector2 movementInput) {
-        this.movementInput = movementInput;
+        this.movementInput = new Vector2(movementInput).nor();
     }
 
     /** Set the input for sprinting. */
