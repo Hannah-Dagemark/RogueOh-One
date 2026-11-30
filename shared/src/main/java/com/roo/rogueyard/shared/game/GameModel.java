@@ -1,7 +1,5 @@
 package com.roo.rogueyard.shared.game;
 
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.shared.engine.ecs.ComponentManager;
 import com.roo.rogueyard.shared.engine.ecs.ECSManager;
@@ -87,6 +85,7 @@ public final class GameModel {
         this.movementInput = movementInput;
     }
 
+    /** Set the input for sprinting. */
     public void setSprintInput(boolean sprintInput) {
         this.sprintInput = sprintInput;
     }

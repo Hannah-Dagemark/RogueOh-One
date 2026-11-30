@@ -59,12 +59,13 @@ class ComponentManagerTest {
         ComponentManager.getInstance().reset();
         EntityManager.getInstance().reset();
         SystemManager.getInstance().reset();
+        ECSManager.getInstance().reset();
     }
 
-    class TestComponentBasic implements Component {
+    private class TestComponentBasic implements Component {
     }
 
-    class TestComponentDependent implements ComponentWithRequirements {
+    private class TestComponentDependent implements ComponentWithRequirements {
         @Override
         public List<Class<? extends Component>> requiredComponents() {
             return new RequiredComponentsBuilder()
