@@ -19,7 +19,8 @@ import com.roo.rogueyard.shared.game.event.CreateVisualEvent;
 import com.roo.rogueyard.shared.game.event.DestroyVisualEvent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 
-// TODO: Move this to game and rename to CreateDestroyVisualEventTest
+// TODO: Move this to game and rename to CreateDestroyVisualEventTest and
+// inherit from IntegrationTest
 class OnComponentAddedRemovedListenerTest {
     private static final CompositeEventBus eventBus = new CompositeEventBus();
 
