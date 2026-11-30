@@ -1,6 +1,9 @@
 package com.roo.rogueyard.render;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Sprite;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.Assets;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
@@ -20,22 +23,33 @@ public final class GameRenderableFactory {
      * to the given entity.
      */
     public GameRenderable fromVisualComponent(VisualComponent visual, Entity entity) {
-        switch (visual.visualType) {
-            case VisualType.PLAYER:
-                return createPlayer(visual, entity);
-            case VisualType.ENEMY:
-                return createEnemy(visual, entity);
-            default:
-                throw new RuntimeException("Unimplmented visual type.");
-        }
+        return switch (visual.visualType) {
+            case VisualType.PLAYER -> createPlayer(visual, entity);
+            case VisualType.ENEMY -> createEnemy(visual, entity);
+            default -> throw new RuntimeException("Unimplemented visual type.");
+        };
     }
 
-    public GameRenderable fromElementSprite(Sprite sprite, Vector2 position) {
-        return new GameRenderableElement(sprite, position);
+    public GameRenderableElement fromElement(RenderableElementTypes element, Vector2 position) {
+        return switch (element) {
+            case RenderableElementTypes.HEALTHBAR -> createHealthBar(position);
+            case RenderableElementTypes.INVENTORY -> createInventory(position);
+            default -> throw new RuntimeException("Element %s is not yet implemented".formatted(element));
+        };
+    }
+
+    private GameRenderableElement createHealthBar(Vector2 position){
+        Texture itemSheet = Assets.getTexture("player/healthbar-spritesheet.png");
+        TextureRegion[][] itemGrid = TextureRegion.split(itemSheet, 32, 32);
+        return new GameRenderableElement(itemGrid, position,new Vector2(2,2), new Vector2(0,0));
+    }
+
+    private GameRenderableElement createInventory(Vector2 position) {
+        return null;
     }
 
     private GameRenderable createPlayer(VisualComponent visual, Entity entity) {
-        var sprite = new Sprite(Assets.getTexture("robo-guy.png"));
+        var sprite = new Sprite(Assets.getTexture("player/robo-guy.png"));
         sprite.setAlpha(visual.visible ? 1 : 0);
         return new GameRenderableEntity(sprite, entity);
     }

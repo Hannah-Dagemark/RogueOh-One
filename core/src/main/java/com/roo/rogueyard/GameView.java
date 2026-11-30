@@ -1,7 +1,9 @@
 package com.roo.rogueyard;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.render.GameRenderable;
+import com.roo.rogueyard.render.GameRenderableElement;
 import com.roo.rogueyard.render.GameRenderableFactory;
 import com.roo.rogueyard.render.RenderableElementTypes;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
@@ -23,7 +25,7 @@ public class GameView {
     private final GameRenderableFactory renderableFactory;
 
     private final Map<Entity, GameRenderable> renderableEntities = new HashMap<>();
-    private final Map<RenderableElementTypes, GameRenderable> renderableElements = new HashMap<>();
+    private final Map<RenderableElementTypes, GameRenderableElement> renderableElements = new HashMap<>();
 
     public final Consumer<CreateVisualEvent> createVisualListener = this::onCreateVisualEvent;
     public final Consumer<DestroyVisualEvent> destroyVisualListener = this::onDestroyVisualEvent;
@@ -41,9 +43,11 @@ public class GameView {
      */
     public void render(float deltaTime) {
 
-
         batch.begin();
         for (var renderable : renderableEntities.values()) {
+            renderable.draw(batch);
+        }
+        for (var renderable : renderableElements.values()) {
             renderable.draw(batch);
         }
         batch.end();
@@ -69,15 +73,38 @@ public class GameView {
 
     private void onUpdateHealthEvent(UpdateHealthEvent event) {
         if (event.entity().getClass() == PlayerEntity.class) {
-
+            float health = event.healthComponent().health;
+            float maxHealth = event.healthComponent().maxHealth;
+            float healthFactor = health/maxHealth;
+            if (healthFactor > 0.9) {
+                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(0,0));
+            } else if (healthFactor > 0.8) {
+                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(0,1));
+            } else if (healthFactor > 0.7) {
+                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(0,2));
+            } else if (healthFactor > 0.6) {
+                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(1,0));
+            } else if (healthFactor > 0.5) {
+                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(1,1));
+            } else if (healthFactor > 0.4) {
+                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(1,2));
+            } else if (healthFactor > 0.3) {
+                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(2,0));
+            } else if (healthFactor > 0.2) {
+                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(2,1));
+            } else if (healthFactor > 0.1) {
+                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(2,2));
+            } else {
+                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(3,0));
+            }
         }
     }
 
     private void addUiElements() {
         renderableElements.put(
             RenderableElementTypes.HEALTHBAR,
-            renderableFactory.fromElementSprite()
-        )
+            renderableFactory.fromElement(RenderableElementTypes.HEALTHBAR, new Vector2(0,0))
+        );
     }
 
     /**

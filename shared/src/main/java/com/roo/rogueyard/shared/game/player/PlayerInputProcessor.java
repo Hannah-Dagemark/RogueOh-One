@@ -34,6 +34,10 @@ public class PlayerInputProcessor extends InputAdapter {
                 player.movePlayer(DirectionType.DOWN);
                 yield true;
             }
+            case Input.Keys.H -> {
+                player.hurtPlayer();
+                yield true;
+            }
             case Input.Keys.SHIFT_LEFT -> {
                 player.sprint();
                 yield true;
