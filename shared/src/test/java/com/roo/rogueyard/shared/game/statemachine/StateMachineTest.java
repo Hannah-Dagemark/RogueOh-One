@@ -1,7 +1,7 @@
 package com.roo.rogueyard.shared.game.statemachine;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -35,7 +35,7 @@ class StateMachineTest {
         graphBundle.update(ctx, 0);
         graphBundle.update(ctx, 0);
 
-        assertEquals(true, ctx.passed());
+        assertTrue(ctx.passed());
     }
 
     private GraphBundleRef<TestContext> createGraphTransitionGraphBundle() {
@@ -82,7 +82,7 @@ class StateMachineTest {
         graphBundle.update(ctx, 0);
         graphBundle.update(ctx, 0);
 
-        assertEquals(true, ctx.passed());
+        assertTrue(ctx.passed());
     }
 
     private GraphBundleRef<TestContext> createOnEnterGraphBundle() {
@@ -113,7 +113,7 @@ class StateMachineTest {
 
         graphBundle.update(ctx, 0);
 
-        assertEquals(true, ctx.passed());
+        assertTrue(ctx.passed());
     }
 
     private GraphBundleRef<TestContext> createOnExitGraphBundle() {
@@ -144,7 +144,7 @@ class StateMachineTest {
 
         graphBundle.update(ctx, 0);
 
-        assertEquals(true, ctx.passed());
+        assertTrue(ctx.passed());
     }
 
     private GraphBundleRef<TestContext> createFromAnyGraphBundle() {
@@ -174,7 +174,7 @@ class StateMachineTest {
 
         graphBundle.update(ctx, 0);
 
-        assertEquals(true, ctx.passed());
+        assertTrue(ctx.passed());
     }
 
     private GraphBundleRef<TestContext> createFromAnyToGraphGraphBundle() {
@@ -214,7 +214,7 @@ class StateMachineTest {
         graphBundle.update(ctx, 0);
         graphBundle.update(ctx, 0);
 
-        assertEquals(true, ctx.passed());
+        assertTrue(ctx.passed());
     }
 
     private GraphBundleRef<TestContext> createGraphFromAnyGraphBundle() {
@@ -247,7 +247,7 @@ class StateMachineTest {
         graphBundle.update(ctx, 0);
         graphBundle.update(ctx, 0);
 
-        assertEquals(true, ctx.passed());
+        assertTrue(ctx.passed());
     }
 
     @Test

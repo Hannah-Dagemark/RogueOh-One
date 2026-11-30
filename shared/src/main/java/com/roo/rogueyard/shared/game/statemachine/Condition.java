@@ -1,11 +1,15 @@
 package com.roo.rogueyard.shared.game.statemachine;
 
 /**
- * Represents a condition.
+ * Represents a condition that can trigger a transition in the state machine.
  */
 @FunctionalInterface
 public interface Condition<T extends StateMachineContext<T>> {
-    /** If the condition is true. */
+    /**
+     * If the condition is true.
+     *
+     * @param ctx The context the condition is checked against.
+     */
     boolean test(T ctx);
 
     /**
