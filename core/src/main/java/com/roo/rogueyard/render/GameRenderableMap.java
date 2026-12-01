@@ -23,7 +23,6 @@ public class GameRenderableMap implements GameRenderable {
     private double[][] mapLayout;
     private Texture wallTexture;
     private int wallHeight = 25;
-
     /**
      * Empty constructor uses default Texture Set and an empty map
      */
@@ -31,19 +30,7 @@ public class GameRenderableMap implements GameRenderable {
     // WARN: temporary debug constructor
     public GameRenderableMap() {
 
-        int mapSize = 512;
-        mapLayout = new double[mapSize][mapSize];
-
-        // WARN:
-        for (int i = 0; i < mapLayout.length; ++i) {
-            mapLayout[i][0] = 1;
-            mapLayout[0][i] = 1;
-            mapLayout[i][i] = 1;
-
-            mapLayout[i][mapLayout.length - 1] = 1;
-            mapLayout[mapLayout.length - 1][i] = 1;
-        }
-
+        this.mapLayout = createTestMap();
         this.mapTexture = createMapTexture(this.mapLayout);
         this.wallTexture = createWallTexture(this.mapTexture);
     }
@@ -54,6 +41,22 @@ public class GameRenderableMap implements GameRenderable {
         this.mapTexture = createMapTexture(this.mapLayout);
         this.wallTexture = createWallTexture(this.mapTexture);
 
+    }
+
+    private double[][] createTestMap() {
+        int mapSize = 512;
+        double[][] mapLayout = new double[mapSize][mapSize];
+
+        // WARN:
+        for (int i = 0; i < mapLayout.length; ++i) {
+            mapLayout[i][0] = 1;
+            mapLayout[0][i] = 1;
+            mapLayout[i][i] = 1;
+
+            mapLayout[i][mapLayout.length - 1] = 1;
+            mapLayout[mapLayout.length - 1][i] = 1;
+        }
+        return mapLayout;
     }
 
     /**

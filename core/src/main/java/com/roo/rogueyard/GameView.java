@@ -6,6 +6,7 @@ import com.roo.rogueyard.render.GameRenderableFactory;
 import com.roo.rogueyard.render.GameRenderableMap;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.game.GameModel;
+
 import com.roo.rogueyard.shared.game.event.CreateVisualMapEvent;
 import com.roo.rogueyard.shared.game.event.CreateVisualEvent;
 import com.roo.rogueyard.shared.game.event.DestroyVisualEvent;
