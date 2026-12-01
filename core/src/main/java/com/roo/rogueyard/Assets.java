@@ -1,5 +1,7 @@
 package com.roo.rogueyard;
 
+import java.nio.file.Path;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.audio.Sound;
@@ -9,21 +11,20 @@ import com.badlogic.gdx.graphics.Texture;
 import com.roo.rogueyard.shared.game.event.PlayMusicEvent;
 import com.roo.rogueyard.shared.game.event.PlaySoundEvent;
 
-// for fonts
-// import com.badlogic.gdx.assets.loaders.FileHandleResolver;
-// import com.badlogic.gdx.assets.loaders.resolvers.InternalFileHandleResolver;
-// import com.badlogic.gdx.graphics.g2d.BitmapFont;
-// import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
-// import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGeneratorLoader;
-// import com.badlogic.gdx.graphics.g2d.freetype.FreetypeFontLoader;
+import com.badlogic.gdx.assets.loaders.FileHandleResolver;
+import com.badlogic.gdx.assets.loaders.resolvers.InternalFileHandleResolver;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
+import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGeneratorLoader;
+import com.badlogic.gdx.graphics.g2d.freetype.FreetypeFontLoader;
+import com.badlogic.gdx.graphics.g2d.freetype.FreetypeFontLoader.FreeTypeFontLoaderParameter;
 
 public final class Assets {
     private static Assets instance;
     private final AssetManager gdxAssets = new AssetManager();
 
     // for fonts
-    // private static FileHandleResolver resolver = new
-    // InternalFileHandleResolver();
+    private FileHandleResolver resolver = new InternalFileHandleResolver();
 
     // valid extensions for assets
     private static final String[] TEXTURE_EXT = { ".png", ".jpg" };
@@ -36,12 +37,22 @@ public final class Assets {
     private static String FONT_DIR = "fonts/";
     private static String PLACEHOLDER_DIR = "placeholder/";
 
+    // which sizes a font should generate
+    public enum FontSize { // NOTE: sizes subject to change
+        SMALL(12),
+        MEDIUM(18),
+        BIG(36);
+
+        private int pxSize;
+        private FontSize(int size) {
+            this.pxSize =  size;
+        }
+    }
+
     private Assets() {
         // setup font loading
-        // gdxAssets.setLoader(FreeTypeFontGenerator.class, new
-        // FreeTypeFontGeneratorLoader(resolver));
-        // gdxAssets.setLoader(BitmapFont.class, ".ttf", new
-        // FreetypeFontLoader(resolver));
+        gdxAssets.setLoader(FreeTypeFontGenerator.class, new FreeTypeFontGeneratorLoader(resolver));
+        gdxAssets.setLoader(BitmapFont.class, ".ttf", new FreetypeFontLoader(resolver));
 
         loadAssets();
     }
@@ -64,6 +75,12 @@ public final class Assets {
         return false;
     }
 
+    public static String baseNameNoExtension(String rawPath) {
+        String fileName = Path.of(rawPath).getFileName().toString();
+        String baseName = fileName.substring(0, fileName.indexOf("."));
+        return baseName;
+    }
+
     /**
      * loads all assets located in [root]/assets/*"
      */
@@ -82,7 +99,12 @@ public final class Assets {
             } else if (path.startsWith(MUSIC_DIR) && endsWithAny(path, AUDIO_EXT)) {
                 gdxAssets.load(path, Music.class);
             } else if (path.startsWith(FONT_DIR) && endsWithAny(path, FONT_EXT)) {
-                // TODO: fonts
+                for (FontSize font : FontSize.values()) {
+                    FreeTypeFontLoaderParameter fontParams = new FreeTypeFontLoaderParameter();
+                    fontParams.fontFileName = path; // the file that exists in assets/fonts/
+                    fontParams.fontParameters.size = font.pxSize;
+                    gdxAssets.load(baseNameNoExtension(path) + "_" + font.pxSize + ".ttf", BitmapFont.class, fontParams);
+                }
             } else {
                 System.out.println("[ASSETS : warning] : unsupported asset : \"" + path + "\"");
             }
@@ -134,7 +156,7 @@ public final class Assets {
 
         for (String extension : AUDIO_EXT) {
             Music music = get(fullPath, Music.class);
-            if  (music != null) {
+            if (music != null) {
                 return music;
             }
         }
@@ -145,18 +167,21 @@ public final class Assets {
             return placeholderMusic;
         }
         throw new IllegalStateException("found no placeholder sound for " + musicTrack);
+        }
+
+    public static BitmapFont getFont(String file, FontSize size) {
+        String internalFile = baseNameNoExtension(file) + "_" + size.pxSize + ".ttf";
+        return get(internalFile, BitmapFont.class);
     }
 
-    private static <T> T get(String pathWithoutExtension, Class<T> type) {
+    private static <T> T get(String fullPath, Class<T> type) {
         if (instance == null) {
             throw new IllegalStateException("[ASSETS] Asset manager not initialized");
         }
-        String fullPath =  pathWithoutExtension;
-        if (instance.gdxAssets.isLoaded(fullPath, type)) {
-            return instance.gdxAssets.get(fullPath, type);
+        if (!instance.gdxAssets.isLoaded(fullPath, type)) {
+            throw new IllegalStateException("[ASSETS] Asset not loaded: \"" + fullPath + "\"");
         }
-        return null;
-
+        return instance.gdxAssets.get(fullPath, type);
     }
 
     public static void dispose() {

@@ -5,11 +5,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.roo.rogueyard.shared.engine.HasStaticState;
+
 /**
  * Handles actions upon components.
  */
-public final class ComponentManager {
-    private static final ComponentManager instance = new ComponentManager();
+public final class ComponentManager implements HasStaticState {
+    private static ComponentManager instance = new ComponentManager();
 
     private final Map<Class<? extends Component>, Map<Entity, Component>> componentMaps = new HashMap<>();
     private final List<ComponentAddedListener> componentAddedListeners = new ArrayList<>();
@@ -18,8 +20,16 @@ public final class ComponentManager {
     private ComponentManager() {
     }
 
+    /**
+     * Returns the singleton instance of this class.
+     */
     public static ComponentManager getInstance() {
         return instance;
+    }
+
+    @Override
+    public void reset() {
+        instance = new ComponentManager();
     }
 
     /**
@@ -53,7 +63,9 @@ public final class ComponentManager {
     public <T extends Component> Map<Entity, T> getComponentsMap(Class<T> componentType) {
         var components = componentMaps.get(componentType);
         if (components == null) {
-            throw new RuntimeException("componentType " + componentType.getName() + " is not registered as a component.");
+            throw new RuntimeException(
+                    "Component type %s is not registered as a component.".formatted(
+                            componentType.getName()));
         }
         return (Map<Entity, T>) components;
     }
@@ -117,10 +129,12 @@ public final class ComponentManager {
                             checkResult.requiredComponent().getClass().getName()));
         }
 
+        T component = getComponent(entity, componentType);
+
         getComponentsMap(componentType).remove(entity);
 
         for (var componentListener : componentRemovedListeners) {
-            componentListener.onComponentRemoved(entity, componentType);
+            componentListener.onComponentRemoved(entity, componentType, component);
         }
     }
 

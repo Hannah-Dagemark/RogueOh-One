@@ -1,79 +1,110 @@
 package com.roo.rogueyard.shared.engine.ecs;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.util.ArrayList;
-
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.badlogic.gdx.math.Vector2;
-import com.roo.rogueyard.shared.game.VisualComponent;
-import com.roo.rogueyard.shared.game.VisualSystem;
-import com.roo.rogueyard.shared.game.VisualType;
-import com.roo.rogueyard.shared.game.event.CompositeEventBus;
-import com.roo.rogueyard.shared.game.event.CreateVisualEvent;
-import com.roo.rogueyard.shared.game.event.DestroyVisualEvent;
-import com.roo.rogueyard.shared.game.physics.TransformComponent;
-
 class OnComponentAddedRemovedListenerTest {
-    private static final CompositeEventBus eventBus = new CompositeEventBus();
+    private static TestSystem testSystem;
 
     @BeforeAll
-    static void setUp() {
-        ComponentManager.getInstance().registerComponent(TransformComponent.class);
+    static void beforeAll() {
+        ComponentManager.getInstance().registerComponent(TestComponent.class);
 
-        new VisualSystem(eventBus);
+        testSystem = new TestSystem();
     }
 
     @BeforeEach
-    void setUpEach() {
+    void beforeEach() {
         EntityManager.getInstance().clearEntities();
+
+        testSystem.reset();
     }
 
     @Test
-    void testAddVisualComponent() {
+    void testOnComponentAdded() {
         var entity = EntityManager.getInstance().createEntity();
-        entity.addComponent(new TransformComponent(new Vector2()));
-
-        // Adding the component leads to a CreateVisualEvent being queued.
-        entity.addComponent(new VisualComponent(VisualType.PLAYER));
-
-        var happened = new ArrayList<>();
-        eventBus.external.subscribe(
-                CreateVisualEvent.class,
-                (e) -> happened.add(true));
 
         // Before the update the event should not have been recieved.
-        assertTrue(happened.isEmpty());
+        assertEquals(0, testSystem.added());
 
-        eventBus.external.dispatch();
-
-        // After an update the event should have been recieved by the listener.
-        assertTrue(happened.size() == 1);
-    }
-
-    @Test
-    void testRemoveVisualComponent() {
-        var entity = EntityManager.getInstance().createEntity();
-        entity.addComponent(new TransformComponent(new Vector2()));
-        entity.addComponent(new VisualComponent(VisualType.PLAYER));
-
-        // Removing the component leads to a DestroyVisualEvent being queued.
-        entity.removeComponent(VisualComponent.class);
-
-        var happened = new ArrayList<>();
-        eventBus.external.subscribe(
-                DestroyVisualEvent.class,
-                (e) -> happened.add(true));
-
-        // Before the update the event should not have been recieved.
-        assertTrue(happened.isEmpty());
-
-        eventBus.external.dispatch();
+        // Adding the component leads to the event being sent.
+        entity.addComponent(new TestComponent());
 
         // After an update the event must have been recieved by the listener.
-        assertTrue(happened.size() == 1);
+        assertEquals(1, testSystem.added());
+    }
+
+    @Test
+    void testOnComponentRemoved() {
+        var entity = EntityManager.getInstance().createEntity();
+        entity.addComponent(new TestComponent());
+
+        // Before the update the event should not have been recieved.
+        assertEquals(0, testSystem.removed());
+
+        // Removing the component leads to the event being sent.
+        entity.removeComponent(TestComponent.class);
+
+        // After an update the event must have been recieved by the listener.
+        assertEquals(1, testSystem.removed());
+    }
+
+    @AfterAll
+    static void afterAll() {
+        ComponentManager.getInstance().reset();
+        EntityManager.getInstance().reset();
+        SystemManager.getInstance().reset();
+        ECSManager.getInstance().reset();
+    }
+
+    private class TestComponent implements Component {
+    }
+
+    private static class TestSystem extends ECSSystemSingle<TestComponent>
+            implements ComponentAddedListener, ComponentRemovedListener {
+        private int added;
+        private int removed;
+
+        public TestSystem() {
+            super(TestComponent.class);
+
+            ComponentManager.getInstance().addComponentAddedListener(this);
+            ComponentManager.getInstance().addComponentRemovedListener(this);
+        }
+
+        public int added() {
+            return added;
+        }
+
+        public int removed() {
+            return removed;
+        }
+
+        public void reset() {
+            added = 0;
+            removed = 0;
+        }
+
+        @Override
+        protected void updateSingle(Entity entity, TestComponent visualComponent) {
+        }
+
+        @Override
+        public void onComponentAdded(Entity entity, Class<?> componentType, Object component) {
+            if (componentType == TestComponent.class) {
+                added += 1;
+            }
+        }
+
+        @Override
+        public void onComponentRemoved(Entity entity, Class<?> componentType, Object component) {
+            if (componentType == TestComponent.class) {
+                removed += 1;
+            }
+        }
     }
 }
