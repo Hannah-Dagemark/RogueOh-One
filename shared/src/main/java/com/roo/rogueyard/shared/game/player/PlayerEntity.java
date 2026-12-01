@@ -2,8 +2,11 @@ package com.roo.rogueyard.shared.game.player;
 
 import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
+import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.physics.VelocityComponent;
 import com.roo.rogueyard.shared.game.physics.VelocityFactorComponent;
+import com.roo.rogueyard.shared.game.world.entities.DescendPointEntity;
+import com.roo.rogueyard.shared.game.world.WorldManager;
 
 /**
  * Core Player variant of the Entity class. This class holds the functionality
@@ -34,6 +37,20 @@ public class PlayerEntity extends Entity {
      */
     public void stopSprint() {
         this.getComponent(VelocityFactorComponent.class).additiveFactorSources.remove(sprintLabel);
+    }
+
+    public boolean descendPlayer() {
+        DescendPointEntity[] descendPoints = WorldManager.getInstance().getCurrentLayerDescendPoints();
+        for (DescendPointEntity descendPoint : descendPoints) {
+            Vector2 playerPosition = this.getComponent(TransformComponent.class).position;
+            Vector2 descendPointPosition = descendPoint.getComponent(TransformComponent.class).position;
+            float distance = new Vector2(descendPointPosition).sub(playerPosition).len();
+            if (distance < 100) {
+                descendPoint.map.descendLayer();
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
