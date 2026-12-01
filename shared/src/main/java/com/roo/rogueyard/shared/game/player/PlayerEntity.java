@@ -2,11 +2,8 @@ package com.roo.rogueyard.shared.game.player;
 
 import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
-<<<<<<< HEAD
 import com.roo.rogueyard.shared.game.HealthComponent;
-=======
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
->>>>>>> main
 import com.roo.rogueyard.shared.game.physics.VelocityComponent;
 import com.roo.rogueyard.shared.game.physics.VelocityFactorComponent;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointEntity;
@@ -43,10 +40,11 @@ public class PlayerEntity extends Entity {
         this.getComponent(VelocityFactorComponent.class).additiveFactorSources.remove(sprintLabel);
     }
 
-<<<<<<< HEAD
+    // TODO: Remove was only used for testing
     public void hurtPlayer() {
         this.getComponent(HealthComponent.class).accumulatedDamage.basic = 8;
-=======
+    }
+
     public boolean descendPlayer() {
         DescendPointEntity[] descendPoints = WorldManager.getInstance().getCurrentLayerDescendPoints();
         for (DescendPointEntity descendPoint : descendPoints) {
@@ -59,7 +57,6 @@ public class PlayerEntity extends Entity {
             }
         }
         return false;
->>>>>>> main
     }
 
     /**

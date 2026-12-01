@@ -101,15 +101,14 @@ public final class GameModel {
         this.sprintInput = sprintInput;
     }
 
-<<<<<<< HEAD
-    // TODO: Remove this, was only for testing
-    public void hurtPlayer() {
-        player.hurtPlayer();
-=======
     /** Set the input to try to descend the next update. */
     public void descendInput() {
         descendInput = true;
->>>>>>> main
+    }
+
+    // TODO: Remove this, was only for testing
+    public void hurtPlayer() {
+        player.hurtPlayer();
     }
 
     /**
