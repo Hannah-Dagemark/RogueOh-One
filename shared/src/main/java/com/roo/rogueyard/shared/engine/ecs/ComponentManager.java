@@ -143,7 +143,12 @@ public final class ComponentManager implements HasStaticState {
      */
     public void removeAllComponents(Entity entity) {
         for (var components : componentMaps.values()) {
-            components.remove(entity);
+            var removed = components.remove(entity);
+            if (removed != null) {
+                for (var componentListener : componentRemovedListeners) {
+                    componentListener.onComponentRemoved(entity, removed.getClass(), removed);
+                }
+            }
         }
     }
 

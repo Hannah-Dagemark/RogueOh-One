@@ -6,15 +6,17 @@ import com.roo.rogueyard.shared.engine.ecs.ECSSystemSingle;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.physics.VelocityComponent;
+import com.roo.rogueyard.shared.game.player.PlayerEntity;
 
 import java.util.Map;
 
 /**
- * System which scans for nearby enemies to hunt, tracking them if they're within distance and keeping a check on if
- * they are within tracking distance.
+ * System which scans for nearby enemies to hunt, tracking them if they're
+ * within distance and keeping a check on if they are within tracking distance.
  */
 /*
- * TODO: Make the tracking behaviour system more dynamic, able to trigger different responses beyond a simple hunt if a targetable enttiy is located
+ * TODO: Make the tracking behaviour system more dynamic, able to trigger
+ * different responses beyond a simple hunt if a targetable enttiy is located
  */
 public class TrackingBehaviourSystem extends ECSSystemSingle<TrackingBehaviourComponent> {
     public TrackingBehaviourSystem() {
@@ -57,11 +59,11 @@ public class TrackingBehaviourSystem extends ECSSystemSingle<TrackingBehaviourCo
                         if (targetTrackingBehaviour.allegiance == trackingBehaviour.allegiance) {
                             continue;
                         }
+                    } else if (targetEntity.getClass() != PlayerEntity.class) {
+                        continue;
                     }
-                    // TODO: Should this replace the old component?
-                    if (entity.getComponent(HuntBehaviourComponent.class) == null) {
-                        entity.addComponent(new HuntBehaviourComponent(targetEntity, 1f));
-                    }
+                    entity.addComponent(new HuntBehaviourComponent(targetEntity, 1f));
+                    break;
                 }
             }
         }

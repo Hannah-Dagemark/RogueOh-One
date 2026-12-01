@@ -22,6 +22,7 @@ public final class GameRenderableFactory {
      * to the given entity.
      */
     public GameRenderable fromVisualComponent(VisualComponent visual, Entity entity) {
+<<<<<<< HEAD
         return switch (visual.visualType) {
             case VisualType.PLAYER -> createPlayer(visual, entity);
             case VisualType.ENEMY -> createEnemy(visual, entity);
@@ -51,6 +52,18 @@ public final class GameRenderableFactory {
 
     private GameRenderableElement createInventory(Vector2 position) {
         return null;
+=======
+        switch (visual.visualType) {
+            case VisualType.PLAYER:
+                return createPlayer(visual, entity);
+            case VisualType.ENEMY:
+                return createEnemy(visual, entity);
+            case VisualType.DESCENDPOINT:
+                return createDescendPoint(visual, entity);
+            default:
+                throw new RuntimeException("Unimplemented visual type.");
+        }
+>>>>>>> main
     }
 
     private GameRenderable createPlayer(VisualComponent visual, Entity entity) {
@@ -61,6 +74,11 @@ public final class GameRenderableFactory {
 
     private GameRenderable createEnemy(VisualComponent visual, Entity entity) {
         var sprite = new Sprite(Assets.getTexture("bulker.png"));
+        return new GameRenderableEntity(sprite, entity);
+    }
+
+    private GameRenderable createDescendPoint(VisualComponent visual, Entity entity) {
+        var sprite = new Sprite(Assets.getTexture("descend-point.png"));
         return new GameRenderableEntity(sprite, entity);
     }
 }
