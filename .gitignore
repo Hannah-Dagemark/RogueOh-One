@@ -12,7 +12,7 @@ gradle-app.setting
 /ios-moe/build/
 /headless/build/
 /server/build/
-/shared/build/
+/shared/build/    
 
 ## Java:
 *.class
