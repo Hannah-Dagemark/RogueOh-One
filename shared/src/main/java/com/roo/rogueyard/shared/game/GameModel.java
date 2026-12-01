@@ -109,6 +109,11 @@ public final class GameModel {
         descendInput = true;
     }
 
+    // TODO: Remove this, was only for testing
+    public void hurtPlayer() {
+        player.hurtPlayer();
+    }
+
     /**
      * Returns the game event bus that can be used to send and receive events
      * from the GameModel to the GameView.
