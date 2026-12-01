@@ -13,13 +13,13 @@ import com.roo.rogueyard.Assets;
 /**
  * The main menu screen.
  */
-public class MainMenu extends BaseScreen {
+public class MainMenuScreen extends BaseScreen {
     TextureRegion title;
     SpriteBatch batch;
 
     BitmapFont testFont;
 
-    public MainMenu(Game game) {
+    public MainMenuScreen(Game game) {
         super(game);
     }
 
@@ -45,7 +45,7 @@ public class MainMenu extends BaseScreen {
 
         batch.end();
         if (Gdx.input.isKeyPressed(Keys.SPACE)) {
-            game.setScreen(new MainScreen(game));
+            game.setScreen(new GameControllerScreen(game));
         }
     }
 

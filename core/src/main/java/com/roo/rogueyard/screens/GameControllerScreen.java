@@ -3,31 +3,32 @@ package com.roo.rogueyard.screens;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputMultiplexer;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.roo.rogueyard.GameView;
 import com.roo.rogueyard.PlayerInputProcessor;
+import com.roo.rogueyard.render.element.elements.HealthBarElement;
 import com.roo.rogueyard.shared.game.GameModel;
-import com.roo.rogueyard.shared.game.event.CreateVisualEvent;
-import com.roo.rogueyard.shared.game.event.DestroyVisualEvent;
-import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
-import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
+import com.roo.rogueyard.shared.game.event.*;
+
+import java.util.function.Consumer;
 
 /**
  * The main screen where the game is played. Acts as the controller part of
  * MVC.
  */
-public class MainScreen extends BaseScreen {
+public class GameControllerScreen extends BaseScreen {
     GameModel gameModel;
     GameView gameView;
 
-    public MainScreen(Game game) {
+    public GameControllerScreen(Game game) {
         super(game);
     }
 
     @Override
     public void show() {
         gameModel = new GameModel();
-        gameView = new GameView(gameModel);
+        gameView = new GameView();
 
         InputMultiplexer multiplexer = new InputMultiplexer();
         multiplexer.addProcessor(new PlayerInputProcessor(gameModel));
@@ -39,10 +40,12 @@ public class MainScreen extends BaseScreen {
         gameModel.getExternalEventBus().subscribe(
                 DestroyVisualEvent.class,
                 gameView.destroyVisualListener);
-        gameModel.getExternalEventBus().subscribe(UpdateHealthEvent.class, gameView.updateHealthListener);
+
         gameModel.getExternalEventBus().subscribe(
                 TransformPlayerEvent.class,
                 gameView.transformPlayerListener);
+
+        gameView.addUiElement(new HealthBarElement(this, new Vector2(64, gameView.camera.viewportHeight - 142)));
     }
 
     @Override
@@ -56,5 +59,11 @@ public class MainScreen extends BaseScreen {
     @Override
     public void hide() {
         gameView.dispose();
+    }
+
+    public <T extends GameEvent> void subscribeToModelEvent(Class<T> eventType, Consumer<T> listener) {
+        gameModel.getExternalEventBus().subscribe(
+            eventType, listener
+        );
     }
 }

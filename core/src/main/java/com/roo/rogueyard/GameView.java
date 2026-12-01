@@ -3,24 +3,21 @@ package com.roo.rogueyard;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.roo.rogueyard.render.GameRenderable;
-import com.roo.rogueyard.render.GameRenderableElement;
+import com.roo.rogueyard.render.element.GameRenderableElement;
 import com.roo.rogueyard.render.GameRenderableFactory;
-import com.roo.rogueyard.render.RenderableElementTypes;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
-import com.roo.rogueyard.shared.game.GameModel;
 import com.roo.rogueyard.shared.game.event.CreateVisualEvent;
 import com.roo.rogueyard.shared.game.event.DestroyVisualEvent;
 import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
-import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
-import com.roo.rogueyard.shared.game.player.PlayerEntity;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
@@ -32,21 +29,20 @@ public class GameView {
     private final GameRenderableFactory renderableFactory;
 
     private final Map<Entity, GameRenderable> renderableEntities = new HashMap<>();
-    private final Map<RenderableElementTypes, GameRenderableElement> renderableElements = new HashMap<>();
+    private final List<GameRenderableElement> renderableElements = new ArrayList<>();
 
-    private final OrthographicCamera camera;
+    public final OrthographicCamera camera;
     private TransformComponent playerTransform;
 
-    private Viewport gameViewport;
+    private final Viewport gameViewport;
 
-    private Viewport uiViewport;
+    private final Viewport uiViewport;
 
     public final Consumer<TransformPlayerEvent> transformPlayerListener = this::onTransformPlayerEvent;
     public final Consumer<CreateVisualEvent> createVisualListener = this::onCreateVisualEvent;
     public final Consumer<DestroyVisualEvent> destroyVisualListener = this::onDestroyVisualEvent;
-    public final Consumer<UpdateHealthEvent> updateHealthListener = this::onUpdateHealthEvent;
 
-    public GameView(GameModel model) {
+    public GameView() {
         camera = new OrthographicCamera(1920, 1080);
         camera.position.set(camera.viewportWidth / 2f, camera.viewportHeight / 2f, 0);
         camera.update();
@@ -59,8 +55,6 @@ public class GameView {
 
         uiViewport = new ScreenViewport();
         uiViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
-
-        addUiElements();
     }
 
     /**
@@ -86,7 +80,7 @@ public class GameView {
         batch.setProjectionMatrix(uiViewport.getCamera().combined);
 
         batch.begin();
-        for (var renderable : renderableElements.values()) {
+        for (var renderable : renderableElements) {
             renderable.draw(batch);
         }
         batch.end();
@@ -111,50 +105,10 @@ public class GameView {
     }
 
     /**
-     * handles UpdateHealthEvent events, which notify that an entity has had their
-     * health impacted in some way
-     *
-     * @param event target UpdateHealthEvent
-     */
-    private void onUpdateHealthEvent(UpdateHealthEvent event) {
-        if (event.entity().getClass() == PlayerEntity.class) {
-            float health = event.healthComponent().health;
-            float maxHealth = event.healthComponent().maxHealth;
-            float healthFactor = health / maxHealth;
-            Vector2 spriteRegion;
-            if (healthFactor > 0.9) {
-                spriteRegion = new Vector2(0, 0);
-            } else if (healthFactor > 0.8) {
-                spriteRegion = new Vector2(0, 1);
-            } else if (healthFactor > 0.7) {
-                spriteRegion = new Vector2(0, 2);
-            } else if (healthFactor > 0.6) {
-                spriteRegion = new Vector2(1, 0);
-            } else if (healthFactor > 0.5) {
-                spriteRegion = new Vector2(1, 1);
-            } else if (healthFactor > 0.4) {
-                spriteRegion = new Vector2(1, 2);
-            } else if (healthFactor > 0.3) {
-                spriteRegion = new Vector2(2, 0);
-            } else if (healthFactor > 0.2) {
-                spriteRegion = new Vector2(2, 1);
-            } else if (healthFactor > 0.1) {
-                spriteRegion = new Vector2(2, 2);
-            } else {
-                spriteRegion = new Vector2(3, 0);
-            }
-            renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(spriteRegion);
-        }
-    }
-
-    /**
      * Helper function to add UI elements upon loading game
      */
-    private void addUiElements() {
-        renderableElements.put(
-                RenderableElementTypes.HEALTHBAR,
-                renderableFactory.fromElement(RenderableElementTypes.HEALTHBAR,
-                        new Vector2(64, camera.viewportHeight - 142)));
+    public void addUiElement( GameRenderableElement renderableElement) {
+        renderableElements.add(renderableElement);
     }
 
     /**

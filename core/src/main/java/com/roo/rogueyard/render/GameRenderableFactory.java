@@ -1,9 +1,6 @@
 package com.roo.rogueyard.render;
 
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Sprite;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.Assets;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.game.VisualComponent;
@@ -28,30 +25,6 @@ public final class GameRenderableFactory {
             case VisualType.DESCENDPOINT -> createDescendPoint(visual, entity);
             default -> throw new RuntimeException("Unimplemented visual type.");
         };
-    }
-
-    /**
-     * Create a GameRenderableElement to represent a given UI element graphically at a set position
-     * @param element The element type which should be rendered
-     * @param position The position it should be rendered at
-     * @return the renderable instance of the element
-     */
-    public GameRenderableElement fromElement(RenderableElementTypes element, Vector2 position) {
-        return switch (element) {
-            case RenderableElementTypes.HEALTHBAR -> createHealthBar(position);
-            case RenderableElementTypes.INVENTORY -> createInventory(position);
-            default -> throw new RuntimeException("Element %s is not yet implemented".formatted(element));
-        };
-    }
-
-    private GameRenderableElement createHealthBar(Vector2 position){
-        Texture itemSheet = Assets.getTexture("player/healthbar-spritesheet.png");
-        TextureRegion[][] itemGrid = TextureRegion.split(itemSheet, 32, 32);
-        return new GameRenderableElement(itemGrid, position,new Vector2(4,4), new Vector2(0,0));
-    }
-
-    private GameRenderableElement createInventory(Vector2 position) {
-        return null;
     }
 
     private GameRenderable createPlayer(VisualComponent visual, Entity entity) {
