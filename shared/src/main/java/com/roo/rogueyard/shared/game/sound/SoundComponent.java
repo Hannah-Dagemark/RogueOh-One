@@ -13,5 +13,10 @@ import java.util.Map;
  *  music/tunnels/song.wav
  */
 public class SoundComponent implements Component {
-    public final Map<SoundCue, String> files = new EnumMap<>(SoundCue.class);
+
+    public final AudioSource audioSource;
+
+    public SoundComponent(AudioSource audioSource) {
+        this.audioSource = audioSource;
+    }
 }

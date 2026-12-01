@@ -17,6 +17,7 @@ import com.roo.rogueyard.shared.game.physics.VelocitySystem;
 import com.roo.rogueyard.shared.game.player.PlayerEntity;
 import com.roo.rogueyard.shared.game.player.PlayerFactory;
 import com.roo.rogueyard.shared.game.player.PlayerInputProcessor;
+import com.roo.rogueyard.shared.game.sound.SoundComponent;
 
 /**
  * Holds the game state.
@@ -57,6 +58,7 @@ public final class GameModel {
      */
     private void initComponents() {
         ComponentManager.getInstance().registerComponent(TransformComponent.class);
+        ComponentManager.getInstance().registerComponent(SoundComponent.class);
     }
 
     /**

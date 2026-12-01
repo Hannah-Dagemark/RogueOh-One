@@ -4,11 +4,10 @@ import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.roo.rogueyard.GameView;
-import com.roo.rogueyard.audio.AudioSystem;
+import com.roo.rogueyard.audio.SoundManager;
 import com.roo.rogueyard.shared.game.GameModel;
 import com.roo.rogueyard.shared.game.event.CreateVisualEvent;
 import com.roo.rogueyard.shared.game.event.DestroyVisualEvent;
-import com.roo.rogueyard.shared.game.event.EntityDamagedEvent;
 
 /**
  * The main screen where the game is played. Acts as the controller part of
@@ -17,7 +16,7 @@ import com.roo.rogueyard.shared.game.event.EntityDamagedEvent;
 public class MainScreen extends BaseScreen {
     GameModel gameModel;
     GameView gameView;
-    AudioSystem audioSystem;
+    SoundManager audioSystem;
 
 
     public MainScreen(Game game) {
@@ -28,7 +27,7 @@ public class MainScreen extends BaseScreen {
     public void show() {
         gameModel = new GameModel();
         gameView = new GameView(gameModel);
-        audioSystem = new AudioSystem(gameModel);
+        audioSystem = new SoundManager(gameModel);
 
         gameModel.getExternalEventBus().subscribe(
                 CreateVisualEvent.class,
@@ -37,6 +36,7 @@ public class MainScreen extends BaseScreen {
         gameModel.getExternalEventBus().subscribe(
                 DestroyVisualEvent.class,
                 gameView.destroyVisualListener);
+
 
     }
 

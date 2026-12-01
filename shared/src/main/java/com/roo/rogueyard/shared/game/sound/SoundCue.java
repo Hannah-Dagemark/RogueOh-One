@@ -1,6 +1,6 @@
 package com.roo.rogueyard.shared.game.sound;
 
-public enum EntitySoundCue {
+public enum SoundCue {
     HURT,
     HEAL,
     HURT_BADLY,
@@ -13,5 +13,11 @@ public enum EntitySoundCue {
     ANGRY,
     CRY,
     SURPRISED,
-    HELLO
+    HELLO,
+    LEVEL_UP,
+    LOOSE_GAME,
+    START_GAME,
+    NEW_ROUND,
+    EQUIP,
+    UNEQUIP
 }

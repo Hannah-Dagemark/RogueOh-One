@@ -6,6 +6,8 @@ import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Texture;
+import com.roo.rogueyard.shared.game.event.PlayMusicEvent;
+import com.roo.rogueyard.shared.game.event.PlaySoundEvent;
 
 // for fonts
 // import com.badlogic.gdx.assets.loaders.FileHandleResolver;
@@ -25,13 +27,14 @@ public final class Assets {
 
     // valid extensions for assets
     private static final String[] TEXTURE_EXT = { ".png", ".jpg" };
-    private static final String[] AUDIO_EXT = { ".wav", ".mp3", ".flac" };
+    private static final String[] AUDIO_EXT = { ".wav", ".mp3", ".ogg" };
     private static final String[] FONT_EXT = { ".ttf" };
 
     private static String TEXTURE_DIR = "textures/";
     private static String SOUND_DIR = "sound/";
     private static String MUSIC_DIR = "music/";
     private static String FONT_DIR = "fonts/";
+    private static String PLACEHOLDER_DIR = "placeholder/";
 
     private Assets() {
         // setup font loading
@@ -99,19 +102,61 @@ public final class Assets {
         return get(fullPath, Sound.class);
     }
 
-    public static Music getMusic(String file) {
-        String fullPath = MUSIC_DIR + file;
-        return get(fullPath, Music.class);
+    //this is probably the prefered method
+    public static Sound getSound(PlaySoundEvent event) {
+        String audioSource = event.audioSource().name().toLowerCase();
+        String soundCue = event.soundCue().name().toLowerCase();
+
+        String fullPath = SOUND_DIR + audioSource + "/" + audioSource + soundCue + ".mp3";
+
+        Sound sound = get(fullPath, Sound.class);
+        if (sound != null) {
+            return sound;
+        }
+
+        //#TODO
+        //We dont want to have to write .mp3. We dont know the format of the sound file
+        //but it should be mapped right anyway.
+        String placeholderPath =  SOUND_DIR + PLACEHOLDER_DIR + "placeholder" +  soundCue + ".mp3";
+        System.out.println(placeholderPath);
+        Sound placeholderSound = get(placeholderPath, Sound.class);
+        if (placeholderSound != null) {
+            return placeholderSound;
+        }
+
+        throw new IllegalStateException("found no placeholder sound for " + audioSource + "/" + soundCue);
     }
 
-    private static <T> T get(String fullPath, Class<T> type) {
+    public static Music getMusic(PlayMusicEvent event) {
+        String musicTrack = event.track().name().toLowerCase();
+
+        String fullPath = MUSIC_DIR + musicTrack;
+
+        for (String extension : AUDIO_EXT) {
+            Music music = get(fullPath, Music.class);
+            if  (music != null) {
+                return music;
+            }
+        }
+
+        String placeholderPath = MUSIC_DIR + "placeholder.wav";
+        Music placeholderMusic = get(placeholderPath, Music.class);
+        if (placeholderMusic != null) {
+            return placeholderMusic;
+        }
+        throw new IllegalStateException("found no placeholder sound for " + musicTrack);
+    }
+
+    private static <T> T get(String pathWithoutExtension, Class<T> type) {
         if (instance == null) {
             throw new IllegalStateException("[ASSETS] Asset manager not initialized");
         }
-        if (!instance.gdxAssets.isLoaded(fullPath, type)) {
-            throw new IllegalStateException("[ASSETS] Asset not loaded: \"" + fullPath + "\"");
+        String fullPath =  pathWithoutExtension;
+        if (instance.gdxAssets.isLoaded(fullPath, type)) {
+            return instance.gdxAssets.get(fullPath, type);
         }
-        return instance.gdxAssets.get(fullPath, type);
+        return null;
+
     }
 
     public static void dispose() {
