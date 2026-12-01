@@ -27,7 +27,10 @@ public class WalkableLayer {
     private Entity[] enemies;
 
     /**
-     * Initialiser
+     * Creates a new walkable layer for a Layered Map using a seed.
+     * This process is seed deterministic.
+     * The layout and static environment elements / entities are generated upon creation,
+     * but active entities like enemies are only created upon activation using activateLayer().
      *
      * @param map                  The map which the layer belongs to
      * @param seed                 The seed instance which should be used for random generation
@@ -35,7 +38,8 @@ public class WalkableLayer {
      * @param generationRandomizer The randomiser the layer should use for generating terrain and objects
      * @param enemyRandomizer      The randomiser the layer should use for generating enemies and enemy properties
      */
-    WalkableLayer(LayeredMap map, PseudoSeed seed, int difficultyFactor, RandomRef generationRandomizer, RandomRef enemyRandomizer) {
+    WalkableLayer(LayeredMap map, PseudoSeed seed, int difficultyFactor,
+                  RandomRef generationRandomizer, RandomRef enemyRandomizer) {
         this.seed = seed;
         this.layoutSeed = seed.getRandom(generationRandomizer).nextDouble();
         this.standardScaleLayerLayout = getLayerLayout(1);
