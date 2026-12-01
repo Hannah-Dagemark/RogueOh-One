@@ -21,6 +21,7 @@ public class HealthSystem extends ECSSystemSingle<HealthComponent> {
         var damage = component.accumulatedDamage.total();
         var healing = component.accumulatedHealing;
 
+        var previousHealth = component.health;
         component.health += healing;
         component.health -= damage;
 
@@ -29,10 +30,6 @@ public class HealthSystem extends ECSSystemSingle<HealthComponent> {
         } else {
             sendEventsToView(entity, damage, healing);
         }
-
-        float previousHealth = component.health;
-        component.health += component.accumulatedHealing;
-        component.health -= component.accumulatedDamage.total();
 
         if (previousHealth != component.health) {
             eventBus.external.publish(new UpdateHealthEvent(entity, component));

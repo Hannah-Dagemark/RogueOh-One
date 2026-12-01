@@ -24,10 +24,10 @@ public class EnemyNpcFactory implements NpcFactory {
         Entity enemy = EntityManager.getInstance().createEntity();
         enemy.addComponent(new TransformComponent(new Vector2().setToRandomDirection().scl(500).add(800, 500), new Vector2(0.2f, 0.2f), 0));
         enemy.addComponent(new VelocityComponent(new Vector2(0,0)));
+        enemy.addComponent(new AssetSourceComponent(AssetSource.GOOBER));
         enemy.addComponent(new HealthComponent(100));
         enemy.addComponent(new TrackingBehaviourComponent(500, AllegianceType.HOSTILE));
         enemy.addComponent(new VisualComponent(VisualType.ENEMY, true));
-        enemy.addComponent(new AssetSourceComponent(AssetSource.GOOBER));
         return enemy;
     };
 }

@@ -13,6 +13,7 @@ class HealthResistanceTest extends IntegrationTest {
         float damage = 10;
 
         var entity = EntityManager.getInstance().createEntity();
+        entity.addComponent(new AssetSourceComponent(AssetSource.PLAYER));
         entity.addComponent(new HealthComponent(maxHealth));
 
         var health = entity.getComponent(HealthComponent.class);
@@ -32,6 +33,7 @@ class HealthResistanceTest extends IntegrationTest {
         float rangedDamage = 40;
 
         var entity = EntityManager.getInstance().createEntity();
+        entity.addComponent(new AssetSourceComponent(AssetSource.PLAYER));
         entity.addComponent(new HealthComponent(maxHealth));
 
         var health = entity.getComponent(HealthComponent.class);
@@ -52,6 +54,7 @@ class HealthResistanceTest extends IntegrationTest {
         float resistance = 0.5f;
 
         var entity = EntityManager.getInstance().createEntity();
+        entity.addComponent(new AssetSourceComponent(AssetSource.PLAYER));
         entity.addComponent(new HealthComponent(maxHealth));
         entity.addComponent(new ResistanceComponent(
                 new DamageResistance(resistance, 1f, 1f, 1f, 1f)));
