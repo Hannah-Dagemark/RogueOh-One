@@ -118,22 +118,30 @@ public final class Assets {
         return get(fullPath, Texture.class);
     }
 
-    public static Sound getSound(String file) {
-        String fullPath = SOUND_DIR + file;
-        return get(fullPath, Sound.class);
-    }
-
     //this is probably the prefered method
     public static Sound getSound(PlaySoundEvent event) {
         String audioSource = event.audioSource().name().toLowerCase();
         String soundCue = event.soundCue().name().toLowerCase();
 
-        String fullPath = SOUND_DIR + audioSource + "/" + audioSource + soundCue + ".mp3";
+        String pathWithoutExtension = SOUND_DIR + audioSource + "/" + audioSource + soundCue;
 
-        Sound sound = get(fullPath, Sound.class);
-        if (sound != null) {
-            return sound;
+        for (String extension : AUDIO_EXT) {
+            String fullPath = pathWithoutExtension + extension;
+            Sound sound = get(fullPath, Sound.class);
+            if (sound != null) {
+                return sound;
+            }
         }
+
+        pathWithoutExtension = PLACEHOLDER_DIR + audioSource + soundCue;
+        for (String extension : AUDIO_EXT) {
+            String fullPath = pathWithoutExtension + extension;
+            Sound sound = get(fullPath, Sound.class);
+            if (sound != null) {
+                return sound;
+            }
+        }
+
 
         //#TODO
         //We dont want to have to write .mp3. We dont know the format of the sound file
@@ -149,10 +157,11 @@ public final class Assets {
     }
 
     public static Music getMusic(PlayMusicEvent event) {
-        String musicTrack = event.track().name().toLowerCase();
+        String trackName = event.track().name().toLowerCase();
 
-        String fullPath = MUSIC_DIR + musicTrack;
+        String fullPath = MUSIC_DIR + trackName;
 
+        //test all file extensions (.mp3, .wav, .ogg)
         for (String extension : AUDIO_EXT) {
             Music music = get(fullPath, Music.class);
             if (music != null) {

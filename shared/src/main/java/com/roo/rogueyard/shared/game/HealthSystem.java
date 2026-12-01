@@ -10,7 +10,7 @@ import com.roo.rogueyard.shared.game.sound.SoundCue;
 
 
 public class HealthSystem extends ECSSystemSingle<HealthComponent> {
-    private CompositeEventBus eventBus = new CompositeEventBus();
+    private CompositeEventBus eventBus;
 
     public HealthSystem(CompositeEventBus eventBus) {
         super(HealthComponent.class);
