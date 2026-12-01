@@ -2,18 +2,11 @@ package com.roo.rogueyard.shared.game;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.roo.rogueyard.shared.engine.ecs.ECSManager;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
 
 class HealthResistanceTest extends IntegrationTest {
-    @BeforeEach
-    void beforeEach() {
-        EntityManager.getInstance().clearEntities();
-    }
-
     @Test
     void testBasicDamage() {
         float maxHealth = 100;
@@ -27,7 +20,7 @@ class HealthResistanceTest extends IntegrationTest {
 
         assertEquals(maxHealth, health.health);
 
-        ECSManager.getInstance().update(0);
+        gameModel.update(0);
 
         assertEquals(maxHealth - damage, health.health);
     }
@@ -47,7 +40,7 @@ class HealthResistanceTest extends IntegrationTest {
 
         assertEquals(maxHealth, health.health);
 
-        ECSManager.getInstance().update(0);
+        gameModel.update(0);
 
         assertEquals(maxHealth - basicDamage - rangedDamage, health.health);
     }
@@ -68,7 +61,7 @@ class HealthResistanceTest extends IntegrationTest {
 
         assertEquals(maxHealth, health.health);
 
-        ECSManager.getInstance().update(0);
+        gameModel.update(0);
 
         assertEquals(maxHealth - damage * resistance, health.health);
     }

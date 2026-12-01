@@ -76,7 +76,7 @@ public final class GameModel {
         // Order here is the order systems are executed in.
         new StateMachineSystem<>(WeaponComponent.class);
         new ResistanceSystem();
-        new HealthSystem();
+        new HealthSystem(eventBus);
         new PhysicsSystem();
         new TrackingBehaviourSystem();
         new HuntBehaviourSystem();
@@ -104,6 +104,11 @@ public final class GameModel {
     /** Set the input to try to descend the next update. */
     public void descendInput() {
         descendInput = true;
+    }
+
+    // TODO: Remove this, was only for testing
+    public void hurtPlayer() {
+        player.hurtPlayer();
     }
 
     /**

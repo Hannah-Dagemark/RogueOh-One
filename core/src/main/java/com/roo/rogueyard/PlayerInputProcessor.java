@@ -63,6 +63,10 @@ public class PlayerInputProcessor extends InputAdapter {
                 gameModel.setSprintInput(true);
                 yield true;
             }
+            case Input.Keys.H -> {
+                gameModel.hurtPlayer();
+                yield true;
+            }
             case Input.Keys.ENTER -> {
                 gameModel.descendInput();
                 yield true;
