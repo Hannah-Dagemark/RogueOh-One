@@ -8,6 +8,7 @@ import com.roo.rogueyard.shared.engine.ecs.EntityManager;
 import com.roo.rogueyard.shared.engine.ecs.SystemManager;
 import com.roo.rogueyard.shared.game.combat.BaseDamageComponent;
 import com.roo.rogueyard.shared.game.combat.WeaponComponent;
+import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
 import com.roo.rogueyard.shared.game.event.GameEventBus;
 import com.roo.rogueyard.shared.game.npc.EnemyNpcFactory;
@@ -19,6 +20,7 @@ import com.roo.rogueyard.shared.game.physics.VelocityFactorSystem;
 import com.roo.rogueyard.shared.game.physics.VelocitySystem;
 import com.roo.rogueyard.shared.game.player.PlayerEntity;
 import com.roo.rogueyard.shared.game.player.PlayerFactory;
+import com.roo.rogueyard.shared.game.world.WorldManager;
 import com.roo.rogueyard.shared.game.statemachine.GraphBundleManager;
 import com.roo.rogueyard.shared.game.statemachine.StateMachineSystem;
 
@@ -30,21 +32,24 @@ public final class GameModel {
 
     private Entity[] enemies;
     private final PlayerEntity player;
+    private final PseudoSeed seed;
     private Vector2 movementInput = new Vector2();
     private boolean sprintInput;
+    private boolean descendInput;
 
     public GameModel() {
+        seed = new PseudoSeed(12345);
         initComponents();
         initSystems();
-        initEntities();
+        /* initEntities(); TODO: Remove comment. */
+        initWorld();
 
         player = PlayerFactory.createPlayer(eventBus);
     }
 
     /**
-     * Initialise all non-player entities. At the moment used for demo, this will be
-     * moved to layer-specific
-     * functionality later on.
+     * Initialise all non-player entities. At the moment used for demo, this
+     * will be moved to layer-specific functionality later on.
      */
     /* TODO: Move to Layer's concern once layer is implemented. */
     private void initEntities() {
@@ -80,6 +85,12 @@ public final class GameModel {
         new VisualSystem(eventBus);
     }
 
+    private void initWorld() {
+        WorldManager.getInstance().setSeed(seed);
+        WorldManager.getInstance().generateNewMap();
+        WorldManager.getInstance().initializeMap();
+    }
+
     /** Set the input vector that controls which direction the player moves. */
     public void setMovementInput(Vector2 movementInput) {
         this.movementInput = new Vector2(movementInput).nor();
@@ -88,6 +99,11 @@ public final class GameModel {
     /** Set the input for sprinting. */
     public void setSprintInput(boolean sprintInput) {
         this.sprintInput = sprintInput;
+    }
+
+    /** Set the input to try to descend the next update. */
+    public void descendInput() {
+        descendInput = true;
     }
 
     /**
@@ -119,6 +135,12 @@ public final class GameModel {
         } else {
             player.stopSprint();
         }
+
+        if (descendInput) {
+            descendInput = false;
+
+            player.descendPlayer();
+        }
     }
 
     /** Clears the state of all managers related to the game model. */
@@ -128,6 +150,7 @@ public final class GameModel {
         SystemManager.getInstance().reset();
         ECSManager.getInstance().reset();
         GraphBundleManager.getInstance().reset();
+        WorldManager.getInstance().reset();
     }
 
     /** Clears everything to do with the game model. Including managers. */
