@@ -159,18 +159,20 @@ public final class Assets {
     public static Music getMusic(PlayMusicEvent event) {
         String trackName = event.track().name().toLowerCase();
 
-        String fullPath = MUSIC_DIR + trackName;
+        String pathWithoutExtension = MUSIC_DIR + trackName;
+        String fullPath;
 
-        //test all file extensions (.mp3, .wav, .ogg)
+        //test all file extensions (.mp3, .wav, .ogg) 3 loops O(1)
         for (String extension : AUDIO_EXT) {
+            fullPath = pathWithoutExtension + extension;
             Music music = get(fullPath, Music.class);
             if (music != null) {
                 return music;
             }
         }
 
-        String placeholderPath = MUSIC_DIR + "placeholder.wav";
-        Music placeholderMusic = get(placeholderPath, Music.class);
+        String placeholderFullPath = MUSIC_DIR + "placeholder.wav";
+        Music placeholderMusic = get(placeholderFullPath, Music.class);
         if (placeholderMusic != null) {
             return placeholderMusic;
         }
@@ -187,7 +189,7 @@ public final class Assets {
             throw new IllegalStateException("[ASSETS] Asset manager not initialized");
         }
         if (!instance.gdxAssets.isLoaded(fullPath, type)) {
-            throw new IllegalStateException("[ASSETS] Asset not loaded: \"" + fullPath + "\"");
+            return null;
         }
         return instance.gdxAssets.get(fullPath, type);
     }

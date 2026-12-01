@@ -32,6 +32,7 @@ public class MainScreen extends BaseScreen {
         gameView = new GameView(gameModel);
         audioSystem = new SoundManager(gameModel);
 
+
         InputMultiplexer multiplexer = new InputMultiplexer();
         multiplexer.addProcessor(new PlayerInputProcessor(gameModel));
         Gdx.input.setInputProcessor(multiplexer);

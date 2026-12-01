@@ -49,6 +49,7 @@ public final class WorldManager implements HasStaticState {
      */
     public void initializeMap() {
         currentMap.getCurrentLayer().activateLayer();
+
     }
 
     /**
