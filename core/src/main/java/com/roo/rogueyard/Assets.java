@@ -120,7 +120,7 @@ public final class Assets {
 
     //this is probably the prefered method
     public static Sound getSound(PlaySoundEvent event) {
-        String audioSource = event.audioSource().name().toLowerCase();
+        String audioSource = event.assetSource().name().toLowerCase();
         String soundCue = event.soundCue().name().toLowerCase();
 
         String pathWithoutExtension = SOUND_DIR + audioSource + "/" + audioSource + soundCue;

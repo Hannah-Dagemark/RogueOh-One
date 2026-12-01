@@ -3,12 +3,15 @@ package com.roo.rogueyard.shared.game.npc;
 import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
-import com.roo.rogueyard.shared.game.*;
+import com.roo.rogueyard.shared.game.AllegianceType;
+import com.roo.rogueyard.shared.game.HealthComponent;
+import com.roo.rogueyard.shared.game.VisualComponent;
+import com.roo.rogueyard.shared.game.VisualType;
 import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourComponent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.physics.VelocityComponent;
-import com.roo.rogueyard.shared.game.sound.AudioSource;
-import com.roo.rogueyard.shared.game.sound.SoundComponent;
+import com.roo.rogueyard.shared.game.AssetSource;
+import com.roo.rogueyard.shared.game.AssetSourceComponent;
 
 /**
  * Generic enemy Npc factory, which produces an enemy somewhere in the middle of the screen ( when fullscreen ) which
@@ -24,9 +27,7 @@ public class EnemyNpcFactory implements NpcFactory {
         enemy.addComponent(new HealthComponent(100));
         enemy.addComponent(new TrackingBehaviourComponent(500, AllegianceType.HOSTILE));
         enemy.addComponent(new VisualComponent(VisualType.ENEMY, true));
-        enemy.addComponent(new SoundComponent(AudioSource.GOOBER));
-        //#TODO
-        // add soundComponent
+        enemy.addComponent(new AssetSourceComponent(AssetSource.GOOBER));
         return enemy;
     };
 }

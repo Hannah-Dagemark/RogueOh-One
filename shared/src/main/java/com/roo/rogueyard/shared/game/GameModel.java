@@ -21,7 +21,6 @@ import com.roo.rogueyard.shared.game.physics.VelocitySystem;
 import com.roo.rogueyard.shared.game.player.PlayerEntity;
 import com.roo.rogueyard.shared.game.player.PlayerFactory;
 import com.roo.rogueyard.shared.game.world.WorldManager;
-import com.roo.rogueyard.shared.game.sound.SoundComponent;
 import com.roo.rogueyard.shared.game.statemachine.GraphBundleManager;
 import com.roo.rogueyard.shared.game.statemachine.StateMachineSystem;
 
@@ -68,7 +67,7 @@ public final class GameModel {
     private void initComponents() {
         ComponentManager.getInstance().registerComponent(TransformComponent.class);
         ComponentManager.getInstance().registerComponent(BaseDamageComponent.class);
-        ComponentManager.getInstance().registerComponent(SoundComponent.class);
+        ComponentManager.getInstance().registerComponent(AssetSourceComponent.class);
     }
 
     /**
@@ -82,7 +81,6 @@ public final class GameModel {
         new PhysicsSystem();
         new TrackingBehaviourSystem();
         new HuntBehaviourSystem();
-        new VisualSystem(eventBus);
         new VelocitySystem();
         new VelocityFactorSystem();
         new VisualSystem(eventBus);

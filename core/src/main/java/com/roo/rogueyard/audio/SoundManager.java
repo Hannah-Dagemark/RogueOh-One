@@ -8,7 +8,6 @@ import com.roo.rogueyard.shared.game.event.*;
 
 
 public class SoundManager {
-    private Assets assets;
     private GameEventBus eventBus;
     private Music currentMusic;
 
@@ -19,13 +18,13 @@ public class SoundManager {
     }
 
     private void playSound(PlaySoundEvent event) {
-            Sound sound = assets.getSound(event);
+            Sound sound = Assets.getSound(event);
             sound.play();
     }
 
     private void playMusic(PlayMusicEvent event) {
         stopMusic();
-        currentMusic = assets.getMusic(event);
+        currentMusic = Assets.getMusic(event);
         currentMusic.play();
         if (event.loop()) {
             currentMusic.setLooping(true);

@@ -2,32 +2,11 @@ package com.roo.rogueyard.shared.game;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-<<<<<<< HEAD
-import com.roo.rogueyard.shared.game.event.CompositeEventBus;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
-=======
->>>>>>> main
 import org.junit.jupiter.api.Test;
 
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
 
-<<<<<<< HEAD
-class HealthResistanceTest {
-    @BeforeAll
-    static void setUp() {
-        new ResistanceSystem();
-        new HealthSystem(new CompositeEventBus());
-    }
-
-    @BeforeEach
-    void beforeEach() {
-        EntityManager.getInstance().clearEntities();
-    }
-
-=======
 class HealthResistanceTest extends IntegrationTest {
->>>>>>> main
     @Test
     void testBasicDamage() {
         float maxHealth = 100;

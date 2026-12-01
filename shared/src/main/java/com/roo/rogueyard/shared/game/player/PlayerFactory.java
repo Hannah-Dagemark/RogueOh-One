@@ -2,6 +2,8 @@ package com.roo.rogueyard.shared.game.player;
 
 import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
+import com.roo.rogueyard.shared.game.AssetSource;
+import com.roo.rogueyard.shared.game.AssetSourceComponent;
 import com.roo.rogueyard.shared.game.HealthComponent;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
 import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
@@ -10,8 +12,6 @@ import com.roo.rogueyard.shared.game.physics.VelocityComponent;
 import com.roo.rogueyard.shared.game.physics.VelocityFactorComponent;
 import com.roo.rogueyard.shared.game.VisualComponent;
 import com.roo.rogueyard.shared.game.VisualType;
-import com.roo.rogueyard.shared.game.sound.AudioSource;
-import com.roo.rogueyard.shared.game.sound.SoundComponent;
 
 /**
  * Handles creating players.
@@ -27,12 +27,12 @@ public final class PlayerFactory {
      */
     public static PlayerEntity createPlayer(CompositeEventBus eventBus) {
         PlayerEntity player = new PlayerEntity(EntityManager.getInstance().claimEntityId());
+        player.addComponent(new AssetSourceComponent(AssetSource.PLAYER));
         player.addComponent(new HealthComponent(playerMaxHealth));
         player.addComponent(new TransformComponent(new Vector2(500, 200)));
         player.addComponent(new VisualComponent(VisualType.PLAYER));
         player.addComponent(new VelocityComponent(new Vector2(0, 0)));
         player.addComponent(new VelocityFactorComponent());
-        player.addComponent(new SoundComponent(AudioSource.PLAYER));
 
         eventBus.external.publish(new TransformPlayerEvent(player.getComponent(TransformComponent.class)));
 
