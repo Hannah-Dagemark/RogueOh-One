@@ -10,10 +10,20 @@ import com.roo.rogueyard.shared.engine.ecs.Entity;
  */
 public class HuntBehaviourComponent implements Component {
     public Entity huntTarget;
-    public float huntSpeed;
+    public float acceleration;
+    public float maxVelocity;
 
-    public HuntBehaviourComponent(Entity huntTarget, float huntSpeed) {
+    /**
+     * Creates a HuntBehaviourComponent.
+     *
+     * @param huntTarget    The target to move towards.
+     * @param acceleration  The rate of which the entity will accelerate toward
+     *                      its target.
+     * @param maxVelocity   The max velocity the entity will chase at.
+     */
+    public HuntBehaviourComponent(Entity huntTarget, float acceleration, float maxVelocity) {
         this.huntTarget = huntTarget;
-        this.huntSpeed = huntSpeed;
+        this.acceleration = acceleration;
+        this.maxVelocity = maxVelocity;
     }
 }

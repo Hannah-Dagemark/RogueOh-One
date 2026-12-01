@@ -5,7 +5,6 @@ import com.roo.rogueyard.shared.engine.ecs.ComponentManager;
 import com.roo.rogueyard.shared.engine.ecs.ECSSystemSingle;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
-import com.roo.rogueyard.shared.game.physics.VelocityComponent;
 import com.roo.rogueyard.shared.game.player.PlayerEntity;
 
 import java.util.Map;
@@ -19,17 +18,20 @@ import java.util.Map;
  * different responses beyond a simple hunt if a targetable enttiy is located
  */
 public class TrackingBehaviourSystem extends ECSSystemSingle<TrackingBehaviourComponent> {
+    private static final float acceleration = 5000000;
+    private static final float maxVelocity = 1.5f;
+
     public TrackingBehaviourSystem() {
         super(TrackingBehaviourComponent.class);
     }
 
+    // TODO: Decrease the nesting in this function
     @Override
     protected void updateSingle(Entity entity, TrackingBehaviourComponent trackingBehaviour) {
         // TODO: Change this from looking at all 'positionable' to all
         // 'aligned for combat' / combat eligible. And stop the very expensive
         // creations of eligible targets EVERY ITERATION >:C
         var transform = entity.getComponent(TransformComponent.class);
-        var velocity = entity.getComponent(VelocityComponent.class);
         var huntBehaviour = entity.getComponent(HuntBehaviourComponent.class);
 
         if (huntBehaviour != null) {
@@ -38,7 +40,6 @@ public class TrackingBehaviourSystem extends ECSSystemSingle<TrackingBehaviourCo
 
             if (delta.len() > trackingBehaviour.trackingDistance) {
                 entity.removeComponent(HuntBehaviourComponent.class);
-                velocity.velocity.set(new Vector2());
             }
         } else {
             Map<Entity, TransformComponent> eligibleTargets = ComponentManager.getInstance()
@@ -62,7 +63,12 @@ public class TrackingBehaviourSystem extends ECSSystemSingle<TrackingBehaviourCo
                     } else if (targetEntity.getClass() != PlayerEntity.class) {
                         continue;
                     }
-                    entity.addComponent(new HuntBehaviourComponent(targetEntity, 1f));
+                    // TODO: Move the acceleration and such to somewhere else.
+                    // This should be defined per enemy.
+                    entity.addComponent(new HuntBehaviourComponent(
+                            targetEntity,
+                            acceleration,
+                            maxVelocity));
                     break;
                 }
             }
