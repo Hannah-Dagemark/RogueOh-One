@@ -174,7 +174,7 @@ public final class Assets {
         if (placeholderMusic != null) {
             return placeholderMusic;
         }
-        throw new IllegalStateException("found no placeholder sound for " + musicTrack);
+        throw new IllegalStateException("found no placeholder sound for " + trackName);
         }
 
     public static BitmapFont getFont(String file, FontSize size) {
