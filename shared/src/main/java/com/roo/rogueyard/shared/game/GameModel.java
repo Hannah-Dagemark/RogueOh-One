@@ -1,16 +1,16 @@
 package com.roo.rogueyard.shared.game;
 
 import com.badlogic.gdx.math.Vector2;
-import com.roo.rogueyard.shared.engine.ecs.ComponentManager;
-import com.roo.rogueyard.shared.engine.ecs.ECSManager;
-import com.roo.rogueyard.shared.engine.ecs.Entity;
-import com.roo.rogueyard.shared.engine.ecs.EntityManager;
-import com.roo.rogueyard.shared.engine.ecs.SystemManager;
+import com.roo.rogueyard.shared.engine.ecs.*;
 import com.roo.rogueyard.shared.game.combat.BaseDamageComponent;
 import com.roo.rogueyard.shared.game.combat.WeaponComponent;
 import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
 import com.roo.rogueyard.shared.game.event.GameEventBus;
+import com.roo.rogueyard.shared.game.item.Equippable;
+import com.roo.rogueyard.shared.game.item.InventoryComponent;
+import com.roo.rogueyard.shared.game.item.Item;
+import com.roo.rogueyard.shared.game.item.Usable;
 import com.roo.rogueyard.shared.game.npc.EnemyNpcFactory;
 import com.roo.rogueyard.shared.game.npc.ecs.HuntBehaviourSystem;
 import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourSystem;
@@ -67,6 +67,7 @@ public final class GameModel {
     private void initComponents() {
         ComponentManager.getInstance().registerComponent(TransformComponent.class);
         ComponentManager.getInstance().registerComponent(BaseDamageComponent.class);
+        ComponentManager.getInstance().registerComponent(InventoryComponent.class);
     }
 
     /**
@@ -109,6 +110,14 @@ public final class GameModel {
     // TODO: Remove this, was only for testing
     public void hurtPlayer() {
         player.hurtPlayer();
+    }
+    public void grantPlayer(Item item) {
+        if (item.getClass().isInstance(Equippable.class)) {
+            player.getComponent(InventoryComponent.class).equipped.add((Equippable) item);
+        }
+        if (item.getClass().isInstance(Usable.class)) {
+            player.getComponent(InventoryComponent.class).held.add((Usable) item);
+        }
     }
 
     /**

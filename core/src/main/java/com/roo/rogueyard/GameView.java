@@ -13,11 +13,10 @@ import com.roo.rogueyard.render.GameRenderableFactory;
 import com.roo.rogueyard.render.RenderableElementTypes;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.game.GameModel;
-import com.roo.rogueyard.shared.game.event.CreateVisualEvent;
-import com.roo.rogueyard.shared.game.event.DestroyVisualEvent;
-import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
+import com.roo.rogueyard.shared.game.event.*;
+import com.roo.rogueyard.shared.game.item.Equippable;
+import com.roo.rogueyard.shared.game.item.Item;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
-import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
 import com.roo.rogueyard.shared.game.player.PlayerEntity;
 
 import java.util.HashMap;
@@ -45,6 +44,7 @@ public class GameView {
     public final Consumer<CreateVisualEvent> createVisualListener = this::onCreateVisualEvent;
     public final Consumer<DestroyVisualEvent> destroyVisualListener = this::onDestroyVisualEvent;
     public final Consumer<UpdateHealthEvent> updateHealthListener = this::onUpdateHealthEvent;
+    public final Consumer<UpdateInventoryEvent> updateInventoryEventListener = this::onUpdateInventoryEvent;
 
     public GameView(GameModel model) {
         camera = new OrthographicCamera(1920, 1080);
@@ -144,6 +144,16 @@ public class GameView {
                 spriteRegion = new Vector2(3, 0);
             }
             renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(spriteRegion);
+        }
+    }
+
+    private void onUpdateInventoryEvent(UpdateInventoryEvent event) {
+        if (event.entity().getClass() == PlayerEntity.class) {
+            if (!event.inventoryComponent().stored.isEmpty()) {
+                for ( Item stored : event.inventoryComponent().stored ) {
+                    renderableElements.get(RenderableElementTypes.INVENTORY).
+                }
+            }
         }
     }
 

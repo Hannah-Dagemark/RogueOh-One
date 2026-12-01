@@ -4,6 +4,7 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.shared.game.GameModel;
+import com.roo.rogueyard.shared.game.item.items.Rock;
 
 /**
  * Processor for the Player class. Used for movement and combat input. Should
@@ -65,6 +66,10 @@ public class PlayerInputProcessor extends InputAdapter {
             }
             case Input.Keys.H -> {
                 gameModel.hurtPlayer();
+                yield true;
+            }
+            case Input.Keys.R -> {
+                gameModel.grantPlayer(new Rock());
                 yield true;
             }
             case Input.Keys.ENTER -> {

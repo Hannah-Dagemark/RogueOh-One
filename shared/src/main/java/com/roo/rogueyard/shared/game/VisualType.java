@@ -9,4 +9,5 @@ public enum VisualType {
     PLAYER,
     ENEMY,
     DESCENDPOINT,
+    ROCK,
 }
