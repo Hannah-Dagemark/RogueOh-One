@@ -32,7 +32,9 @@ public class SoundManager {
     }
 
     private void stopMusic() {
-        currentMusic.stop();
+        if (currentMusic != null) {
+            currentMusic.stop();
+        }
     }
 
 
