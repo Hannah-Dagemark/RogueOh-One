@@ -21,8 +21,12 @@ public class GameRenderableMap implements GameRenderable {
 
     private Texture mapTexture;
     private double[][] mapLayout;
-    private Texture wallTexture;
-    private int wallHeight = 25;
+
+    // temporary hardcoded colors for ground and walls
+    private int WALL_COLOR = 0x090C08FF;
+    private int GROUND_COLOR = 0x8A95A5FF;
+    private int WALL_TEXTURED_COLOR = 0x757083FF;
+
     /**
      * Empty constructor uses default Texture Set and an empty map
      */
@@ -32,22 +36,19 @@ public class GameRenderableMap implements GameRenderable {
 
         this.mapLayout = createTestMap();
         this.mapTexture = createMapTexture(this.mapLayout);
-        this.wallTexture = createWallTexture(this.mapTexture);
     }
 
     public GameRenderableMap(double[][] mapLayout) {
 
         this.mapLayout = mapLayout;
         this.mapTexture = createMapTexture(this.mapLayout);
-        this.wallTexture = createWallTexture(this.mapTexture);
 
     }
 
     private double[][] createTestMap() {
-        int mapSize = 512;
+        int mapSize = 1024;
         double[][] mapLayout = new double[mapSize][mapSize];
 
-        // WARN:
         for (int i = 0; i < mapLayout.length; ++i) {
             mapLayout[i][0] = 1;
             mapLayout[0][i] = 1;
@@ -56,6 +57,15 @@ public class GameRenderableMap implements GameRenderable {
             mapLayout[i][mapLayout.length - 1] = 1;
             mapLayout[mapLayout.length - 1][i] = 1;
         }
+
+        int squareStart = mapSize / 4;
+        int squareEnd = (mapSize * 3) / 4;
+
+        for (int row = squareStart; row < squareEnd; ++row) {
+            for (int col = squareStart; col < squareEnd; ++col) {
+                mapLayout[row][col] = 1;
+            }
+        }
         return mapLayout;
     }
 
@@ -63,52 +73,42 @@ public class GameRenderableMap implements GameRenderable {
      * construct a debug map that matches the resolution of the game map
      * (This is useful to compare how the tiled result compares to the actual map)
      */
+
     private Texture createMapTexture(double[][] mapLayout) {
+
+        int wallHeightPx = 50;
         int height = mapLayout.length;
         int width = mapLayout[0].length;
 
         Pixmap pixmap = new Pixmap(width, height, Pixmap.Format.RGBA8888);
 
+        // GROUND and WALLS
         for (int y = 0; y < height; ++y) {
             for (int x = 0; x < width; ++x) {
-                int clr = mapLayout[x][y] == 0 ? Color.argb8888(0, 0, 0, 0) : Color.argb8888(1, 1, 1, 1); // trans =
-                                                                                                          // wall
+                int clr = mapLayout[x][y] == 0 ? GROUND_COLOR : WALL_COLOR;
                 pixmap.drawPixel(x, y, clr);
             }
         }
 
-        Texture pixTexture = new Texture(pixmap);
-        pixTexture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
+        // separate wall into textured and untextured areas
 
-        pixmap.dispose();
-        return pixTexture;
-    }
+        for (int x = 0; x < width; ++x) {
+            for (int y = height - 1; y > 0; --y) {
 
-    private Texture createWallTexture(Texture mapTexture) {
+                // if there is a wall pixel above a ground pixel, section textured wall upwards
+                if (mapLayout[x][y - 1] == 1 && mapLayout[x][y] == 0) {
+                    for (int i = 0; i < wallHeightPx; ++i) {
+                        pixmap.drawPixel(x, y - i, WALL_TEXTURED_COLOR);
+                    }
+                }
+            }
+        }
 
-        Texture wallTexture;
-
-        int w = mapTexture.getWidth();
-        int h = mapTexture.getHeight();
-        OverwriteBake baker = new OverwriteBake(w, h);
-
-        wallTexture = baker.bleedUp(mapTexture, wallHeight);
-        // OpenGL flips the texture so we have to flip it back :)
-
-        return wallTexture;
+        return new Texture(pixmap);
 
     }
 
     public void draw(SpriteBatch batch) {
-
-        // draw ground
         batch.draw(this.mapTexture, 0, 0);
-
-        // draw walls
-        // Have to flip because OpenGL flips x-axis for some reason
-        Sprite wallSprite = new Sprite(this.wallTexture);
-        wallSprite.flip(true, false);
-        batch.draw(wallSprite, 0, 0);
-
     }
 }
