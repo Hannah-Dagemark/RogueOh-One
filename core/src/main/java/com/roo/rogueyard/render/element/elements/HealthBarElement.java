@@ -1,5 +1,8 @@
 package com.roo.rogueyard.render.element.elements;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -16,6 +19,8 @@ public class HealthBarElement extends GameRenderableElement {
     private static final TextureRegion[][] spriteSheet = TextureRegion.split(Assets.getTexture("player/healthbar-spritesheet.png"), 32, 32);
     private static final Vector2 scale = new Vector2(4,4);
     private static Sprite sprite =  new Sprite(spriteSheet[0][0]);
+    private static float health;
+    private static float maxHealth;
 
     private static final Consumer<UpdateHealthEvent> updateHealthListener = HealthBarElement::onUpdateHealthEvent;
 
@@ -30,6 +35,25 @@ public class HealthBarElement extends GameRenderableElement {
         sprite.draw(batch);
     }
 
+    @Override
+    public void drawHover(SpriteBatch batch) {
+        BitmapFont testFont = Assets.getFont("inter.ttf", Assets.FontSize.BIG);
+
+        testFont.setColor(0.3f, 0.2f, 1, 1);
+        testFont.getData().setScale(1,1);
+        testFont.draw(batch, "Health currently at %s out of %s".formatted(health, maxHealth), sprite.getX()+sprite.getWidth()+5, sprite.getY()+sprite.getHeight());
+    }
+
+    @Override
+    public Vector2 getPosition() {
+        return new Vector2(sprite.getX(), sprite.getY());
+    }
+
+    @Override
+    public Vector2 getSize() {
+        return new Vector2(sprite.getHeight()*sprite.getScaleX(), sprite.getWidth()*sprite.getScaleY());
+    }
+
     /**
      * handles UpdateHealthEvent events, which notify that an entity has had their
      * health impacted in some way
@@ -38,8 +62,8 @@ public class HealthBarElement extends GameRenderableElement {
      */
     private static void onUpdateHealthEvent(UpdateHealthEvent event) {
         if (event.entity().getClass() == PlayerEntity.class) {
-            float health = event.healthComponent().health;
-            float maxHealth = event.healthComponent().maxHealth;
+            health = event.healthComponent().health;
+            maxHealth = event.healthComponent().maxHealth;
             float healthFactor = health / maxHealth;
             Vector2 spriteRegion;
             if (healthFactor > 0.9) {

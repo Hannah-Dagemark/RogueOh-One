@@ -3,6 +3,8 @@ package com.roo.rogueyard;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
@@ -30,6 +32,7 @@ public class GameView {
 
     private final Map<Entity, GameRenderable> renderableEntities = new HashMap<>();
     private final List<GameRenderableElement> renderableElements = new ArrayList<>();
+    private final List<GameRenderableElement> renderableElementsHover = new ArrayList<>();
 
     public final OrthographicCamera camera;
     private TransformComponent playerTransform;
@@ -83,6 +86,9 @@ public class GameView {
         for (var renderable : renderableElements) {
             renderable.draw(batch);
         }
+        for (var renderable : renderableElementsHover) {
+            renderable.drawHover(batch);
+        }
         batch.end();
     }
 
@@ -109,6 +115,46 @@ public class GameView {
      */
     public void addUiElement( GameRenderableElement renderableElement) {
         renderableElements.add(renderableElement);
+    }
+
+    public void addUiElementHover( GameRenderableElement renderableElement) {
+        renderableElementsHover.add(renderableElement);
+    }
+
+    public GameRenderableElement findElementAtLocation(Vector2 location) {
+        if ( !renderableElementsHover.isEmpty() ) {
+            List<GameRenderableElement> toRemove = new ArrayList<>();
+            for ( GameRenderableElement element : renderableElementsHover ) {
+                System.out.println("Checking position of hover element " + element);
+                Vector2 position = element.getPosition();
+                Vector2 size = element.getSize();
+                if (checkHitboxAgainstViewport(position, size, location, uiViewport)) {
+                    return null;
+                } else {
+                    toRemove.add(element);
+                }
+            }
+            for ( GameRenderableElement element : toRemove) {
+                renderableElementsHover.remove(element);
+            }
+        }
+        for ( GameRenderableElement element : renderableElements ) {
+            System.out.println("Checking position of element " + element);
+            Vector2 position = element.getPosition();
+            Vector2 size = element.getSize();
+            if (checkHitboxAgainstViewport(position, size, location, uiViewport)) {
+                return element;
+            }
+        }
+        return null;
+    }
+
+    private boolean checkHitboxAgainstViewport(Vector2 viewportRelativePosition, Vector2 viewportRelativesSize, Vector2 independentPostion, Viewport viewport) {
+        Vector3 actualPosition = viewport.unproject(new Vector3(viewportRelativePosition, 0));
+        boolean withinXRange = independentPostion.x > actualPosition.x && independentPostion.x < actualPosition.x + viewportRelativesSize.x;
+        boolean withinYRange = independentPostion.y > actualPosition.y && independentPostion.y < actualPosition.y + viewportRelativesSize.y;
+        System.out.printf("Determined withinX %b and withinY %b positions %f,%f and %f,%f %n", withinXRange, withinYRange, independentPostion.x, actualPosition.x, independentPostion.y, actualPosition.y);
+        return withinXRange && withinYRange;
     }
 
     /**

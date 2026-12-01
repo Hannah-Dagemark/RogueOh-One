@@ -1,4 +1,4 @@
-package com.roo.rogueyard;
+package com.roo.rogueyard.input;
 
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;

@@ -48,10 +48,20 @@ public class GameRenderableElement implements GameRenderable {
         sprite.draw(batch);
     }
 
+    public void drawHover(SpriteBatch batch) {}
+
     /**
      * Update the sprite to conform to the given position.
      */
     public void updatePosition(Vector2 position) {
         sprite.setPosition(position.x - sprite.getWidth() / 2, position.y - sprite.getHeight() / 2);
+    }
+
+    public Vector2 getPosition() {
+        return new Vector2(sprite.getX(), sprite.getY());
+    }
+
+    public Vector2 getSize() {
+        return new Vector2(sprite.getHeight()*sprite.getScaleX(), sprite.getWidth()*sprite.getScaleY());
     }
 }

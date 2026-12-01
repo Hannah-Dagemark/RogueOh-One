@@ -6,7 +6,8 @@ import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.roo.rogueyard.GameView;
-import com.roo.rogueyard.PlayerInputProcessor;
+import com.roo.rogueyard.input.HUDInputProcessor;
+import com.roo.rogueyard.input.PlayerInputProcessor;
 import com.roo.rogueyard.render.element.elements.HealthBarElement;
 import com.roo.rogueyard.shared.game.GameModel;
 import com.roo.rogueyard.shared.game.event.*;
@@ -32,6 +33,7 @@ public class GameControllerScreen extends BaseScreen {
 
         InputMultiplexer multiplexer = new InputMultiplexer();
         multiplexer.addProcessor(new PlayerInputProcessor(gameModel));
+        multiplexer.addProcessor(new HUDInputProcessor(gameView));
         Gdx.input.setInputProcessor(multiplexer);
 
         gameModel.getExternalEventBus().subscribe(
