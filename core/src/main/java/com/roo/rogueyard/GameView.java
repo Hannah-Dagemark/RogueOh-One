@@ -121,27 +121,29 @@ public class GameView {
             float health = event.healthComponent().health;
             float maxHealth = event.healthComponent().maxHealth;
             float healthFactor = health / maxHealth;
+            Vector2 spriteRegion;
             if (healthFactor > 0.9) {
-                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(0, 0));
+                spriteRegion = new Vector2(0, 0);
             } else if (healthFactor > 0.8) {
-                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(0, 1));
+                spriteRegion = new Vector2(0, 1);
             } else if (healthFactor > 0.7) {
-                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(0, 2));
+                spriteRegion = new Vector2(0, 2);
             } else if (healthFactor > 0.6) {
-                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(1, 0));
+                spriteRegion = new Vector2(1, 0);
             } else if (healthFactor > 0.5) {
-                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(1, 1));
+                spriteRegion = new Vector2(1, 1);
             } else if (healthFactor > 0.4) {
-                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(1, 2));
+                spriteRegion = new Vector2(1, 2);
             } else if (healthFactor > 0.3) {
-                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(2, 0));
+                spriteRegion = new Vector2(2, 0);
             } else if (healthFactor > 0.2) {
-                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(2, 1));
+                spriteRegion = new Vector2(2, 1);
             } else if (healthFactor > 0.1) {
-                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(2, 2));
+                spriteRegion = new Vector2(2, 2);
             } else {
-                renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(new Vector2(3, 0));
+                spriteRegion = new Vector2(3, 0);
             }
+            renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(spriteRegion);
         }
     }
 
