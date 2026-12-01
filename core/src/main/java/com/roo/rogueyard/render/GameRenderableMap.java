@@ -1,24 +1,28 @@
 package com.roo.rogueyard.render;
 
-import java.awt.Color;
-
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.roo.rogueyard.Assets;
 
+// TODO: lift map up x amount of pixels and render it on top of the old, creating wall effect
+// then you could texturize this with tiles and lifting the selected texture x amount of pixels to have
+// seamed texturing
+
+// TODO: textures
+
 /**
  * A renderable Map
- * TODO: I guess this should inherit from GameRenderable but for now this works
  */
 public class GameRenderableMap implements GameRenderable {
 
-    private Texture tileMap; // A 256x256 square tile map
-    private Texture debugMap;
-    private TextureRegion selectedTile;
+    private Texture mapTexture;
     private double[][] mapLayout;
+    private Texture wallTexture;
+    private int wallHeight = 25;
 
     /**
      * Empty constructor uses default Texture Set and an empty map
@@ -27,67 +31,36 @@ public class GameRenderableMap implements GameRenderable {
     // WARN: temporary debug constructor
     public GameRenderableMap() {
 
-        int mapSize = 1024;
+        int mapSize = 512;
         mapLayout = new double[mapSize][mapSize];
-        tileMap = Assets.getTexture("map_test.png");
-
-        selectTile(0, 256, 32);
 
         // WARN:
         for (int i = 0; i < mapLayout.length; ++i) {
             mapLayout[i][0] = 1;
             mapLayout[0][i] = 1;
+            mapLayout[i][i] = 1;
 
             mapLayout[i][mapLayout.length - 1] = 1;
             mapLayout[mapLayout.length - 1][i] = 1;
         }
 
-        constructDebugMap();
+        this.mapTexture = createMapTexture(this.mapLayout);
+        this.wallTexture = createWallTexture(this.mapTexture);
     }
 
-    // FIX: right now, tilemap assumes that tilemap is always 256x256 with 32 px size tiles
-    // SOLUTION: create a class TileMap to allow all types of sizes of maps and squares
     public GameRenderableMap(double[][] mapLayout) {
 
-        tileMap = Assets.getTexture("map_test.png");
-        selectTile(0, 256, 32);
-        constructDebugMap();
+        this.mapLayout = mapLayout;
+        this.mapTexture = createMapTexture(this.mapLayout);
+        this.wallTexture = createWallTexture(this.mapTexture);
 
-    }
-
-    public GameRenderableMap(double[][] mapLayout, Texture tileMap) {
-
-        this.tileMap = tileMap;
-        selectTile(0, 256, 32);
-        constructDebugMap();
-
-    }
-
-    /**
-     * select a tile from the tilemap
-     */
-    // TODO: Tests that this actually selects correct tile
-    private TextureRegion selectTile(int tileIndex, int dimension, int tileSize) {
-
-        TextureRegion region = null;
-
-        int tileX = (tileIndex * (dimension / tileSize)) % (dimension / tileSize);
-        int tileY = tileIndex / dimension;
-
-
-        if (tileMap != null) {
-            region = new TextureRegion(tileMap, tileX, tileY, tileSize, tileSize);
-        } else {
-            throw new NullPointerException("[Map Rendering] : failed to select tile, map texture not initialized");
-        }
-        return region;
     }
 
     /**
      * construct a debug map that matches the resolution of the game map
      * (This is useful to compare how the tiled result compares to the actual map)
      */
-    private void constructDebugMap() {
+    private Texture createMapTexture(double[][] mapLayout) {
         int height = mapLayout.length;
         int width = mapLayout[0].length;
 
@@ -95,38 +68,44 @@ public class GameRenderableMap implements GameRenderable {
 
         for (int y = 0; y < height; ++y) {
             for (int x = 0; x < width; ++x) {
-                Color clr = mapLayout[x][y] == 0 ? Color.black : Color.white;
-                pixmap.drawPixel(x, y, clr.getRGB());
+                int clr = mapLayout[x][y] == 0 ? Color.argb8888(0, 0, 0, 0) : Color.argb8888(1, 1, 1, 1); // trans =
+                                                                                                          // wall
+                pixmap.drawPixel(x, y, clr);
             }
         }
 
         Texture pixTexture = new Texture(pixmap);
         pixTexture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
 
-        System.out.println(pixTexture);
-
-        this.debugMap = pixTexture;
-
         pixmap.dispose();
+        return pixTexture;
+    }
+
+    private Texture createWallTexture(Texture mapTexture) {
+
+        Texture wallTexture;
+
+        int w = mapTexture.getWidth();
+        int h = mapTexture.getHeight();
+        OverwriteBake baker = new OverwriteBake(w, h);
+
+        wallTexture = baker.bleedUp(mapTexture, wallHeight);
+        // OpenGL flips the texture so we have to flip it back :)
+
+        return wallTexture;
+
     }
 
     public void draw(SpriteBatch batch) {
 
-        // TODO: make dbgMap a transparent overlay or a toggle
-        batch.draw(debugMap, 0, 0);
+        // draw ground
+        batch.draw(this.mapTexture, 0, 0);
 
-        // TODO: algorithm for bleeding pixels down, creating the wall effect
-        // TODO: algorithm fill ground with ground tiles and walls with wall tiles. Covered walls should probably be black
+        // draw walls
+        // Have to flip because OpenGL flips x-axis for some reason
+        Sprite wallSprite = new Sprite(this.wallTexture);
+        wallSprite.flip(true, false);
+        batch.draw(wallSprite, 0, 0);
 
-        for (int x = 0; x < mapLayout.length; ++x) {
-            for (int y = 0; y < mapLayout[0].length; ++y) {
-
-                if ((int) mapLayout[x][y] == 0) {
-                } else {
-
-                }
-
-            }
-        }
     }
 }
