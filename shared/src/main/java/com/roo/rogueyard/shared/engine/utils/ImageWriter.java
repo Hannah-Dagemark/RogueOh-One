@@ -5,6 +5,8 @@ package com.roo.rogueyard.shared.engine.utils;
 
 /* Some random image writer help function I found to be able to proof check my map generation */
 
+/* NOTE: Has been modified somewhat by me ( Hannah ) for adaptation to our project */
+
 import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -12,9 +14,9 @@ import java.io.IOException;
 import javax.imageio.ImageIO;
 
 public class ImageWriter {
-    //just convinence methods for debug
+    //just convenience methods for debug
 
-    public static void greyWriteImage(double[][] data){
+    public static void greyWriteImage(int[][] data){
         //this takes and array of doubles between 0 and 1 and generates a grey scale image from them
 
         BufferedImage image = new BufferedImage(data.length,data[0].length, BufferedImage.TYPE_INT_RGB);
@@ -46,34 +48,40 @@ public class ImageWriter {
     }
 
     public static void main(String[] args){
-
-        //generates 100 by 100 data points within the specified range
-
-        double iStart=0;
-        double iEnd=500;
-        double jStart=0;
-        double jEnd=500;
-
-        int width = 750;
-        int height = 750;
+        double seed = 51515;
+        float scale = 1.5f;
+        double compactFactor = 0.25;
         double distanceTaper = 7;
+        double scaleFactor = 0.14;
 
-        double[][] result=new double[width][height];
+        int[][] result = generateSimplexNoiseMap(seed, scale, scaleFactor, compactFactor, distanceTaper);
 
-        double scaleFactor = 60;
+        ImageWriter.greyWriteImage(result);
+    }
 
+    /**
+     * This method uses a SimplexNoise function to generate a 2-dimensional array of 0 or 1 integers using a given seed and various settings.
+     * @param seed The seed which is used for and determines the Simplex Noise map. The function return is seed deterministic
+     * @param scale determines the size of the map, where the width and height are '500 * scale' integers.
+     * @param scaleFactor Scales the map in or out in sharpness. Lower values tends to mean less cohesion. Behaves similar to zooming in or out.
+     * @param compactFactor value between *0* and *1*, lower values give tighter spaces, higher values result in more openness
+     * @param distanceTaper increase for more aggressive generation of walls around the edges, creating a larger buffer between map edge and playable area.
+     * @return a 2-dimensional array consisting of 500*scale by 500*scale 1 or 0 integers.
+     */
+    public static int[][] generateSimplexNoiseMap(double seed, float scale,  double scaleFactor, double compactFactor, double distanceTaper ) {
+        int width = Math.round(500*scale);
+        int height = Math.round(500*scale);
+        int[][] result = new int[width][height];
         for(int i=0;i<width;i++){
             for(int j=0;j<height;j++){
                 double iF = ((double)i / width)-0.5;
                 double jF = ((double)j / height)-0.5;
                 double distanceSquared = Math.max(iF*iF + jF*jF - 0.05, 0);
-                double x=(iStart+i*((iEnd-iStart)/(width*scaleFactor)));
-                double y=(jStart+j*((jEnd-jStart)/(height*scaleFactor)));
-                result[i][j]=((SimplexNoise.noise(x,y, 51515)) + distanceSquared*distanceTaper > 0.25 ? 1 : 0);
-
+                double x = (i/(width*scaleFactor));
+                double y = (j/(height*scaleFactor));
+                result[i][j]=((SimplexNoise.noise(x,y, seed)) + distanceSquared*distanceTaper > compactFactor ? 1 : 0);
             }
         }
-
-        ImageWriter.greyWriteImage(result);
+        return result;
     }
 }
