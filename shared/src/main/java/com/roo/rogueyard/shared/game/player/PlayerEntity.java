@@ -1,11 +1,11 @@
 package com.roo.rogueyard.shared.game.player;
 
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.physics.box2d.Body;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.game.HealthComponent;
+import com.roo.rogueyard.shared.game.physics.PhysicsBodyComponent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
-import com.roo.rogueyard.shared.game.physics.VelocityComponent;
-import com.roo.rogueyard.shared.game.physics.VelocityFactorComponent;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointEntity;
 import com.roo.rogueyard.shared.game.world.WorldManager;
 
@@ -18,26 +18,29 @@ import com.roo.rogueyard.shared.game.world.WorldManager;
  * attached in runtime using a factory / wrapper.
  */
 public class PlayerEntity extends Entity {
-    private static final String sprintLabel = "sprint";
+    private static final float baseAcceleration = 1000000;
+    private static final float sprintAccelerationFactor = 5;
+    private static final float baseMaxVelocity = 0.5f;
+    private static final float sprintMaxVelocityFactor = 3;
+
+    private boolean sprint;
 
     public PlayerEntity(int id) {
         super(id);
     }
 
     /**
-     * Makes the player enter 'sprint', which increases additiveVelocityFactor by
-     * adding sprint factor source
+     * Makes the player sprint, increasing movement speed.
      */
     public void sprint() {
-        this.getComponent(VelocityFactorComponent.class).additiveFactorSources.put(sprintLabel, 3f);
+        sprint = true;
     }
 
     /**
-     * Makes the player leave 'sprint', which removes the sprint
-     * additiveFactorSource.
+     * Makes the player stop sprinting, setting movement speed to the default.
      */
     public void stopSprint() {
-        this.getComponent(VelocityFactorComponent.class).additiveFactorSources.remove(sprintLabel);
+        sprint = false;
     }
 
     // TODO: Remove was only used for testing
@@ -60,13 +63,30 @@ public class PlayerEntity extends Entity {
     }
 
     /**
-     * Set the direction the player will move.
+     * Accelerate the player.
      *
-     * @param direction The direction vector to move in.
+     * @param movementInput The normalized input vector to accelerate according to.
      */
-    public void setMovementDirection(Vector2 direction) {
-        VelocityComponent velocityComponent = this.getComponent(VelocityComponent.class);
+    public void accelerate(Vector2 movementInput) {
+        Body body = getComponent(PhysicsBodyComponent.class).body;
 
-        velocityComponent.velocity = new Vector2(direction);
+        Vector2 velocity = body.getLinearVelocity();
+
+        float maxVelocity = baseMaxVelocity *
+                (sprint ? sprintMaxVelocityFactor : 1);
+        if (velocity.len() > maxVelocity) {
+            velocity
+                    .nor()
+                    .scl(maxVelocity);
+            body.setLinearVelocity(velocity);
+        }
+
+        float acceleration = baseAcceleration *
+            (sprint ? sprintAccelerationFactor : 1);
+        var force = new Vector2(movementInput)
+                .nor()
+                .scl(acceleration);
+
+        body.applyForceToCenter(force, true);
     }
 }
