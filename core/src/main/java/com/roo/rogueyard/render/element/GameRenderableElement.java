@@ -1,8 +1,7 @@
 package com.roo.rogueyard.render.element;
 
-import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Shape2D;
 import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.render.GameRenderable;
 import com.roo.rogueyard.screens.GameControllerScreen;
@@ -35,10 +34,11 @@ public abstract class GameRenderableElement implements GameRenderable {
 
     /**
      * Called when the relative view is updated, use for UI attributes which rely on the screen width and height, such as those with a position relative to the outer or upper edges.
-     * @param width new width of the relative window
-     * @param height new height of the relative window
+     * @param width width change of the new window width relative to old window width
+     * @param height height change of the new window height relative to old window height
      */
-    public void updateRelativePosition(int width, int height) {}
+    //TODO: Add relative scaling here at some point as well, or hell, maybe completely overhaul from flat changes to factor only. But for now this will do for MVP, and is easier for math.
+    public void updateRelativeSize(int width, int height) {}
 
     /**
      * Update the sprite to conform to the given position.
@@ -57,4 +57,6 @@ public abstract class GameRenderableElement implements GameRenderable {
      * @return Vector2 where x is width and y is height of element
      */
     abstract public Vector2 getSize();
+
+    abstract public Shape2D getHitbox();
 }

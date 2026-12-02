@@ -6,6 +6,8 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Shape2D;
 import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.Assets;
 import com.roo.rogueyard.render.element.GameRenderableElement;
@@ -40,15 +42,15 @@ public class HealthBarElement extends GameRenderableElement {
 
     @Override
     public void drawHover(SpriteBatch batch) {
-        BitmapFont testFont = Assets.getFont("inter.ttf", Assets.FontSize.BIG);
+        BitmapFont testFont = Assets.getFont("inter.ttf", Assets.FontSize.SMALL);
 
-        testFont.setColor(0.3f, 0.2f, 1, 1);
+        testFont.setColor(1-(health/maxHealth), health/maxHealth, 0, 1);
         testFont.getData().setScale(1,1);
-        testFont.draw(batch, "Health currently at %s out of %s".formatted(health, maxHealth), sprite.getX()+sprite.getWidth()+5, sprite.getY()+sprite.getHeight());
+        testFont.draw(batch, "Health currently at %s out of %s".formatted(health, maxHealth), sprite.getX() - sprite.getWidth() , sprite.getY()-getSize().y/2+10);
     }
 
     @Override
-    public void updateRelativePosition(int width, int height) {
+    public void updateRelativeSize(int width, int height) {
         float spriteY = sprite.getY();
         sprite.setY(spriteY+height);
     }
@@ -61,6 +63,11 @@ public class HealthBarElement extends GameRenderableElement {
     @Override
     public Vector2 getSize() {
         return new Vector2(sprite.getHeight()*sprite.getScaleX(), sprite.getWidth()*sprite.getScaleY());
+    }
+
+    @Override
+    public Shape2D getHitbox() {
+        return new Rectangle(sprite.getX()-sprite.getWidth()/2, sprite.getY()- sprite.getWidth(), getSize().x/2, getSize().y);
     }
 
     /**

@@ -37,22 +37,42 @@ public class GameControllerScreen extends BaseScreen {
         gameModel = new GameModel();
         gameView = new GameView();
 
+        initInputProcessors();
+
+        initGeneralViewListeners();
+
+        initUiElements();
+    }
+
+    /**
+     * Private method which manages creation of various user input processors. Remember that processor order matters, if a processor returns true for an input that input will stop and will not pass any processors added after that one!
+     */
+    private void initInputProcessors() {
         InputMultiplexer multiplexer = new InputMultiplexer();
-        multiplexer.addProcessor(new PlayerInputProcessor(gameModel));
         multiplexer.addProcessor(new HUDInputProcessor(gameView));
+        multiplexer.addProcessor(new PlayerInputProcessor(gameModel));
         Gdx.input.setInputProcessor(multiplexer);
+    }
 
+    /**
+     * Private method which manages subscriptions to general view listeners, which are ones that directly influence creation, modification or deletion of visual entities and are required as a baseline.
+     */
+    private void initGeneralViewListeners() {
         gameModel.getExternalEventBus().subscribe(
-                CreateVisualEntityEvent.class,
-                gameView.createVisualEntityListener);
+            CreateVisualEntityEvent.class,
+            gameView.createVisualEntityListener);
         gameModel.getExternalEventBus().subscribe(
-                DestroyVisualEntityEvent.class,
-                gameView.destroyVisualEntityListener);
+            DestroyVisualEntityEvent.class,
+            gameView.destroyVisualEntityListener);
+        gameModel.getExternalEventBus().subscribe(
+            TransformPlayerEvent.class,
+            gameView.transformPlayerListener);
+    }
 
-        gameModel.getExternalEventBus().subscribe(
-                TransformPlayerEvent.class,
-                gameView.transformPlayerListener);
-
+    /**
+     * Initialise ui elements which are a part of the base HUD, or in some other way need to be present at game start.
+     */
+    private void initUiElements() {
         gameView.addUiElement(new HealthBarElement(this, new Vector2(64, gameView.camera.viewportHeight - 64)));
     }
 
@@ -69,6 +89,12 @@ public class GameControllerScreen extends BaseScreen {
         gameView.dispose();
     }
 
+    /**
+     * Method which handles the subscription to events from the model classed used by the view class to update visuals which rely on model state
+     * @param eventType The type of event which the listener should be listening for
+     * @param listener The listener function which should be called upon an event being triggered of type 'eventType'
+     * @param <T> The class of the eventType which the listener is listening for
+     */
     public <T extends GameEvent> void subscribeToModelEvent(Class<T> eventType, Consumer<T> listener) {
         gameModel.getExternalEventBus().subscribe(
             eventType, listener

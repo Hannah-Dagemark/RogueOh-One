@@ -3,6 +3,7 @@ package com.roo.rogueyard;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.viewport.FitViewport;
@@ -60,9 +61,14 @@ public class GameView {
         uiViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
     }
 
+    /**
+     * Handles the effects on the view of the screen being resized
+     * @param width new screen width
+     * @param height new screen height
+     */
     public void resize(int width, int height) {
         for ( GameRenderableElement element : renderableElements) {
-            element.updateRelativePosition(width - uiViewport.getScreenWidth(), height - uiViewport.getScreenHeight());
+            element.updateRelativeSize(width - uiViewport.getScreenWidth(), height - uiViewport.getScreenHeight());
         }
         gameViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         uiViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
@@ -125,18 +131,24 @@ public class GameView {
         renderableElements.add(renderableElement);
     }
 
+    /**
+     * Helper function to add UI hover element
+     */
     public void addUiElementHover( GameRenderableElement renderableElement) {
         renderableElementsHover.add(renderableElement);
     }
 
+    /**
+     * Looks for an element in the screen UI elements which overlaps with the location
+     * @param location location for which to find an element which the location is inside of
+     * @return null if no element is present at the location, otherwise the element present at the location
+     */
     public GameRenderableElement findElementAtLocation(Vector2 location) {
         if ( !renderableElementsHover.isEmpty() ) {
             List<GameRenderableElement> toRemove = new ArrayList<>();
             for ( GameRenderableElement element : renderableElementsHover ) {
-                System.out.println("Checking position of hover element " + element);
-                Vector2 position = element.getPosition();
-                Vector2 size = element.getSize();
-                if (checkHitboxAgainstViewport(position, size, location, uiViewport)) {
+                Vector3 projectedLocation = uiViewport.getCamera().unproject(new Vector3(location,0));
+                if (element.getHitbox().contains(projectedLocation.x, projectedLocation.y)) {
                     return null;
                 } else {
                     toRemove.add(element);
@@ -147,22 +159,12 @@ public class GameView {
             }
         }
         for ( GameRenderableElement element : renderableElements ) {
-            System.out.println("Checking position of element " + element);
-            Vector2 position = element.getPosition();
-            Vector2 size = element.getSize();
-            if (checkHitboxAgainstViewport(position, size, location, uiViewport)) {
+            Vector3 projectedLocation = uiViewport.getCamera().unproject(new Vector3(location,0));
+            if (element.getHitbox().contains(projectedLocation.x, projectedLocation.y)) {
                 return element;
             }
         }
         return null;
-    }
-
-    private boolean checkHitboxAgainstViewport(Vector2 viewportRelativePosition, Vector2 viewportRelativesSize, Vector2 independentPostion, Viewport viewport) {
-        Vector3 actualPosition = viewport.unproject(new Vector3(viewportRelativePosition, 0));
-        boolean withinXRange = independentPostion.x > actualPosition.x && independentPostion.x < actualPosition.x + viewportRelativesSize.x;
-        boolean withinYRange = independentPostion.y > actualPosition.y && independentPostion.y < actualPosition.y + viewportRelativesSize.y;
-        System.out.printf("Determined withinX %b and withinY %b positions %f,%f and %f,%f %n", withinXRange, withinYRange, independentPostion.x, actualPosition.x, independentPostion.y, actualPosition.y);
-        return withinXRange && withinYRange;
     }
 
     /**
