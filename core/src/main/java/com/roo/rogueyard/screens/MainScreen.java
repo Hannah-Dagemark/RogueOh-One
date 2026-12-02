@@ -7,6 +7,7 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.roo.rogueyard.GameView;
 import com.roo.rogueyard.PlayerInputProcessor;
 import com.roo.rogueyard.shared.game.GameModel;
+import com.roo.rogueyard.shared.game.event.CreateVisualMapEvent;
 import com.roo.rogueyard.shared.game.event.CreateVisualEvent;
 import com.roo.rogueyard.shared.game.event.DestroyVisualEvent;
 import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
@@ -33,6 +34,7 @@ public class MainScreen extends BaseScreen {
         multiplexer.addProcessor(new PlayerInputProcessor(gameModel));
         Gdx.input.setInputProcessor(multiplexer);
 
+        gameModel.getExternalEventBus().subscribe(CreateVisualMapEvent.class, gameView.createVisualMapListener);
         gameModel.getExternalEventBus().subscribe(
                 CreateVisualEvent.class,
                 gameView.createVisualListener);

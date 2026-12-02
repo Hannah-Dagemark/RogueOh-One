@@ -10,9 +10,12 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 import com.roo.rogueyard.render.GameRenderable;
 import com.roo.rogueyard.render.GameRenderableElement;
 import com.roo.rogueyard.render.GameRenderableFactory;
+import com.roo.rogueyard.render.GameRenderableMap;
 import com.roo.rogueyard.render.RenderableElementTypes;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.game.GameModel;
+
+import com.roo.rogueyard.shared.game.event.CreateVisualMapEvent;
 import com.roo.rogueyard.shared.game.event.CreateVisualEvent;
 import com.roo.rogueyard.shared.game.event.DestroyVisualEvent;
 import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
@@ -36,6 +39,7 @@ public class GameView {
 
     private final OrthographicCamera camera;
     private TransformComponent playerTransform;
+    private GameRenderableMap currentMap;
 
     private Viewport gameViewport;
 
@@ -43,10 +47,12 @@ public class GameView {
 
     public final Consumer<TransformPlayerEvent> transformPlayerListener = this::onTransformPlayerEvent;
     public final Consumer<CreateVisualEvent> createVisualListener = this::onCreateVisualEvent;
+    public final Consumer<CreateVisualMapEvent> createVisualMapListener = this::onCreateVisualMapEvent;
     public final Consumer<DestroyVisualEvent> destroyVisualListener = this::onDestroyVisualEvent;
     public final Consumer<UpdateHealthEvent> updateHealthListener = this::onUpdateHealthEvent;
 
     public GameView(GameModel model) {
+        currentMap = new GameRenderableMap(); // placeholder map
         camera = new OrthographicCamera(1920, 1080);
         camera.position.set(camera.viewportWidth / 2f, camera.viewportHeight / 2f, 0);
         camera.update();
@@ -75,6 +81,9 @@ public class GameView {
         batch.setProjectionMatrix(camera.combined);
 
         batch.begin();
+
+        currentMap.draw(batch);
+
         for (var renderable : renderableEntities.values()) {
             renderable.draw(batch);
         }
@@ -90,6 +99,13 @@ public class GameView {
             renderable.draw(batch);
         }
         batch.end();
+    }
+
+    /**
+     * Handles CreateVisualEvent events.
+     */
+    private void onCreateVisualMapEvent(CreateVisualMapEvent event) {
+        currentMap = new GameRenderableMap(event.mapLayout());
     }
 
     /**

@@ -10,6 +10,7 @@ import com.roo.rogueyard.shared.game.combat.BaseDamageComponent;
 import com.roo.rogueyard.shared.game.combat.WeaponComponent;
 import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
+import com.roo.rogueyard.shared.game.event.CreateVisualMapEvent;
 import com.roo.rogueyard.shared.game.event.GameEventBus;
 import com.roo.rogueyard.shared.game.npc.EnemyNpcFactory;
 import com.roo.rogueyard.shared.game.npc.ecs.HuntBehaviourSystem;
@@ -89,6 +90,9 @@ public final class GameModel {
         WorldManager.getInstance().setSeed(seed);
         WorldManager.getInstance().generateNewMap();
         WorldManager.getInstance().initializeMap();
+        int[][] mapToSend = WorldManager.getInstance().getCurrentLayer().getLayerLayout(5); // 5x scale
+        eventBus.external
+                .publish(new CreateVisualMapEvent(mapToSend));
     }
 
     /** Set the input vector that controls which direction the player moves. */
