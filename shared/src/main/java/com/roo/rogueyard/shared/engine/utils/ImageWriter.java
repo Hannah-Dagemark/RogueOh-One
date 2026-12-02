@@ -68,10 +68,32 @@ public class ImageWriter {
      * @param distanceTaper increase for more aggressive generation of walls around the edges, creating a larger buffer between map edge and playable area.
      * @return a 2-dimensional array consisting of 500*scale by 500*scale 1 or 0 integers.
      */
-    public static int[][] generateSimplexNoiseMap(double seed, float scale,  double scaleFactor, double compactFactor, double distanceTaper ) {
-        int width = Math.round(500*scale);
-        int height = Math.round(500*scale);
+    public static int[][] generateSimplexNoiseMap(double seed, float scale,  double scaleFactor, double compactFactor, double distanceTaper) {
+        float[][] map = generateSimplexNoiseMapFloat(seed, scale, scaleFactor, distanceTaper);
+        int width = map.length;
+        int height = map[0].length;
         int[][] result = new int[width][height];
+        for (int i = 0; i < width; i++) {
+            for (int j = 0; j < height; j++) {
+                result[i][j] = map[i][j] > compactFactor ? 1 : 0;
+            }
+        }
+        return result;
+    }
+
+    /**
+     * This method uses a SimplexNoise function to generate a 2-dimensional array of values between 0 and 1 using a given seed and various settings.
+     * @param seed The seed which is used for and determines the Simplex Noise map. The function return is seed deterministic
+     * @param scale determines the size of the map, where the width and height are '500 * scale' integers.
+     * @param scaleFactor Scales the map in or out in sharpness. Lower values tends to mean less cohesion. Behaves similar to zooming in or out.
+     * @param compactFactor value between *0* and *1*, lower values give tighter spaces, higher values result in more openness
+     * @param distanceTaper increase for more aggressive generation of walls around the edges, creating a larger buffer between map edge and playable area.
+     * @return a 2-dimensional array consisting of 500*scale by 500*scale floats between 0 and 1
+     */
+    public static float[][] generateSimplexNoiseMapFloat(double seed, float scale, double scaleFactor, double distanceTaper) {
+        int width = Math.round(500*scale); // TODO: Clean up this mess
+        int height = Math.round(500*scale);
+        float[][] result = new float[width][height];
         for(int i=0;i<width;i++){
             for(int j=0;j<height;j++){
                 double iF = ((double)i / width)-0.5;
@@ -79,7 +101,7 @@ public class ImageWriter {
                 double distanceSquared = Math.max(iF*iF + jF*jF - 0.05, 0);
                 double x = (i/(width*scaleFactor));
                 double y = (j/(height*scaleFactor));
-                result[i][j]=((SimplexNoise.noise(x,y, seed)) + distanceSquared*distanceTaper > compactFactor ? 1 : 0);
+                result[i][j] = (float) (SimplexNoise.noise(x, y, seed) + distanceSquared * distanceTaper);
             }
         }
         return result;

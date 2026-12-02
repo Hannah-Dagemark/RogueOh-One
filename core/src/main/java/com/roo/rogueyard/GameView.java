@@ -1,8 +1,11 @@
 package com.roo.rogueyard;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
@@ -12,7 +15,9 @@ import com.roo.rogueyard.render.GameRenderableElement;
 import com.roo.rogueyard.render.GameRenderableFactory;
 import com.roo.rogueyard.render.GameRenderableMap;
 import com.roo.rogueyard.render.RenderableElementTypes;
+import com.roo.rogueyard.shared.engine.ecs.ECSManager;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
+import com.roo.rogueyard.shared.engine.utils.MarchingSquares;
 import com.roo.rogueyard.shared.game.GameModel;
 
 import com.roo.rogueyard.shared.game.event.CreateVisualMapEvent;
@@ -22,6 +27,7 @@ import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
 import com.roo.rogueyard.shared.game.player.PlayerEntity;
+import com.roo.rogueyard.shared.game.world.WorldManager;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -69,6 +75,18 @@ public class GameView {
         addUiElements();
     }
 
+    private static ShapeRenderer debugRenderer = new ShapeRenderer();
+    private static void drawDebugLine(Vector2 start, Vector2 end, int lineWidth, Color color, Matrix4 projectionMatrix)
+    {
+        Gdx.gl.glLineWidth(lineWidth);
+        debugRenderer.setProjectionMatrix(projectionMatrix);
+        debugRenderer.begin(ShapeRenderer.ShapeType.Line);
+        debugRenderer.setColor(color);
+        debugRenderer.line(start, end);
+        debugRenderer.end();
+        Gdx.gl.glLineWidth(1);
+    }
+
     /**
      * Renders everything in the GameView.
      */
@@ -88,6 +106,17 @@ public class GameView {
             renderable.draw(batch);
         }
         batch.end();
+
+        float[][] map = WorldManager.getInstance().getCurrentLayer().getLayerLayoutFloat(1);
+        Vector2[] lines = MarchingSquares.march(map, 0.25f, 1);
+        Vector2 offset = new Vector2(map.length, map[0].length).scl(-0.5f);
+        Vector2 scale = new Vector2(5*4, -5*4);
+        for (int i = 0; i < lines.length / 2; i++) {
+          drawDebugLine(
+                  new Vector2(lines[i*2]).add(offset).scl(scale),
+                  new Vector2(lines[i*2+1]).add(offset).scl(scale),
+                  1, Color.WHITE, camera.combined);
+        }
 
         /* Handle rendering UI elements */
         uiViewport.apply();

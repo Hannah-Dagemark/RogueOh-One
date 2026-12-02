@@ -28,7 +28,7 @@ public final class PlayerFactory {
     public static PlayerEntity createPlayer(CompositeEventBus eventBus) {
         PlayerEntity player = new PlayerEntity(EntityManager.getInstance().claimEntityId());
         player.addComponent(new HealthComponent(maxHealth));
-        player.addComponent(new TransformComponent(new Vector2(500, 200)));
+        player.addComponent(new TransformComponent(new Vector2()));
         player.addComponent(new PhysicsBodyComponent(bodyBlueprint()));
         player.addComponent(new VisualComponent(VisualType.PLAYER));
 

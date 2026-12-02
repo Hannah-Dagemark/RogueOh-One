@@ -103,8 +103,9 @@ public class GameRenderableMap implements GameRenderable {
     public void draw(SpriteBatch batch) {
         //NOTE: small hack for now
         //the map is generated in a lower resolution and then scaled up
-        Sprite mapsprite = new Sprite(this.mapTexture);
-        mapsprite.scale(4);
-        mapsprite.draw(batch);
+        Sprite mapSprite = new Sprite(this.mapTexture);
+        mapSprite.setPosition(-mapSprite.getWidth() / 2, -mapSprite.getHeight() / 2);
+        mapSprite.scale(4f);
+        mapSprite.draw(batch);
     }
 }

@@ -18,6 +18,10 @@ import java.util.Random;
  * Represents the spaces the player navigates in and moves between in the world.
  */
 public class WalkableLayer {
+    private static final double compactFactor = 0.25; // between 0 and 1, decrease for tighter spaces, increase for more openness
+    private static final double distanceTaper = 7; // increase for more aggressive generation of walls around the edges
+    private static final double scaleFactor = 0.14; // Scales the image in or out in sharpness. Lower values tends to mean less cohesion.
+
     private final DescendPointEntity[] descendPoints;
     private final PseudoSeed seed;
     private final int difficultyFactor;
@@ -124,11 +128,17 @@ public class WalkableLayer {
      * @return a 2-dimensional array of 0 or 1 integers, representing walls or walkable terrain
      */
     public int[][] getLayerLayout(float scale) {
-        double compactFactor = 0.25; // between 0 and 1, decrease for tighter spaces, increase for more openness
-        double distanceTaper = 7; // increase for more aggressive generation of walls around the edges
-        double scaleFactor = 0.14; // Scales the image in or out in sharpness. Lower values tends to mean less cohesion.
-
         return ImageWriter.generateSimplexNoiseMap(this.layoutSeed, scale, scaleFactor, compactFactor, distanceTaper);
+    }
+
+    /**
+     * Generate a float scaled representation of the layer layout.
+     *
+     * @param scale a floating point scalar multiplier of the resolution of the layer layout plane
+     * @return a 2-dimensional array of values between 0 and 1, representing walls or walkable terrain
+     */
+    public float[][] getLayerLayoutFloat(float scale) {
+        return ImageWriter.generateSimplexNoiseMapFloat(this.layoutSeed, scale, scaleFactor, distanceTaper);
     }
 
     /* The functions below are marked as package-local since they should only be referenced to the current layer through the world manager */

@@ -90,10 +90,15 @@ public final class GameModel {
         WorldManager.getInstance().setSeed(seed);
         WorldManager.getInstance().generateNewMap();
         WorldManager.getInstance().initializeMap();
-        int[][] mapToSend = WorldManager.getInstance().getCurrentLayer().getLayerLayout(5); // 5x scale
+        sendCreateVisualEvent();
+    }
+
+    private void sendCreateVisualEvent() {
+        int[][] mapToSend = WorldManager.getInstance().getCurrentLayer().getLayerLayout(4);
         eventBus.external
                 .publish(new CreateVisualMapEvent(mapToSend));
     }
+
 
     /** Set the input vector that controls which direction the player moves. */
     public void setMovementInput(Vector2 movementInput) {
@@ -149,6 +154,7 @@ public final class GameModel {
             descendInput = false;
 
             player.descendPlayer();
+            sendCreateVisualEvent();
         }
     }
 

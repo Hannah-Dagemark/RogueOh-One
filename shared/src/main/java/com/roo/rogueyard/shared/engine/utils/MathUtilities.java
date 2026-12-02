@@ -1,0 +1,55 @@
+package com.roo.rogueyard.shared.engine.utils;
+
+import com.badlogic.gdx.math.Vector2;
+
+/** General math utilities. */
+public class MathUtilities {
+  /**
+   * Linear interpolation between a and b.
+   *
+   * @param a The first value.
+   * @param b The second value.
+   * @param t How far from a to b where 0 is a and 1 is b.
+   * @return The interpolated value.
+   */
+  public static float lerp(float a, float b, float t) {
+    return a + t * (b - a);
+  }
+
+  /**
+   * Linear interpolation between a and b.
+   *
+   * @param a The first value.
+   * @param b The second value.
+   * @param t How far from a to b where 0 is a and 1 is b.
+   * @return The interpolated value.
+   */
+  public static Vector2 lerpVector2(Vector2 a, Vector2 b, float t) {
+    return new Vector2(lerp(a.x, b.x, t), lerp(a.y, b.y, t));
+  }
+
+  /**
+   * Converts from x and y indices into a list or array to the the index that would match after
+   * flattening the list or array.
+   *
+   * @param x The column.
+   * @param y The row.
+   * @param width The amount of columns.
+   * @return The index it represents.
+   */
+  public static int xyToIndex(int x, int y, int width) {
+    return x + y * width;
+  }
+
+  /**
+   * Converts an index in a flat list or array to x and y indices in the unflattened list or array.
+   *
+   * @param i The index.
+   * @param width The amount of columns in the original list or array.
+   * @return The resulting x followed by y.
+   */
+  public static int[] indexToXY(int i, int width) {
+    int[] result = {i % width, i / width};
+    return result;
+  }
+}

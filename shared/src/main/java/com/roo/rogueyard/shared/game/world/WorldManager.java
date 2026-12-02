@@ -3,6 +3,7 @@ package com.roo.rogueyard.shared.game.world;
 import com.roo.rogueyard.shared.engine.HasStaticState;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
+import com.roo.rogueyard.shared.game.event.CompositeEventBus;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointEntity;
 
 /**
@@ -39,6 +40,8 @@ public final class WorldManager implements HasStaticState {
 
     /**
      * Generate a new map based on the current seed
+     *
+     * @param eventBus The game event bus.
      */
     public void generateNewMap() {
         currentMap = new LayeredMap(currentMapSize, seed);
