@@ -28,9 +28,9 @@ class GameRenderableEntity implements GameRenderable {
         if (!visual.visible) {
             return;
         }
-
         update();
 
+        sprite.scale(4);
         sprite.draw(batch);
     }
 
