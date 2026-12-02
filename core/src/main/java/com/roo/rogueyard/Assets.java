@@ -1,6 +1,7 @@
 package com.roo.rogueyard;
 
 import java.nio.file.Path;
+import java.util.Locale;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.assets.AssetManager;
@@ -8,6 +9,7 @@ import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Texture;
+import com.roo.rogueyard.shared.game.AssetSourceComponent;
 import com.roo.rogueyard.shared.game.event.PlayMusicEvent;
 import com.roo.rogueyard.shared.game.event.PlaySoundEvent;
 import com.badlogic.gdx.assets.loaders.FileHandleResolver;
@@ -120,7 +122,12 @@ public final class Assets {
 
     //this is probably the prefered method
     public static Sound getSound(PlaySoundEvent event) {
-        String audioSource = event.assetSource().name().toLowerCase();
+
+        String audioSource = event.entity()
+            .getComponent(AssetSourceComponent.class)
+            .assetSource
+            .name()
+            .toLowerCase();
         String soundCue = event.soundCue().name().toLowerCase();
 
         String pathWithoutExtension = SOUND_DIR + audioSource + "/" + audioSource + soundCue;

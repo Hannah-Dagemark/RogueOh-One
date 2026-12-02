@@ -3,12 +3,15 @@ package com.roo.rogueyard.shared.game;
 import com.roo.rogueyard.shared.engine.ecs.ECSSystemSingle;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
+import com.roo.rogueyard.shared.game.event.KillSoundEvent;
 import com.roo.rogueyard.shared.game.event.PlaySoundEvent;
 import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
 import com.roo.rogueyard.shared.game.sound.SoundCue;
 
 public class HealthSystem extends ECSSystemSingle<HealthComponent> {
     private final CompositeEventBus eventBus;
+
+    private Boolean temptest = false;
 
     public HealthSystem(CompositeEventBus eventBus) {
         super(HealthComponent.class);
@@ -27,7 +30,7 @@ public class HealthSystem extends ECSSystemSingle<HealthComponent> {
 
         if (component.health <= 0 && previousHealth > 0) {
             // TODO: Die here
-            die();
+            die(entity);
         }
         else if (component.health > 0)
         {
@@ -42,8 +45,8 @@ public class HealthSystem extends ECSSystemSingle<HealthComponent> {
         component.accumulatedDamage.reset();
     }
 
-    private void die() {
-        eventBus.external.publish(new PlaySoundEvent(AssetSource.PLAYER, SoundCue.DIE, false));
+    private void die(Entity entity) {
+        eventBus.external.publish(new PlaySoundEvent(entity, SoundCue.DIE, false));
     }
 
     private void sendEventsToView(Entity entity, float damage, float healing) {
@@ -51,12 +54,17 @@ public class HealthSystem extends ECSSystemSingle<HealthComponent> {
 
         if (damage > 0) {
             eventBus.external.publish(new PlaySoundEvent(
-                    assetSource, SoundCue.HURT, false));
+                entity,
+                SoundCue.HURT));
         }
 
         if (healing > 0) {
-            eventBus.external.publish(new PlaySoundEvent(
-                    assetSource, SoundCue.HEAL, false));
+            eventBus.external.publish(
+                new PlaySoundEvent(
+                    entity,
+                    SoundCue.HEAL
+                )
+            );
         }
     }
 }

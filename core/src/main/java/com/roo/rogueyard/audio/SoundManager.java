@@ -13,28 +13,38 @@ import java.util.Map;
 public class SoundManager {
     private GameEventBus eventBus;
     private Music currentMusic;
-    private Map<String, Sound> loopingSounds = new HashMap<>();
+    private Map<String, LoopingSound> loopingSounds = new HashMap<>();
 
     public SoundManager(GameModel gameModel) {
         eventBus = gameModel.getExternalEventBus();
         eventBus.subscribe(PlaySoundEvent.class, this::playSound);
         eventBus.subscribe(PlayMusicEvent.class, this::playMusic);
+        eventBus.subscribe(KillSoundEvent.class, this::killSound);
     }
 
     private void playSound(PlaySoundEvent event) {
         Sound sound = Assets.getSound(event);
-        sound.play();
         if (event.loop()){
-            sound.loop();
-            loopingSounds.put(event.toKeyString(), sound);
+            killLoop(event.toKeyString());
+            Long soundId = sound.loop(event.volume());//plays the sound too
+
+            //save the looping sound so we can kill it later.
+            loopingSounds.put(event.toKeyString(), new LoopingSound(sound, soundId));
+        }
+        else{
+            sound.play(event.volume());
         }
     }
 
-
     private void killSound(KillSoundEvent event) {
-        loopingSounds.remove(event.toKeyString()).stop();
+        killLoop(event.toKeyString());
     }
-
+    private void killLoop(String key){
+        LoopingSound loopingSound = loopingSounds.get(key);
+        if (loopingSound != null) {
+            loopingSound.kill();
+        }
+    }
 
     private void playMusic(PlayMusicEvent event) {
         stopMusic();
