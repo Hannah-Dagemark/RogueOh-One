@@ -1,10 +1,14 @@
 package com.roo.rogueyard.shared.game;
 
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.InputMultiplexer;
+import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.shared.engine.ecs.ComponentManager;
 import com.roo.rogueyard.shared.engine.ecs.ECSManager;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
+import com.roo.rogueyard.shared.engine.ecs.EntityManager;
+import com.roo.rogueyard.shared.engine.ecs.SystemManager;
+import com.roo.rogueyard.shared.game.combat.BaseDamageComponent;
+import com.roo.rogueyard.shared.game.combat.WeaponComponent;
+import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
 import com.roo.rogueyard.shared.game.event.GameEventBus;
 import com.roo.rogueyard.shared.game.npc.EnemyNpcFactory;
@@ -16,7 +20,9 @@ import com.roo.rogueyard.shared.game.physics.VelocityFactorSystem;
 import com.roo.rogueyard.shared.game.physics.VelocitySystem;
 import com.roo.rogueyard.shared.game.player.PlayerEntity;
 import com.roo.rogueyard.shared.game.player.PlayerFactory;
-import com.roo.rogueyard.shared.game.player.PlayerInputProcessor;
+import com.roo.rogueyard.shared.game.world.WorldManager;
+import com.roo.rogueyard.shared.game.statemachine.GraphBundleManager;
+import com.roo.rogueyard.shared.game.statemachine.StateMachineSystem;
 
 /**
  * Holds the game state.
@@ -26,21 +32,24 @@ public final class GameModel {
 
     private Entity[] enemies;
     private final PlayerEntity player;
+    private final PseudoSeed seed;
+    private Vector2 movementInput = new Vector2();
+    private boolean sprintInput;
+    private boolean descendInput;
 
     public GameModel() {
+        seed = new PseudoSeed(12345);
         initComponents();
         initSystems();
-        initEntities();
+        /* initEntities(); TODO: Remove comment. */
+        initWorld();
 
-        player = PlayerFactory.createPlayer();
-
-        /* Must happen AFTER player creation */
-        initInput(player);
+        player = PlayerFactory.createPlayer(eventBus);
     }
 
     /**
-     * Initialise all non-player entities. At the moment used for demo, this will be moved to layer-specific
-     * functionality later on.
+     * Initialise all non-player entities. At the moment used for demo, this
+     * will be moved to layer-specific functionality later on.
      */
     /* TODO: Move to Layer's concern once layer is implemented. */
     private void initEntities() {
@@ -57,6 +66,7 @@ public final class GameModel {
      */
     private void initComponents() {
         ComponentManager.getInstance().registerComponent(TransformComponent.class);
+        ComponentManager.getInstance().registerComponent(BaseDamageComponent.class);
     }
 
     /**
@@ -64,23 +74,41 @@ public final class GameModel {
      */
     private void initSystems() {
         // Order here is the order systems are executed in.
+        new StateMachineSystem<>(WeaponComponent.class);
         new ResistanceSystem();
-        new HealthSystem();
+        new HealthSystem(eventBus);
         new PhysicsSystem();
         new TrackingBehaviourSystem();
         new HuntBehaviourSystem();
-        new VisualSystem(eventBus);
         new VelocitySystem();
         new VelocityFactorSystem();
+        new VisualSystem(eventBus);
     }
 
-    /**
-     * Initialise input processors which are attached to the Gdx input multiplexer.
-     */
-    private void initInput(PlayerEntity player) {
-        InputMultiplexer multiplexer = new InputMultiplexer();
-        multiplexer.addProcessor(new PlayerInputProcessor(player));
-        Gdx.input.setInputProcessor(multiplexer);
+    private void initWorld() {
+        WorldManager.getInstance().setSeed(seed);
+        WorldManager.getInstance().generateNewMap();
+        WorldManager.getInstance().initializeMap();
+    }
+
+    /** Set the input vector that controls which direction the player moves. */
+    public void setMovementInput(Vector2 movementInput) {
+        this.movementInput = new Vector2(movementInput).nor();
+    }
+
+    /** Set the input for sprinting. */
+    public void setSprintInput(boolean sprintInput) {
+        this.sprintInput = sprintInput;
+    }
+
+    /** Set the input to try to descend the next update. */
+    public void descendInput() {
+        descendInput = true;
+    }
+
+    // TODO: Remove this, was only for testing
+    public void hurtPlayer() {
+        player.hurtPlayer();
     }
 
     /**
@@ -95,9 +123,43 @@ public final class GameModel {
      * Update the game state.
      */
     public void update(float deltaTime) {
+        applyInput();
+
         ECSManager.getInstance().update(deltaTime);
 
         eventBus.internal.dispatch();
         eventBus.external.dispatch();
+    }
+
+    /** Apply the current input to the game state. */
+    private void applyInput() {
+        player.setMovementDirection(movementInput);
+
+        if (sprintInput) {
+            player.sprint();
+        } else {
+            player.stopSprint();
+        }
+
+        if (descendInput) {
+            descendInput = false;
+
+            player.descendPlayer();
+        }
+    }
+
+    /** Clears the state of all managers related to the game model. */
+    public static void resetAllManagers() {
+        EntityManager.getInstance().reset();
+        ComponentManager.getInstance().reset();
+        SystemManager.getInstance().reset();
+        ECSManager.getInstance().reset();
+        GraphBundleManager.getInstance().reset();
+        WorldManager.getInstance().reset();
+    }
+
+    /** Clears everything to do with the game model. Including managers. */
+    public void dispose() {
+        resetAllManagers();
     }
 }
