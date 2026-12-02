@@ -124,33 +124,25 @@ public final class Assets {
         String soundCue = event.soundCue().name().toLowerCase();
 
         String pathWithoutExtension = SOUND_DIR + audioSource + "/" + audioSource + soundCue;
+        String fullPath;
 
         for (String extension : AUDIO_EXT) {
-            String fullPath = pathWithoutExtension + extension;
+            fullPath = pathWithoutExtension + extension;
             Sound sound = get(fullPath, Sound.class);
             if (sound != null) {
                 return sound;
             }
         }
 
-        pathWithoutExtension = PLACEHOLDER_DIR + audioSource + soundCue;
+        pathWithoutExtension = SOUND_DIR + PLACEHOLDER_DIR + "placeholder" + soundCue;
+
         for (String extension : AUDIO_EXT) {
-            String fullPath = pathWithoutExtension + extension;
+            fullPath = pathWithoutExtension + extension;
+            System.out.println(fullPath);
             Sound sound = get(fullPath, Sound.class);
             if (sound != null) {
                 return sound;
             }
-        }
-
-
-        //#TODO
-        //We dont want to have to write .mp3. We dont know the format of the sound file
-        //but it should be mapped right anyway.
-        String placeholderPath =  SOUND_DIR + PLACEHOLDER_DIR + "placeholder" +  soundCue + ".mp3";
-        System.out.println(placeholderPath);
-        Sound placeholderSound = get(placeholderPath, Sound.class);
-        if (placeholderSound != null) {
-            return placeholderSound;
         }
 
         throw new IllegalStateException("found no placeholder sound for " + audioSource + "/" + soundCue);
