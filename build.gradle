@@ -8,6 +8,7 @@ buildscript {
   }
   dependencies {
     classpath "com.adarshr:gradle-test-logger-plugin:4.0.0"
+    classpath "com.diffplug.spotless:com.diffplug.spotless.gradle.plugin:8.12.0"
   }
 }
 
@@ -27,6 +28,7 @@ allprojects {
 configure(subprojects) {
   apply plugin: 'java-library'
   apply plugin: 'com.adarshr.test-logger'
+  apply plugin: 'com.diffplug.spotless'
 
   tasks.withType(Test).configureEach {
     testlogger {
@@ -61,6 +63,37 @@ configure(subprojects) {
   compileJava {
     options.incremental = true
   }
+
+  spotless {
+    // optional: limit format enforcement to just the files changed by this feature branch
+    ratchetFrom 'origin/main'
+
+    format 'misc', {
+      // define the files to apply `misc` to
+      target '*.gradle', '.gitattributes', '.gitignore'
+      // define the steps to apply to those files
+      trimTrailingWhitespace()
+      leadingTabsToSpaces(2)
+      endWithNewline()
+    }
+    java {
+      // Import formatting
+      shortenFullyQualifiedTypes()
+      importOrder()
+      removeUnusedImports()
+      expandWildcardImports()
+
+      // Apply google's java format standards
+      googleJavaFormat()
+
+      // fix formatting of type annotations
+      formatAnnotations()
+      // make sure every file has the following copyright header.
+      // optionally, Spotless can set copyright years by digging
+      // through git history (see "license" section below)
+      licenseHeader '/* (C)$YEAR */'
+    }
+  }
 }
 
 subprojects {
@@ -76,18 +109,3 @@ subprojects {
 }
 
 eclipse.project.name = 'RogueYard' + '-parent'
-
-project(':shared') {
-  tasks.register('checkTestLogger') {
-    doLast {
-      println "Plugin applied: " +
-        project.plugins.hasPlugin('com.adarshr.test-logger')
-
-      println "Project extension exists: " +
-        (project.extensions.findByName('testlogger') != null)
-
-      println "Test task extension exists: " +
-        (project.tasks.test.extensions.findByName('testlogger') != null)
-    }
-  }
-}
