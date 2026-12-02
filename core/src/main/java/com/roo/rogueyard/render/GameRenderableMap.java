@@ -20,7 +20,7 @@ import com.roo.rogueyard.Assets;
 public class GameRenderableMap implements GameRenderable {
 
     private Texture mapTexture;
-    private double[][] mapLayout;
+    private int[][] mapLayout;
 
     // temporary hardcoded colors for ground and walls
     private int WALL_COLOR = 0x090C08FF;
@@ -31,23 +31,19 @@ public class GameRenderableMap implements GameRenderable {
      * Empty constructor uses default Texture Set and an empty map
      */
 
-    // WARN: temporary debug constructor
     public GameRenderableMap() {
-
         this.mapLayout = createTestMap();
         this.mapTexture = createMapTexture(this.mapLayout);
     }
 
-    public GameRenderableMap(double[][] mapLayout) {
-
+    public GameRenderableMap(int[][] mapLayout) {
         this.mapLayout = mapLayout;
         this.mapTexture = createMapTexture(this.mapLayout);
-
     }
 
-    private double[][] createTestMap() {
+    private int[][] createTestMap() {
         int mapSize = 1024;
-        double[][] mapLayout = new double[mapSize][mapSize];
+        int[][] mapLayout = new int[mapSize][mapSize];
 
         for (int i = 0; i < mapLayout.length; ++i) {
             mapLayout[i][0] = 1;
@@ -69,14 +65,10 @@ public class GameRenderableMap implements GameRenderable {
         return mapLayout;
     }
 
-    /**
-     * construct a debug map that matches the resolution of the game map
-     * (This is useful to compare how the tiled result compares to the actual map)
-     */
+    // FIX: this is cpu based, should be GPU
+    private Texture createMapTexture(int[][] mapLayout) {
 
-    private Texture createMapTexture(double[][] mapLayout) {
-
-        int wallHeightPx = 50;
+        int wallHeightPx = 35; // FIX: this is hardcoded, bad
         int height = mapLayout.length;
         int width = mapLayout[0].length;
 
@@ -109,6 +101,10 @@ public class GameRenderableMap implements GameRenderable {
     }
 
     public void draw(SpriteBatch batch) {
-        batch.draw(this.mapTexture, 0, 0);
+        //NOTE: small hack for now
+        //the map is generated in a lower resolution and then scaled up
+        Sprite mapsprite = new Sprite(this.mapTexture);
+        mapsprite.scale(4);
+        mapsprite.draw(batch);
     }
 }

@@ -7,6 +7,6 @@ import com.roo.rogueyard.shared.game.VisualComponent;
  * Represents the event that a new map layout should be sent
  * to the renderer
  */
-public record CreateVisualMapEvent(double[][] mapLayout) implements GameEvent {
+public record CreateVisualMapEvent(int[][] mapLayout) implements GameEvent {
 
 }
