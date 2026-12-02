@@ -31,7 +31,6 @@ class GameRenderableEntity implements GameRenderable {
     }
     update();
 
-    sprite.scale(4);
     sprite.draw(batch);
   }
 
