@@ -6,7 +6,7 @@ package com.roo.rogueyard.shared.game;
  */
 public class DamageResistance extends DamageTypes {
     /**
-     * A damage resistance without any resistances.
+     * A damage resistance without any resistances.a
      */
     public DamageResistance() {
         super(1, 1, 1, 1, 1);

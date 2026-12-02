@@ -46,9 +46,7 @@ public final class GameModel {
         /* initEntities(); TODO: Remove comment. */
         initWorld();
 
-
         player = PlayerFactory.createPlayer(eventBus);
-
         eventBus.external.publish(new PlayMusicEvent(MusicTrack.BANJOES, true));
     }
 
