@@ -1,3 +1,4 @@
+/* (C)2026 */
 package com.roo.rogueyard.render;
 
 import com.badlogic.gdx.graphics.g2d.Sprite;
@@ -6,40 +7,34 @@ import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.game.VisualComponent;
 import com.roo.rogueyard.shared.game.VisualType;
 
-/**
- * Creates GameRenderable objects.
- */
+/** Creates GameRenderable objects. */
 public final class GameRenderableFactory {
 
-    public GameRenderableFactory() {
-    }
+  public GameRenderableFactory() {}
 
-    /**
-     * Create a GameRenderable to represent a given VisualComponent belonging
-     * to the given entity.
-     */
-    public GameRenderable fromVisualComponent(VisualComponent visual, Entity entity) {
-        return switch (visual.visualType) {
-            case VisualType.PLAYER -> createPlayer(visual, entity);
-            case VisualType.ENEMY -> createEnemy(visual, entity);
-            case VisualType.DESCENDPOINT -> createDescendPoint(visual, entity);
-            default -> throw new RuntimeException("Unimplemented visual type.");
-        };
-    }
+  /** Create a GameRenderable to represent a given VisualComponent belonging to the given entity. */
+  public GameRenderable fromVisualComponent(VisualComponent visual, Entity entity) {
+    return switch (visual.visualType) {
+      case VisualType.PLAYER -> createPlayer(visual, entity);
+      case VisualType.ENEMY -> createEnemy(visual, entity);
+      case VisualType.DESCENDPOINT -> createDescendPoint(visual, entity);
+      default -> throw new RuntimeException("Unimplemented visual type.");
+    };
+  }
 
-    private GameRenderable createPlayer(VisualComponent visual, Entity entity) {
-        var sprite = new Sprite(Assets.getTexture("player/robo-guy.png"));
-        sprite.setAlpha(visual.visible ? 1 : 0);
-        return new GameRenderableEntity(sprite, entity);
-    }
+  private GameRenderable createPlayer(VisualComponent visual, Entity entity) {
+    var sprite = new Sprite(Assets.getTexture("player/robo-guy.png"));
+    sprite.setAlpha(visual.visible ? 1 : 0);
+    return new GameRenderableEntity(sprite, entity);
+  }
 
-    private GameRenderable createEnemy(VisualComponent visual, Entity entity) {
-        var sprite = new Sprite(Assets.getTexture("bulker.png"));
-        return new GameRenderableEntity(sprite, entity);
-    }
+  private GameRenderable createEnemy(VisualComponent visual, Entity entity) {
+    var sprite = new Sprite(Assets.getTexture("bulker.png"));
+    return new GameRenderableEntity(sprite, entity);
+  }
 
-    private GameRenderable createDescendPoint(VisualComponent visual, Entity entity) {
-        var sprite = new Sprite(Assets.getTexture("descend-point.png"));
-        return new GameRenderableEntity(sprite, entity);
-    }
+  private GameRenderable createDescendPoint(VisualComponent visual, Entity entity) {
+    var sprite = new Sprite(Assets.getTexture("descend-point.png"));
+    return new GameRenderableEntity(sprite, entity);
+  }
 }
