@@ -137,7 +137,7 @@ public final class GameModel {
 
     /** Apply the current input to the game state. */
     private void applyInput() {
-        player.setMovementDirection(movementInput);
+        player.accelerate(movementInput);
 
         if (sprintInput) {
             player.sprint();
