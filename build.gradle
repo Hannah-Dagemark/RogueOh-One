@@ -73,7 +73,7 @@ configure(subprojects) {
       target '*.gradle', '.gitattributes', '.gitignore'
       // define the steps to apply to those files
       trimTrailingWhitespace()
-      leadingSpacesToTabs(2) // or leadingTabsToSpaces. Takes an integer argument
+      leadingTabsToSpaces(2)
       endWithNewline()
     }
     java {
