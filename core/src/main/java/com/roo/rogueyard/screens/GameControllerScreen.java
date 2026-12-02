@@ -27,6 +27,12 @@ public class GameControllerScreen extends BaseScreen {
     }
 
     @Override
+    public void resize(int width, int height) {
+        super.resize(width, height);
+        gameView.resize(width, height);
+    }
+
+    @Override
     public void show() {
         gameModel = new GameModel();
         gameView = new GameView();
@@ -37,17 +43,17 @@ public class GameControllerScreen extends BaseScreen {
         Gdx.input.setInputProcessor(multiplexer);
 
         gameModel.getExternalEventBus().subscribe(
-                CreateVisualEvent.class,
-                gameView.createVisualListener);
+                CreateVisualEntityEvent.class,
+                gameView.createVisualEntityListener);
         gameModel.getExternalEventBus().subscribe(
-                DestroyVisualEvent.class,
-                gameView.destroyVisualListener);
+                DestroyVisualEntityEvent.class,
+                gameView.destroyVisualEntityListener);
 
         gameModel.getExternalEventBus().subscribe(
                 TransformPlayerEvent.class,
                 gameView.transformPlayerListener);
 
-        gameView.addUiElement(new HealthBarElement(this, new Vector2(64, gameView.camera.viewportHeight - 142)));
+        gameView.addUiElement(new HealthBarElement(this, new Vector2(64, gameView.camera.viewportHeight - 64)));
     }
 
     @Override

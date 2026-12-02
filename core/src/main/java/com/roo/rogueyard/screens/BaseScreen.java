@@ -19,6 +19,7 @@ public abstract class BaseScreen implements Screen {
     // happens when the game is paused? And so on.
     @Override
     public void resize(int width, int height) {
+        System.out.println("Forcefully resized");
     }
 
     @Override

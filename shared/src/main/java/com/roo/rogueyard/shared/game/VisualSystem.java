@@ -6,8 +6,8 @@ import com.roo.rogueyard.shared.engine.ecs.ComponentRemovedListener;
 import com.roo.rogueyard.shared.engine.ecs.ECSSystemSingle;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
-import com.roo.rogueyard.shared.game.event.CreateVisualEvent;
-import com.roo.rogueyard.shared.game.event.DestroyVisualEvent;
+import com.roo.rogueyard.shared.game.event.CreateVisualEntityEvent;
+import com.roo.rogueyard.shared.game.event.DestroyVisualEntityEvent;
 
 /**
  * Handles sending events to the GameView whenever a VisualComponent is added.
@@ -32,14 +32,14 @@ public class VisualSystem extends ECSSystemSingle<VisualComponent>
     @Override
     public void onComponentAdded(Entity entity, Class<?> componentType, Object component) {
         if (componentType == VisualComponent.class) {
-            eventBus.external.publish(new CreateVisualEvent(entity, (VisualComponent) component));
+            eventBus.external.publish(new CreateVisualEntityEvent(entity, (VisualComponent) component));
         }
     }
 
     @Override
     public void onComponentRemoved(Entity entity, Class<?> componentType, Object component) {
         if (componentType == VisualComponent.class) {
-            eventBus.external.publish(new DestroyVisualEvent(entity));
+            eventBus.external.publish(new DestroyVisualEntityEvent(entity));
         }
     }
 }

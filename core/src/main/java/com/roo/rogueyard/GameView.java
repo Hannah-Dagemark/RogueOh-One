@@ -12,8 +12,8 @@ import com.roo.rogueyard.render.GameRenderable;
 import com.roo.rogueyard.render.element.GameRenderableElement;
 import com.roo.rogueyard.render.GameRenderableFactory;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
-import com.roo.rogueyard.shared.game.event.CreateVisualEvent;
-import com.roo.rogueyard.shared.game.event.DestroyVisualEvent;
+import com.roo.rogueyard.shared.game.event.CreateVisualEntityEvent;
+import com.roo.rogueyard.shared.game.event.DestroyVisualEntityEvent;
 import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 
@@ -42,11 +42,11 @@ public class GameView {
     private final Viewport uiViewport;
 
     public final Consumer<TransformPlayerEvent> transformPlayerListener = this::onTransformPlayerEvent;
-    public final Consumer<CreateVisualEvent> createVisualListener = this::onCreateVisualEvent;
-    public final Consumer<DestroyVisualEvent> destroyVisualListener = this::onDestroyVisualEvent;
+    public final Consumer<CreateVisualEntityEvent> createVisualEntityListener = this::onCreateVisualEntityEvent;
+    public final Consumer<DestroyVisualEntityEvent> destroyVisualEntityListener = this::onDestroyVisualEntityEvent;
 
     public GameView() {
-        camera = new OrthographicCamera(1920, 1080);
+        camera = new OrthographicCamera(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         camera.position.set(camera.viewportWidth / 2f, camera.viewportHeight / 2f, 0);
         camera.update();
 
@@ -57,6 +57,14 @@ public class GameView {
         gameViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
 
         uiViewport = new ScreenViewport();
+        uiViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
+    }
+
+    public void resize(int width, int height) {
+        for ( GameRenderableElement element : renderableElements) {
+            element.updateRelativePosition(width - uiViewport.getScreenWidth(), height - uiViewport.getScreenHeight());
+        }
+        gameViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         uiViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
     }
 
@@ -93,9 +101,9 @@ public class GameView {
     }
 
     /**
-     * Handles CreateVisualEvent events.
+     * Handles CreateVisualEntityEvent events.
      */
-    private void onCreateVisualEvent(CreateVisualEvent event) {
+    private void onCreateVisualEntityEvent(CreateVisualEntityEvent event) {
         renderableEntities.put(
                 event.entity(),
                 renderableFactory.fromVisualComponent(
@@ -104,9 +112,9 @@ public class GameView {
     }
 
     /**
-     * Handles CreateVisualEvent events.
+     * Handles CreateVisualEntityEvent events.
      */
-    private void onDestroyVisualEvent(DestroyVisualEvent event) {
+    private void onDestroyVisualEntityEvent(DestroyVisualEntityEvent event) {
         renderableEntities.remove(event.entity());
     }
 

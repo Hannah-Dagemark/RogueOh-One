@@ -15,6 +15,9 @@ import com.roo.rogueyard.shared.game.player.PlayerEntity;
 
 import java.util.function.Consumer;
 
+/**
+ * Element on the HUD which displays the player's health. Listens to health update events, updating itself based on the health change if the event belongs to the player entity.
+ */
 public class HealthBarElement extends GameRenderableElement {
     private static final TextureRegion[][] spriteSheet = TextureRegion.split(Assets.getTexture("player/healthbar-spritesheet.png"), 32, 32);
     private static final Vector2 scale = new Vector2(4,4);
@@ -42,6 +45,12 @@ public class HealthBarElement extends GameRenderableElement {
         testFont.setColor(0.3f, 0.2f, 1, 1);
         testFont.getData().setScale(1,1);
         testFont.draw(batch, "Health currently at %s out of %s".formatted(health, maxHealth), sprite.getX()+sprite.getWidth()+5, sprite.getY()+sprite.getHeight());
+    }
+
+    @Override
+    public void updateRelativePosition(int width, int height) {
+        float spriteY = sprite.getY();
+        sprite.setY(spriteY+height);
     }
 
     @Override

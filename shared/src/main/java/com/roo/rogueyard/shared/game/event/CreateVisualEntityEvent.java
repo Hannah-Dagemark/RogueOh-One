@@ -7,5 +7,5 @@ import com.roo.rogueyard.shared.game.VisualComponent;
  * Represents the event that a new visual element needs to be created for
  * an entity in the GameModel.
  */
-public record CreateVisualEvent(Entity entity, VisualComponent visualComponent) implements GameEvent {
+public record CreateVisualEntityEvent(Entity entity, VisualComponent visualComponent) implements GameEvent {
 }

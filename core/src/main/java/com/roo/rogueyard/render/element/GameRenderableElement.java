@@ -11,57 +11,50 @@ import com.roo.rogueyard.shared.game.event.GameEvent;
 import java.util.function.Consumer;
 
 /**
- * Holds a sprite or sprite sheet that represents a non-game-world element, typically UI. It keeps the sprite up to date
+ * Abstract class for handling a sprite or sprite sheet that represents a non-game-world element, typically UI. It keeps the sprite up to date
  * according to the element position, scale and so on.
  */
-public class GameRenderableElement implements GameRenderable {
-    private Sprite sprite;
-    private TextureRegion[][] spriteSheet;
-    private boolean hasSpriteSheet;
+public abstract class GameRenderableElement implements GameRenderable {
 
+    /**
+     * Game renderable constructor used to subscribe to events from the GameModel. Call this using super() when creating an element subclass to register subscriptions for events.
+     * @param gameControllerScreen The main game controller which should handle the event calls
+     * @param eventType The type of event the element wishes to subscribe to
+     * @param listener The listener function which is triggered when an event of type 'eventType' is registered
+     * @param <T> The event type's class
+     */
     public <T extends GameEvent> GameRenderableElement(GameControllerScreen gameControllerScreen, Class<T> eventType, Consumer<T> listener) {
         gameControllerScreen.subscribeToModelEvent(eventType, listener);
     }
 
-    public GameRenderableElement(Sprite sprite, Vector2 position) {
-        this.sprite = sprite;
-        sprite.setPosition(position.x - sprite.getWidth() / 2, position.y - sprite.getHeight() / 2);
-    }
-
-    public GameRenderableElement(TextureRegion[][] spriteSheet, Vector2 position, Vector2 defaultSprite) {
-        this.spriteSheet = spriteSheet;
-        this.sprite = new Sprite(spriteSheet[(int)defaultSprite.x][(int)defaultSprite.y]);
-        sprite.setPosition(position.x - sprite.getWidth() / 2, position.y - sprite.getHeight() / 2);
-        this.hasSpriteSheet = true;
-    }
-
-    public GameRenderableElement(TextureRegion[][] spriteSheet, Vector2 position, Vector2 scale, Vector2 defaultSprite) {
-        this.spriteSheet = spriteSheet;
-        this.sprite = new Sprite(spriteSheet[(int)defaultSprite.x][(int)defaultSprite.y]);
-        sprite.setPosition(position.x - sprite.getWidth() / 2, position.y - sprite.getHeight() / 2);
-        sprite.setScale(scale.x, scale.y);
-        this.hasSpriteSheet = true;
-    }
-
-    @Override
-    public void draw(SpriteBatch batch) {
-        sprite.draw(batch);
-    }
-
+    /**
+     * Optional render which is called when the current element is hovered over
+     * @param batch batch which can be used to draw sprites or text
+     */
     public void drawHover(SpriteBatch batch) {}
+
+    /**
+     * Called when the relative view is updated, use for UI attributes which rely on the screen width and height, such as those with a position relative to the outer or upper edges.
+     * @param width new width of the relative window
+     * @param height new height of the relative window
+     */
+    public void updateRelativePosition(int width, int height) {}
 
     /**
      * Update the sprite to conform to the given position.
      */
-    public void updatePosition(Vector2 position) {
-        sprite.setPosition(position.x - sprite.getWidth() / 2, position.y - sprite.getHeight() / 2);
-    }
+    public void updatePosition(Vector2 position) {}
 
-    public Vector2 getPosition() {
-        return new Vector2(sprite.getX(), sprite.getY());
-    }
 
-    public Vector2 getSize() {
-        return new Vector2(sprite.getHeight()*sprite.getScaleX(), sprite.getWidth()*sprite.getScaleY());
-    }
+    /**
+     * Get the position of the element
+     * @return Vector2 representing position
+     */
+    abstract public Vector2 getPosition();
+
+    /**
+     * Get the size of the element
+     * @return Vector2 where x is width and y is height of element
+     */
+    abstract public Vector2 getSize();
 }

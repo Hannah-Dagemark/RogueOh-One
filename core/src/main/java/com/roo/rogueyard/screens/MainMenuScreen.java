@@ -31,6 +31,7 @@ public class MainMenuScreen extends BaseScreen {
 
         batch = new SpriteBatch();
         batch.getProjectionMatrix().setToOrtho2D(0, 0, 1920, 1080);
+
     }
 
     @Override
