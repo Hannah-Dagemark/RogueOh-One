@@ -8,6 +8,8 @@ import com.roo.rogueyard.shared.engine.ecs.Entity;
  * entities position, given that they have a Transform Component :3
  */
 public class VelocitySystem extends ECSSystemSingle<VelocityComponent> {
+    private Boolean isMoving;
+
     public VelocitySystem() {
         super(VelocityComponent.class);
     }

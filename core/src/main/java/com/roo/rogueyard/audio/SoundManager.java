@@ -6,10 +6,14 @@ import com.roo.rogueyard.shared.game.GameModel;
 
 import com.roo.rogueyard.shared.game.event.*;
 
+import java.util.HashMap;
+import java.util.Map;
+
 
 public class SoundManager {
     private GameEventBus eventBus;
     private Music currentMusic;
+    private Map<String, Sound> loopingSounds = new HashMap<>();
 
     public SoundManager(GameModel gameModel) {
         eventBus = gameModel.getExternalEventBus();
@@ -18,9 +22,19 @@ public class SoundManager {
     }
 
     private void playSound(PlaySoundEvent event) {
-            Sound sound = Assets.getSound(event);
-            sound.play();
+        Sound sound = Assets.getSound(event);
+        sound.play();
+        if (event.loop()){
+            sound.loop();
+            loopingSounds.put(event.toKeyString(), sound);
+        }
     }
+
+
+    private void killSound(KillSoundEvent event) {
+        loopingSounds.remove(event.toKeyString()).stop();
+    }
+
 
     private void playMusic(PlayMusicEvent event) {
         stopMusic();

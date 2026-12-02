@@ -25,9 +25,12 @@ public class HealthSystem extends ECSSystemSingle<HealthComponent> {
         component.health += healing;
         component.health -= damage;
 
-        if (component.health <= 0) {
+        if (component.health <= 0 && previousHealth > 0) {
             // TODO: Die here
-        } else {
+            die();
+        }
+        else if (component.health > 0)
+        {
             sendEventsToView(entity, damage, healing);
         }
 
@@ -39,17 +42,21 @@ public class HealthSystem extends ECSSystemSingle<HealthComponent> {
         component.accumulatedDamage.reset();
     }
 
+    private void die() {
+        eventBus.external.publish(new PlaySoundEvent(AssetSource.PLAYER, SoundCue.DIE, false));
+    }
+
     private void sendEventsToView(Entity entity, float damage, float healing) {
         var assetSource = entity.getComponent(AssetSourceComponent.class).assetSource;
 
         if (damage > 0) {
             eventBus.external.publish(new PlaySoundEvent(
-                    assetSource, SoundCue.HURT));
+                    assetSource, SoundCue.HURT, false));
         }
 
         if (healing > 0) {
             eventBus.external.publish(new PlaySoundEvent(
-                    assetSource, SoundCue.HEAL));
+                    assetSource, SoundCue.HEAL, false));
         }
     }
 }

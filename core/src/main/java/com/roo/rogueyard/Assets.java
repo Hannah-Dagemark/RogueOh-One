@@ -138,7 +138,6 @@ public final class Assets {
 
         for (String extension : AUDIO_EXT) {
             fullPath = pathWithoutExtension + extension;
-            System.out.println(fullPath);
             Sound sound = get(fullPath, Sound.class);
             if (sound != null) {
                 return sound;
