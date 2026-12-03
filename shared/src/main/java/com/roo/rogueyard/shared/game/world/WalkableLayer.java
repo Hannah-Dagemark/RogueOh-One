@@ -7,6 +7,8 @@ import com.roo.rogueyard.shared.engine.utils.ImageWriter;
 import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
 import com.roo.rogueyard.shared.engine.utils.seed.RandomRef;
 import com.roo.rogueyard.shared.game.VisualComponent;
+import com.roo.rogueyard.shared.game.event.CompositeEventBus;
+import com.roo.rogueyard.shared.game.event.CreateVisualMapEvent;
 import com.roo.rogueyard.shared.game.npc.EnemyNpcFactory;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointEntity;

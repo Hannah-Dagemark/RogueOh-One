@@ -1,6 +1,7 @@
 package com.roo.rogueyard.shared.game;
 
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.physics.box2d.World;
 import com.roo.rogueyard.shared.engine.ecs.ComponentManager;
 import com.roo.rogueyard.shared.engine.ecs.ECSManager;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
@@ -90,9 +91,8 @@ public final class GameModel {
         WorldManager.getInstance().setSeed(seed);
         WorldManager.getInstance().generateNewMap();
         WorldManager.getInstance().initializeMap();
-        int[][] mapToSend = WorldManager.getInstance().getCurrentLayer().getLayerLayout(5); // 5x scale
-        eventBus.external
-                .publish(new CreateVisualMapEvent(mapToSend));
+        int[][] currMap = WorldManager.getInstance().getCurrentLayer().getLayerLayout(5);
+        eventBus.external.publish(new CreateVisualMapEvent(currMap));
     }
 
     /** Set the input vector that controls which direction the player moves. */
@@ -149,6 +149,8 @@ public final class GameModel {
             descendInput = false;
 
             player.descendPlayer();
+            int[][] currMap = WorldManager.getInstance().getCurrentLayer().getLayerLayout(5);
+            eventBus.external.publish(new CreateVisualMapEvent(currMap));
         }
     }
 

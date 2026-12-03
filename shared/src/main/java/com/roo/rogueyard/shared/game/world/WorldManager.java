@@ -3,15 +3,20 @@ package com.roo.rogueyard.shared.game.world;
 import com.roo.rogueyard.shared.engine.HasStaticState;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
+import com.roo.rogueyard.shared.game.event.CompositeEventBus;
+import com.roo.rogueyard.shared.game.event.CreateVisualMapEvent;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointEntity;
 
 /**
- * The Manager which handles the playable world. This is the main interface to use when referencing the current
+ * The Manager which handles the playable world. This is the main interface to
+ * use when referencing the current
  * world state, including current layer and enemies.
  */
 public final class WorldManager implements HasStaticState {
     private static WorldManager instance = new WorldManager();
-    private WorldManager() {}
+
+    private WorldManager() {
+    }
 
     private PseudoSeed seed;
     private LayeredMap currentMap;
@@ -30,7 +35,9 @@ public final class WorldManager implements HasStaticState {
     }
 
     /**
-     * Set a new seed instance for the World Manager to use when generating the world and entities within it
+     * Set a new seed instance for the World Manager to use when generating the
+     * world and entities within it
+     *
      * @param newSeed PseudoSeed instance to use for Randomisers.
      */
     public void setSeed(PseudoSeed newSeed) {
@@ -63,6 +70,7 @@ public final class WorldManager implements HasStaticState {
 
     /**
      * Get the current layer the player is on
+     *
      * @return current active layer
      */
     public WalkableLayer getCurrentLayer() {
@@ -71,33 +79,52 @@ public final class WorldManager implements HasStaticState {
 
     /**
      * Get the number of the current layer the player is on
+     *
      * @return number of current active layer vertically from the top downwards
      */
-    public int getCurrentLayerNumber() { return currentMap.getCurrentLayerPosition(); }
+    public int getCurrentLayerNumber() {
+        return currentMap.getCurrentLayerPosition();
+    }
 
     /**
      * Get the enemies present on the current layer
+     *
      * @return list containing enemy Entities on current layer
      */
-    public Entity[] getCurrentLayerEnemies() { return currentMap.getCurrentLayer().getEnemies(); }
+    public Entity[] getCurrentLayerEnemies() {
+        return currentMap.getCurrentLayer().getEnemies();
+    }
 
     /**
      * Get the descend points on the current layer
+     *
      * @return list containing descend points on current layer
      */
-    public DescendPointEntity[] getCurrentLayerDescendPoints() { return currentMap.getCurrentLayer().getDescendPoints(); }
+    public DescendPointEntity[] getCurrentLayerDescendPoints() {
+        return currentMap.getCurrentLayer().getDescendPoints();
+    }
 
     /**
      * Get the current active map
+     *
      * @return LayeredMap instance of the current map
      */
-    public LayeredMap getCurrentMap() { return currentMap; }
+    public LayeredMap getCurrentMap() {
+        return currentMap;
+    }
 
     /**
      * Get the size ( number of layers ) of the current active map
+     *
      * @return size of the current active map
      */
     public int getCurrentMapSize() {
         return currentMapSize;
+    }
+
+    public void sendMap(CompositeEventBus eventBus) {
+        int[][] mapToSend = WorldManager.getInstance().getCurrentLayer().getLayerLayout(5);
+        eventBus.external
+                .publish(new CreateVisualMapEvent(mapToSend));
     }
 }

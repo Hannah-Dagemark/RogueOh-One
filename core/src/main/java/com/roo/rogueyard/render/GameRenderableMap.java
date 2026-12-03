@@ -83,26 +83,31 @@ public class GameRenderableMap implements GameRenderable {
         }
 
         // separate wall into textured and untextured areas
-
         for (int x = 0; x < width; ++x) {
             for (int y = height - 1; y > 0; --y) {
-
-                // if there is a wall pixel above a ground pixel, section textured wall upwards
+                // wall over ground pixel
                 if (mapLayout[x][y - 1] == 1 && mapLayout[x][y] == 0) {
                     for (int i = 0; i < wallHeightPx; ++i) {
-                        pixmap.drawPixel(x, y - i, WALL_TEXTURED_COLOR);
+                        int targetY = y + i;
+                        // out of bounds
+                        if (targetY < 0 || targetY >= height) {
+                            break;
+                        }
+                        // dont texture walls over walls
+                        if (mapLayout[x][targetY] != 0) {
+                            break;
+                        }
+                        pixmap.drawPixel(x, targetY, WALL_TEXTURED_COLOR);
                     }
                 }
             }
         }
-
         return new Texture(pixmap);
-
     }
 
     public void draw(SpriteBatch batch) {
-        //NOTE: small hack for now
-        //the map is generated in a lower resolution and then scaled up
+        // NOTE: small hack for now
+        // the map is generated in a lower resolution and then scaled up
         Sprite mapsprite = new Sprite(this.mapTexture);
         mapsprite.scale(4);
         mapsprite.draw(batch);
