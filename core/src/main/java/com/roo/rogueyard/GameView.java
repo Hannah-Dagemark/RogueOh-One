@@ -1,4 +1,6 @@
+/* (C)2026 */
 package com.roo.rogueyard;
+
 /* (C)2026 */
 
 import com.badlogic.gdx.Gdx;
@@ -11,12 +13,12 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.roo.rogueyard.render.GameRenderable;
 import com.roo.rogueyard.render.GameRenderableFactory;
-import com.roo.rogueyard.render.element.GameRenderableElement;
 import com.roo.rogueyard.render.GameRenderableMap;
+import com.roo.rogueyard.render.element.GameRenderableElement;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.game.event.CreateVisualEntityEvent;
-import com.roo.rogueyard.shared.game.event.DestroyVisualEntityEvent;
 import com.roo.rogueyard.shared.game.event.CreateVisualMapEvent;
+import com.roo.rogueyard.shared.game.event.DestroyVisualEntityEvent;
 import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import java.util.ArrayList;
@@ -120,6 +122,7 @@ public class GameView {
         event.entity(),
         renderableFactory.fromVisualComponent(event.visualComponent(), event.entity()));
   }
+
   /** Handles CreateVisualEvent events. */
   private void onCreateVisualMapEvent(CreateVisualMapEvent event) {
     currentMap = new GameRenderableMap(event.mapLayout());
