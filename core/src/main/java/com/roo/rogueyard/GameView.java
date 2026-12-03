@@ -13,20 +13,13 @@ import com.roo.rogueyard.render.GameRenderable;
 import com.roo.rogueyard.render.GameRenderableFactory;
 import com.roo.rogueyard.render.element.GameRenderableElement;
 import com.roo.rogueyard.render.GameRenderableMap;
-import com.roo.rogueyard.render.RenderableElementTypes;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.game.event.CreateVisualEntityEvent;
 import com.roo.rogueyard.shared.game.event.DestroyVisualEntityEvent;
-import com.roo.rogueyard.shared.game.GameModel;
-import com.roo.rogueyard.shared.game.event.CreateVisualEvent;
 import com.roo.rogueyard.shared.game.event.CreateVisualMapEvent;
-import com.roo.rogueyard.shared.game.event.DestroyVisualEvent;
 import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import java.util.ArrayList;
-import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
-import com.roo.rogueyard.shared.game.physics.TransformComponent;
-import com.roo.rogueyard.shared.game.player.PlayerEntity;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -41,14 +34,11 @@ public class GameView {
   private final List<GameRenderableElement> renderableElements = new ArrayList<>();
   private final List<GameRenderableElement> renderableElementsHover = new ArrayList<>();
 
-  private final OrthographicCamera camera;
-  private TransformComponent playerTransform;
-  private GameRenderableMap currentMap;
   public final OrthographicCamera camera;
   private TransformComponent playerTransform;
+  private GameRenderableMap currentMap;
 
   private final Viewport gameViewport;
-
   private final Viewport uiViewport;
 
   public final Consumer<TransformPlayerEvent> transformPlayerListener =
@@ -57,21 +47,12 @@ public class GameView {
       this::onCreateVisualEntityEvent;
   public final Consumer<DestroyVisualEntityEvent> destroyVisualEntityListener =
       this::onDestroyVisualEntityEvent;
-  public final Consumer<TransformPlayerEvent> transformPlayerListener =
-      this::onTransformPlayerEvent;
-  public final Consumer<CreateVisualEvent> createVisualListener = this::onCreateVisualEvent;
   public final Consumer<CreateVisualMapEvent> createVisualMapListener =
       this::onCreateVisualMapEvent;
-  public final Consumer<DestroyVisualEvent> destroyVisualListener = this::onDestroyVisualEvent;
-  public final Consumer<UpdateHealthEvent> updateHealthListener = this::onUpdateHealthEvent;
 
   public GameView() {
+    currentMap = new GameRenderableMap(); /* placeholder map*/
     camera = new OrthographicCamera(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-    camera.position.set(camera.viewportWidth / 2f, camera.viewportHeight / 2f, 0);
-    camera.update();
-  public GameView(GameModel model) {
-    currentMap = new GameRenderableMap(); // placeholder map
-    camera = new OrthographicCamera(1920, 1080);
     camera.position.set(camera.viewportWidth / 2f, camera.viewportHeight / 2f, 0);
     camera.update();
 
@@ -99,11 +80,6 @@ public class GameView {
     gameViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
     uiViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
   }
-    uiViewport = new ScreenViewport();
-    uiViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
-
-    addUiElements();
-  }
 
   /** Renders everything in the GameView. */
   public void render(float deltaTime) {
@@ -114,11 +90,6 @@ public class GameView {
 
     batch.setProjectionMatrix(camera.combined);
 
-    batch.begin();
-    for (var renderable : renderableEntities.values()) {
-      renderable.draw(batch);
-    }
-    batch.end();
     batch.begin();
 
     currentMap.draw(batch);
@@ -142,12 +113,6 @@ public class GameView {
     }
     batch.end();
   }
-    batch.begin();
-    for (var renderable : renderableElements.values()) {
-      renderable.draw(batch);
-    }
-    batch.end();
-  }
 
   /** Handles CreateVisualEntityEvent events. */
   private void onCreateVisualEntityEvent(CreateVisualEntityEvent event) {
@@ -160,24 +125,17 @@ public class GameView {
     currentMap = new GameRenderableMap(event.mapLayout());
   }
 
-  /** Handles CreateVisualEvent events. */
-  private void onCreateVisualEvent(CreateVisualEvent event) {
-    renderableEntities.put(
-        event.entity(),
-        renderableFactory.fromVisualComponent(event.visualComponent(), event.entity()));
-  }
-
   /** Handles CreateVisualEntityEvent events. */
   private void onDestroyVisualEntityEvent(DestroyVisualEntityEvent event) {
     renderableEntities.remove(event.entity());
   }
 
-  /** Helper function to add UI elements upon loading game */
+  /** Helper function to add UI element */
   public void addUiElement(GameRenderableElement renderableElement) {
     renderableElements.add(renderableElement);
   }
 
-  /** Helper function to add UI hover element */
+  /** Helper function to add a UI element to the list of UI elements whose hover renders are ran */
   public void addUiElementHover(GameRenderableElement renderableElement) {
     renderableElementsHover.add(renderableElement);
   }
