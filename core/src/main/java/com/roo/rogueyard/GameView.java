@@ -107,10 +107,10 @@ public class GameView {
         }
         batch.end();
 
-        float[][] map = WorldManager.getInstance().getCurrentLayer().getLayerLayoutFloat(1);
+        float[][] map = WorldManager.getInstance().getCurrentLayer().getLayerLayoutFloat(0.25f);
         Vector2[] lines = MarchingSquares.march(map, 0.25f, 1);
         Vector2 offset = new Vector2(map.length, map[0].length).scl(-0.5f);
-        Vector2 scale = new Vector2(5*4, -5*4);
+        Vector2 scale = new Vector2(5*4*4, -5*4*4);
         for (int i = 0; i < lines.length / 2; i++) {
           drawDebugLine(
                   new Vector2(lines[i*2]).add(offset).scl(scale),
