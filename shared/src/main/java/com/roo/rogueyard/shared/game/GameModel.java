@@ -12,6 +12,7 @@ import com.roo.rogueyard.shared.game.combat.BaseDamageComponent;
 import com.roo.rogueyard.shared.game.combat.WeaponComponent;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
 import com.roo.rogueyard.shared.game.event.GameEventBus;
+import com.roo.rogueyard.shared.game.event.PlayMusicEvent;
 import com.roo.rogueyard.shared.game.npc.EnemyNpcFactory;
 import com.roo.rogueyard.shared.game.npc.ecs.HuntBehaviourSystem;
 import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourSystem;
@@ -21,6 +22,7 @@ import com.roo.rogueyard.shared.game.physics.VelocityFactorSystem;
 import com.roo.rogueyard.shared.game.physics.VelocitySystem;
 import com.roo.rogueyard.shared.game.player.PlayerEntity;
 import com.roo.rogueyard.shared.game.player.PlayerFactory;
+import com.roo.rogueyard.shared.game.sound.MusicTrack;
 import com.roo.rogueyard.shared.game.statemachine.GraphBundleManager;
 import com.roo.rogueyard.shared.game.statemachine.StateMachineSystem;
 import com.roo.rogueyard.shared.game.world.WorldManager;
@@ -44,7 +46,7 @@ public final class GameModel {
     initWorld();
 
     player = PlayerFactory.createPlayer(eventBus);
-    // eventBus.external.publish(new PlayMusicEvent(MusicTrack.BANJOES, true));//adds music :D
+    eventBus.external.publish(new PlayMusicEvent(MusicTrack.BANJOES, true));//adds music :D
   }
 
   /**
