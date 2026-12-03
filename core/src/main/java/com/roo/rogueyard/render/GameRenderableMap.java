@@ -14,7 +14,7 @@ public class GameRenderableMap implements GameRenderable {
   private Texture mapTexture;
   private int[][] mapLayout;
 
-  // temporary hardcoded colors for ground and walls
+  // temporary hardcoded colors for ground 'n' walls
   private int WALL_COLOR = 0x090C08FF;
   private int GROUND_COLOR = 0x8A95A5FF;
   private int WALL_TEXTURED_COLOR = 0x757083FF;
