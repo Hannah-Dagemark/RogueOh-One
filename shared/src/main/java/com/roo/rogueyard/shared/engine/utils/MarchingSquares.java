@@ -1,25 +1,52 @@
-/* (C)2026 */
+/* (C)2023-2026 */
 package com.roo.rogueyard.shared.engine.utils;
+
+/*
+ * Source: https://github.com/TristanAntonsen/marching-squares/tree/main
+ *
+ * Copyright 2023 Tristan Antonsen
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at:
+ * https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * Note, the above license and copyright applies to this file only.
+ *
+ * Heavily modified by Love Lysell Berglund.
+ */
 
 import com.badlogic.gdx.math.Vector2;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /** Utility for generating marching square graphs from 2d grids of values between 0 and 1. */
 public class MarchingSquares {
+  /** The multiplier of positions before rounding to check equality. */
+  private static float quantizeScale = 1000;
+
   private MarchingSquares() {}
 
   /**
-   * Generate a boundary graph from the given grid.
+   * Generate a list of lines at the boundaries in the given grid.
    *
    * @param grid The grid to march. Values should be between 0 and 1.
    * @param isovalue Decides where the boundary lies. Between 0 and 1.
    * @param interpolation The factor of linear interpolation to use. A value of 0 is no
    *     interpolation and 1 is maximum interpolation.
-   * @return A list of polygon positions along the boundary. All x/y positions are between 0 and the
-   *     height/width of the grid.
+   * @return An array of polygon positions along the boundary. All x/y positions are between 0 and
+   *     the height/width of the grid.
    */
   public static Vector2[] march(float[][] grid, float isovalue, float interpolation) {
-    var lines = new ArrayList<Vector2>();
+    List<Vector2> lines = new ArrayList<>();
 
     int width = grid.length;
     int height = grid[0].length;
@@ -51,14 +78,20 @@ public class MarchingSquares {
       }
     }
 
-    return lines.toArray(new Vector2[lines.size()]);
+    Vector2[] linesArr = new Vector2[lines.size()];
+    return lines.toArray(linesArr);
   }
 
+  /**
+   * The position along an edge given the values at the two corners the edge is between and the
+   * isovalue.
+   */
   private static float edgePosition(float ca, float cb, float isovalue) {
     if (ca == cb) return 0.5f;
     return Math.clamp((isovalue - ca) / (cb - ca), 0, 1);
   }
 
+  /** The index into the lines lookup given all 4 corner values and the isovalue. */
   private static int linesIndex(float c0, float c1, float c2, float c3, float isovalue) {
     boolean a0 = c0 > isovalue;
     boolean a1 = c1 > isovalue;
@@ -67,16 +100,77 @@ public class MarchingSquares {
     return (a0 ? 8 : 0) + (a1 ? 4 : 0) + (a2 ? 2 : 0) + (a3 ? 1 : 0);
   }
 
-  // private static Vector2[][] collectToGraph(List<Vector2> lines, int width, int height) {
-  //   for (int x = 0; x < width; x++) {
-  //     for (int y = 0; y < height; y++) {
-  //       int i = MathUtils.xyToIndex(x, y, width);
+  /**
+   * Generates a comparison key for a given vector.
+   *
+   * @param v The vector.
+   * @return The generated key.
+   */
+  private static long key(Vector2 v) {
+    long x = Math.round(v.x * quantizeScale);
+    long y = Math.round(v.y * quantizeScale);
+    return (x << 32) ^ (y & 0xffffffffL);
+  }
 
-  //       int neighbor
-  //     }
-  //   }
-  // }
+  /**
+   * Collects a list of lines generated from marching squares into a list of arrays where each array
+   * holds a closed loop of edges.
+   *
+   * @param lines The list of lines generated from marching.
+   * @return The collected list.
+   */
+  public static List<Vector2[]> collectToGraphs(Vector2[] lines) {
+    int n = lines.length / 2;
 
+    // point key -> indices of segments that touch that point
+    Map<Long, List<Integer>> byPoint = new HashMap<>();
+    for (int i = 0; i < n; i++) {
+      byPoint.computeIfAbsent(key(lines[i * 2]), k -> new ArrayList<>(2)).add(i);
+      byPoint.computeIfAbsent(key(lines[i * 2 + 1]), k -> new ArrayList<>(2)).add(i);
+    }
+
+    boolean[] used = new boolean[n];
+    List<Vector2[]> graphs = new ArrayList<>();
+
+    for (int s = 0; s < n; s++) {
+      if (used[s]) continue;
+      used[s] = true;
+
+      List<Vector2> loop = new ArrayList<>();
+      Vector2 start = lines[s * 2];
+      Vector2 cur = lines[s * 2 + 1];
+      long startKey = key(start);
+      loop.add(start);
+
+      while (key(cur) != startKey) {
+        loop.add(cur);
+
+        int next = -1;
+        for (int idx : byPoint.get(key(cur))) {
+          if (!used[idx]) {
+            next = idx;
+            break;
+          }
+        }
+        if (next == -1) break; // open chain (hit the grid border)
+
+        used[next] = true;
+        Vector2 a = lines[next * 2];
+        Vector2 b = lines[next * 2 + 1];
+        cur = (key(a) == key(cur)) ? b : a; // take the other endpoint
+      }
+
+      Vector2[] loopArr = new Vector2[loop.size()];
+      graphs.add(loop.toArray(loopArr));
+    }
+
+    return graphs;
+  }
+
+  /**
+   * All cases to connect all four corners with lines depending on which corners are filled in. The
+   * indices map to corners.
+   */
   private static final int[][] linesLookup = {
     {},
     {2, 3},

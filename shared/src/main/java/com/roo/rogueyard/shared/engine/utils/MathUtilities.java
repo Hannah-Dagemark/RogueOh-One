@@ -53,4 +53,17 @@ public class MathUtilities {
     int[] result = {i % width, i / width};
     return result;
   }
+
+  /**
+   * Updates every vector in the given array by adding the offset and then multiplying by the scale.
+   *
+   * @param points The array of points.
+   * @param offset The offset to add.
+   * @param scale The scale to multiply by.
+   */
+  public static void applyOffsetAndScale(Vector2[] points, Vector2 offset, Vector2 scale) {
+    for (var p : points) {
+      p.add(offset).scl(scale);
+    }
+  }
 }

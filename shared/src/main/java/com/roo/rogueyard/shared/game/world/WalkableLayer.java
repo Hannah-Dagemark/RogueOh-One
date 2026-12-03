@@ -9,6 +9,7 @@ import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
 import com.roo.rogueyard.shared.engine.utils.seed.RandomRef;
 import com.roo.rogueyard.shared.game.VisualComponent;
 import com.roo.rogueyard.shared.game.npc.EnemyNpcFactory;
+import com.roo.rogueyard.shared.game.physics.LayerBodyFactory;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointEntity;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointFactory;
@@ -29,6 +30,8 @@ public class WalkableLayer {
   private final double layoutSeed;
   private final int[][] standardScaleLayerLayout;
   private final RandomRef enemyRandomizer;
+
+  private Entity physicsBodyEntity;
   private Entity[] enemies;
 
   /**
@@ -65,6 +68,7 @@ public class WalkableLayer {
     for (DescendPointEntity descendPoint : descendPoints) {
       descendPoint.getComponent(VisualComponent.class).visible = true;
     }
+    LayerBodyFactory.createLayerBodyEntity();
   }
 
   /**
@@ -78,6 +82,7 @@ public class WalkableLayer {
     for (Entity descendPoint : descendPoints) {
       EntityManager.getInstance().destroyEntity(descendPoint);
     }
+    EntityManager.getInstance().destroyEntity(physicsBodyEntity);
   }
 
   /**
