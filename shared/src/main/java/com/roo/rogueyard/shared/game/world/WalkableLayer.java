@@ -65,7 +65,6 @@ public class WalkableLayer {
     for (DescendPointEntity descendPoint : descendPoints) {
       descendPoint.getComponent(VisualComponent.class).visible = true;
     }
-    // TODO: Add hitbox registration / activation here
   }
 
   /**
@@ -140,8 +139,8 @@ public class WalkableLayer {
   /**
    * Generate a scaled representation of the layer layout.
    *
-   * @param scale a floating point scalar multiplier of the resolution of the layer layout plane
-   * @return a 2-dimensional array of 0 or 1 integers, representing walls or walkable terrain
+   * @param scale A floating point scalar multiplier of the resolution of the layer layout plane.
+   * @return A 2-dimensional array of 0 or 1 integers, representing walls or walkable terrain.
    */
   public int[][] getLayerLayout(float scale) {
     return ImageWriter.generateSimplexNoiseMap(
@@ -151,8 +150,9 @@ public class WalkableLayer {
   /**
    * Generate a float scaled representation of the layer layout.
    *
-   * @param scale a floating point scalar multiplier of the resolution of the layer layout plane
-   * @return a 2-dimensional array of values between 0 and 1, representing walls or walkable terrain
+   * @param scale A floating point scalar multiplier of the resolution of the layer layout plane.
+   * @return A 2-dimensional array of values between 0 and 1, representing walls or walkable
+   *     terrain.
    */
   public float[][] getLayerLayoutFloat(float scale) {
     return ImageWriter.generateSimplexNoiseMapFloat(
@@ -162,18 +162,18 @@ public class WalkableLayer {
   /* The functions below are marked as package-local since they should only be referenced to the current layer through the world manager */
 
   /**
-   * Get the layers descend points
+   * Get the layers descend points.
    *
-   * @return A fixed array of descend point entities
+   * @return A fixed array of descend point entities.
    */
   DescendPointEntity[] getDescendPoints() {
     return descendPoints;
   }
 
   /**
-   * Get the layers descend points
+   * Get the layers enemies.
    *
-   * @return A fixed array of descend point entities
+   * @return A fixed array of all the layers enemies.
    */
   Entity[] getEnemies() {
     return enemies;

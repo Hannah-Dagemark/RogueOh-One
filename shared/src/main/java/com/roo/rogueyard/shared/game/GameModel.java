@@ -84,6 +84,7 @@ public final class GameModel {
     WorldManager.getInstance().setSeed(seed);
     WorldManager.getInstance().generateNewMap();
     WorldManager.getInstance().initializeMap();
+
     sendCreateVisualEvent();
   }
 
@@ -143,8 +144,9 @@ public final class GameModel {
     if (descendInput) {
       descendInput = false;
 
-      player.descendPlayer();
-      sendCreateVisualEvent();
+      if (player.descendPlayer()) {
+        sendCreateVisualEvent();
+      }
     }
   }
 
