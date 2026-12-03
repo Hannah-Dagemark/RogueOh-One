@@ -9,12 +9,14 @@ import com.roo.rogueyard.shared.game.HealthComponent;
 import com.roo.rogueyard.shared.game.VisualComponent;
 import com.roo.rogueyard.shared.game.VisualType;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
+import com.roo.rogueyard.shared.game.event.PlaySoundEvent;
 import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
 import com.roo.rogueyard.shared.game.physics.BodyBlueprint;
 import com.roo.rogueyard.shared.game.physics.PhysicsBodyComponent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.physics.VelocityComponent;
 import com.roo.rogueyard.shared.game.physics.VelocityFactorComponent;
+import com.roo.rogueyard.shared.game.sound.SoundCue;
 
 /** Handles creating players. */
 public final class PlayerFactory {

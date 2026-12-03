@@ -4,6 +4,8 @@ package com.roo.rogueyard.shared.game.world;
 import com.roo.rogueyard.shared.engine.HasStaticState;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
+import com.roo.rogueyard.shared.game.event.CompositeEventBus;
+import com.roo.rogueyard.shared.game.event.CreateVisualMapEvent;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointEntity;
 
 /**
@@ -109,5 +111,10 @@ public final class WorldManager implements HasStaticState {
    */
   public int getCurrentMapSize() {
     return currentMapSize;
+  }
+
+  public void sendMap(CompositeEventBus eventBus) {
+    int[][] mapToSend = WorldManager.getInstance().getCurrentLayer().getLayerLayout(5);
+    eventBus.external.publish(new CreateVisualMapEvent(mapToSend));
   }
 }

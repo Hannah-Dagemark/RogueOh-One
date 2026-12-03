@@ -10,6 +10,7 @@ import com.roo.rogueyard.PlayerInputProcessor;
 import com.roo.rogueyard.audio.SoundManager;
 import com.roo.rogueyard.shared.game.GameModel;
 import com.roo.rogueyard.shared.game.event.CreateVisualEvent;
+import com.roo.rogueyard.shared.game.event.CreateVisualMapEvent;
 import com.roo.rogueyard.shared.game.event.DestroyVisualEvent;
 import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
 import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
@@ -36,8 +37,10 @@ public class MainScreen extends BaseScreen {
 
     gameModel
         .getExternalEventBus()
+        .subscribe(CreateVisualMapEvent.class, gameView.createVisualMapListener);
+    gameModel
+        .getExternalEventBus()
         .subscribe(CreateVisualEvent.class, gameView.createVisualListener);
-
     gameModel
         .getExternalEventBus()
         .subscribe(DestroyVisualEvent.class, gameView.destroyVisualListener);
