@@ -7,6 +7,7 @@ import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.roo.rogueyard.GameView;
 import com.roo.rogueyard.PlayerInputProcessor;
+import com.roo.rogueyard.audio.SoundManager;
 import com.roo.rogueyard.shared.game.GameModel;
 import com.roo.rogueyard.shared.game.event.CreateVisualEvent;
 import com.roo.rogueyard.shared.game.event.CreateVisualMapEvent;
@@ -18,6 +19,7 @@ import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
 public class MainScreen extends BaseScreen {
   GameModel gameModel;
   GameView gameView;
+  SoundManager audioSystem;
 
   public MainScreen(Game game) {
     super(game);
@@ -27,6 +29,7 @@ public class MainScreen extends BaseScreen {
   public void show() {
     gameModel = new GameModel();
     gameView = new GameView(gameModel);
+    audioSystem = new SoundManager(gameModel);
 
     InputMultiplexer multiplexer = new InputMultiplexer();
     multiplexer.addProcessor(new PlayerInputProcessor(gameModel));

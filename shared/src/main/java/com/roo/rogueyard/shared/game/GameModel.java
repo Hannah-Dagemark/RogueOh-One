@@ -45,6 +45,8 @@ public final class GameModel {
     initWorld();
 
     player = PlayerFactory.createPlayer(eventBus);
+
+    // eventBus.external.publish(new PlayMusicEvent(MusicTrack.BANJOES, true)); //adds music :D
   }
 
   /**
@@ -64,6 +66,7 @@ public final class GameModel {
   private void initComponents() {
     ComponentManager.getInstance().registerComponent(TransformComponent.class);
     ComponentManager.getInstance().registerComponent(BaseDamageComponent.class);
+    ComponentManager.getInstance().registerComponent(AssetSourceComponent.class);
   }
 
   /** Sets up all ECS systems. */
