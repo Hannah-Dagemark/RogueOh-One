@@ -7,6 +7,7 @@ import com.badlogic.gdx.physics.box2d.ContactListener;
 import com.badlogic.gdx.physics.box2d.Fixture;
 import com.badlogic.gdx.physics.box2d.Manifold;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
+import com.roo.rogueyard.shared.engine.ecs.EntityManager;
 import com.roo.rogueyard.shared.game.HealthComponent;
 import com.roo.rogueyard.shared.game.combat.BaseDamageComponent;
 import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourComponent;
@@ -50,12 +51,17 @@ class GameContactListener implements ContactListener {
       return;
     }
 
+    if (healthA.invincibilityTimer > 0) {
+      return;
+    }
+
     var baseDamageB = entityB.getComponent(BaseDamageComponent.class);
     if (baseDamageB == null) {
       return;
     }
 
     healthA.accumulatedDamage.add(baseDamageB.baseDamage);
+    EntityManager.getInstance().destroyEntity(entityB);
   }
 
   private void collisionCase2(Contact contact) {
@@ -79,11 +85,16 @@ class GameContactListener implements ContactListener {
       return;
     }
 
+    if (healthB.invincibilityTimer > 0) {
+      return;
+    }
+
     var baseDamageA = entityA.getComponent(BaseDamageComponent.class);
     if (baseDamageA == null) {
       return;
     }
 
     healthB.accumulatedDamage.add(baseDamageA.baseDamage);
+    healthB.invincibilityTimer += 0.5f;
   }
 }
