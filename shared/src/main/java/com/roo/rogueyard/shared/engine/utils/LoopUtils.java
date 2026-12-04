@@ -1,13 +1,10 @@
 package com.roo.rogueyard.shared.engine.utils;
 
+import com.badlogic.gdx.math.Vector2;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.badlogic.gdx.math.Vector2;
-
-/**
- * Utilities for handeling closed loops of vertices.
- */
+/** Utilities for handeling closed loops of vertices. */
 public class LoopUtils {
   /**
    * Creates a new loop by merging all consecutive (includes last -> first) vertices that are closer

@@ -56,7 +56,7 @@ public class LayerBodyFactory {
     Vector2 scale = new Vector2(layerHitboxScale, -layerHitboxScale);
 
     List<Vector2[]> loops =
-        MarchingSquares.collectToGraphs(MarchingSquares.march(layerLayout, isovalue, 1));
+        MarchingSquares.collectToLoops(MarchingSquares.march(layerLayout, isovalue, 1));
 
     for (Vector2[] loop : loops) {
       MathUtilities.applyOffsetAndScale(loop, offset, scale);
@@ -97,13 +97,14 @@ public class LayerBodyFactory {
     return entities;
   }
 
+  // TODO: Move these methods to somewhere better.
   /**
    * Get the layer hitbox scale.
    *
    * @return The scale.
    */
   public float getLayerHitboxScale() {
-      return layerHitboxScale;
+    return layerHitboxScale;
   }
 
   /**
@@ -112,7 +113,7 @@ public class LayerBodyFactory {
    * @return The resolution factor.
    */
   public float getLayerHitboxResolutionFactor() {
-      return layerHitboxResolutionFactor;
+    return layerHitboxResolutionFactor;
   }
 
   /**
@@ -121,6 +122,6 @@ public class LayerBodyFactory {
    * @return The isovalue.
    */
   public float getIsovalue() {
-      return isovalue;
+    return isovalue;
   }
 }

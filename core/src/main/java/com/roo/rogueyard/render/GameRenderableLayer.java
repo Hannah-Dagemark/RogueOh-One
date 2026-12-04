@@ -6,11 +6,6 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 
-// TODO: lift map up x amount of pixels and render it on top of the old, creating wall effect
-// then you could texturize this with tiles and lifting the selected texture x amount of pixels to
-// have
-// seamed texturing
-
 // TODO: textures
 
 /** A renderable Map */
@@ -19,7 +14,7 @@ public class GameRenderableLayer implements GameRenderable {
   private final int[][] layerLayout;
   private final float additiveScale;
 
-  // temporary hardcoded colors for ground and walls
+  // temporary hardcoded colors for ground 'n' walls
   private int WALL_COLOR = 0x090C08FF;
   private int GROUND_COLOR = 0x8A95A5FF;
   private int WALL_TEXTURED_COLOR = 0x757083FF;

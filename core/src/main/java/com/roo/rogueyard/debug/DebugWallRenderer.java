@@ -58,7 +58,7 @@ public class DebugWallRenderer {
             .getLayerLayoutFloat(
                 WorldManager.getInstance().getLayerBodyFactory().getLayerHitboxResolutionFactor());
     Vector2[] loop =
-        MarchingSquares.collectToGraphs(MarchingSquares.march(map, 0.25f, 1)).get(loopIndex);
+        MarchingSquares.collectToLoops(MarchingSquares.march(map, 0.25f, 1)).get(loopIndex);
 
     Vector2 offset = new Vector2(map.length, map[0].length).scl(-0.5f);
     float scale = WorldManager.getInstance().getLayerBodyFactory().getLayerHitboxScale();

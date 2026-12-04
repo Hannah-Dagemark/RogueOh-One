@@ -1,29 +1,30 @@
 /* (C)2026 */
 package com.roo.rogueyard;
 
+/* (C)2026 */
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.roo.rogueyard.debug.DebugWallRenderer;
 import com.roo.rogueyard.render.GameRenderable;
-import com.roo.rogueyard.render.GameRenderableElement;
 import com.roo.rogueyard.render.GameRenderableFactory;
 import com.roo.rogueyard.render.GameRenderableLayer;
-import com.roo.rogueyard.render.RenderableElementTypes;
+import com.roo.rogueyard.render.element.GameRenderableElement;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
-import com.roo.rogueyard.shared.game.GameModel;
-import com.roo.rogueyard.shared.game.event.CreateVisualEvent;
+import com.roo.rogueyard.shared.game.event.CreateVisualEntityEvent;
 import com.roo.rogueyard.shared.game.event.CreateVisualMapEvent;
-import com.roo.rogueyard.shared.game.event.DestroyVisualEvent;
+import com.roo.rogueyard.shared.game.event.DestroyVisualEntityEvent;
 import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
-import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
-import com.roo.rogueyard.shared.game.player.PlayerEntity;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
@@ -36,33 +37,35 @@ public class GameView {
   private final GameRenderableFactory renderableFactory;
 
   private final Map<Entity, GameRenderable> renderableEntities = new HashMap<>();
-  private final Map<RenderableElementTypes, GameRenderableElement> renderableElements =
-      new HashMap<>();
-
-  private final OrthographicCamera camera;
+  private final List<GameRenderableElement> renderableElements = new ArrayList<>();
+  private final List<GameRenderableElement> renderableElementsHover = new ArrayList<>();
 
   /** The additive scale for the layer sprite. */
   private final float layerSpriteAdditiveScale;
 
+  private final Viewport gameViewport;
+  private final Viewport uiViewport;
+
+  public final OrthographicCamera camera;
+
   private TransformComponent playerTransform;
   private GameRenderableLayer currentMap;
 
-  private Viewport gameViewport;
-  private Viewport uiViewport;
-
   public final Consumer<TransformPlayerEvent> transformPlayerListener =
       this::onTransformPlayerEvent;
-  public final Consumer<CreateVisualEvent> createVisualListener = this::onCreateVisualEvent;
+  public final Consumer<CreateVisualEntityEvent> createVisualEntityListener =
+      this::onCreateVisualEntityEvent;
+  public final Consumer<DestroyVisualEntityEvent> destroyVisualEntityListener =
+      this::onDestroyVisualEntityEvent;
   public final Consumer<CreateVisualMapEvent> createVisualMapListener =
       this::onCreateVisualMapEvent;
-  public final Consumer<DestroyVisualEvent> destroyVisualListener = this::onDestroyVisualEvent;
-  public final Consumer<UpdateHealthEvent> updateHealthListener = this::onUpdateHealthEvent;
 
-  public GameView(GameModel model, float layerSpriteAdditiveScale) {
+  public GameView(float layerSpriteAdditiveScale) {
     this.layerSpriteAdditiveScale = layerSpriteAdditiveScale;
 
-    currentMap = new GameRenderableLayer(); // placeholder map
-    camera = new OrthographicCamera(1920, 1080);
+    currentMap = new GameRenderableLayer(); /* placeholder map*/
+    camera = new OrthographicCamera(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+
     camera.position.set(camera.viewportWidth / 2f, camera.viewportHeight / 2f, 0);
     camera.update();
 
@@ -74,8 +77,21 @@ public class GameView {
 
     uiViewport = new ScreenViewport();
     uiViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
+  }
 
-    addUiElements();
+  /**
+   * Handles the effects on the view of the screen being resized
+   *
+   * @param width new screen width
+   * @param height new screen height
+   */
+  public void resize(int width, int height) {
+    for (GameRenderableElement element : renderableElements) {
+      element.updateRelativeSize(
+          width - uiViewport.getScreenWidth(), height - uiViewport.getScreenHeight());
+    }
+    gameViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+    uiViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
   }
 
   /** Renders everything in the GameView. */
@@ -102,8 +118,11 @@ public class GameView {
     batch.setProjectionMatrix(uiViewport.getCamera().combined);
 
     batch.begin();
-    for (var renderable : renderableElements.values()) {
+    for (var renderable : renderableElements) {
       renderable.draw(batch);
+    }
+    for (var renderable : renderableElementsHover) {
+      renderable.drawHover(batch);
     }
     batch.end();
 
@@ -117,66 +136,62 @@ public class GameView {
     DebugWallRenderer.render(camera.combined);
   }
 
-  /** Handles CreateVisualEvent events. */
-  private void onCreateVisualMapEvent(CreateVisualMapEvent event) {
-    currentMap = new GameRenderableLayer(event.mapLayout(), layerSpriteAdditiveScale);
-  }
-
-  /** Handles CreateVisualEvent events. */
-  private void onCreateVisualEvent(CreateVisualEvent event) {
+  /** Handles CreateVisualEntityEvent events. */
+  private void onCreateVisualEntityEvent(CreateVisualEntityEvent event) {
     renderableEntities.put(
         event.entity(),
         renderableFactory.fromVisualComponent(event.visualComponent(), event.entity()));
   }
 
   /** Handles CreateVisualEvent events. */
-  private void onDestroyVisualEvent(DestroyVisualEvent event) {
+  private void onCreateVisualMapEvent(CreateVisualMapEvent event) {
+    currentMap = new GameRenderableLayer(event.mapLayout(), layerSpriteAdditiveScale);
+  }
+
+  /** Handles CreateVisualEntityEvent events. */
+  private void onDestroyVisualEntityEvent(DestroyVisualEntityEvent event) {
     renderableEntities.remove(event.entity());
   }
 
-  /**
-   * handles UpdateHealthEvent events, which notify that an entity has had their health impacted in
-   * some way
-   *
-   * @param event target UpdateHealthEvent
-   */
-  private void onUpdateHealthEvent(UpdateHealthEvent event) {
-    if (event.entity().getClass() == PlayerEntity.class) {
-      float health = event.healthComponent().health;
-      float maxHealth = event.healthComponent().maxHealth;
-      float healthFactor = health / maxHealth;
-      Vector2 spriteRegion;
-      if (healthFactor > 0.9) {
-        spriteRegion = new Vector2(0, 0);
-      } else if (healthFactor > 0.8) {
-        spriteRegion = new Vector2(0, 1);
-      } else if (healthFactor > 0.7) {
-        spriteRegion = new Vector2(0, 2);
-      } else if (healthFactor > 0.6) {
-        spriteRegion = new Vector2(1, 0);
-      } else if (healthFactor > 0.5) {
-        spriteRegion = new Vector2(1, 1);
-      } else if (healthFactor > 0.4) {
-        spriteRegion = new Vector2(1, 2);
-      } else if (healthFactor > 0.3) {
-        spriteRegion = new Vector2(2, 0);
-      } else if (healthFactor > 0.2) {
-        spriteRegion = new Vector2(2, 1);
-      } else if (healthFactor > 0.1) {
-        spriteRegion = new Vector2(2, 2);
-      } else {
-        spriteRegion = new Vector2(3, 0);
-      }
-      renderableElements.get(RenderableElementTypes.HEALTHBAR).selectSpriteOnSheet(spriteRegion);
-    }
+  /** Helper function to add UI element */
+  public void addUiElement(GameRenderableElement renderableElement) {
+    renderableElements.add(renderableElement);
   }
 
-  /** Helper function to add UI elements upon loading game */
-  private void addUiElements() {
-    renderableElements.put(
-        RenderableElementTypes.HEALTHBAR,
-        renderableFactory.fromElement(
-            RenderableElementTypes.HEALTHBAR, new Vector2(64, camera.viewportHeight - 142)));
+  /** Helper function to add a UI element to the list of UI elements whose hover renders are ran */
+  public void addUiElementHover(GameRenderableElement renderableElement) {
+    renderableElementsHover.add(renderableElement);
+  }
+
+  /**
+   * Looks for an element in the screen UI elements which overlaps with the location
+   *
+   * @param location location for which to find an element which the location is inside of
+   * @return null if no element is present at the location, otherwise the element present at the
+   *     location
+   */
+  public GameRenderableElement findElementAtLocation(Vector2 location) {
+    if (!renderableElementsHover.isEmpty()) {
+      List<GameRenderableElement> toRemove = new ArrayList<>();
+      for (GameRenderableElement element : renderableElementsHover) {
+        Vector3 projectedLocation = uiViewport.getCamera().unproject(new Vector3(location, 0));
+        if (element.getHitbox().contains(projectedLocation.x, projectedLocation.y)) {
+          return null;
+        } else {
+          toRemove.add(element);
+        }
+      }
+      for (GameRenderableElement element : toRemove) {
+        renderableElementsHover.remove(element);
+      }
+    }
+    for (GameRenderableElement element : renderableElements) {
+      Vector3 projectedLocation = uiViewport.getCamera().unproject(new Vector3(location, 0));
+      if (element.getHitbox().contains(projectedLocation.x, projectedLocation.y)) {
+        return element;
+      }
+    }
+    return null;
   }
 
   /**

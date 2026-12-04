@@ -119,7 +119,7 @@ public class MarchingSquares {
    * @param lines The list of lines generated from marching.
    * @return The collected list.
    */
-  public static List<Vector2[]> collectToGraphs(Vector2[] lines) {
+  public static List<Vector2[]> collectToLoops(Vector2[] lines) {
     int n = lines.length / 2;
 
     // point key -> indices of segments that touch that point
@@ -152,12 +152,17 @@ public class MarchingSquares {
             break;
           }
         }
-        if (next == -1) break; // open chain (hit the grid border)
+        if (next == -1) break; // Open chain (hit the grid border)
 
         used[next] = true;
         Vector2 a = lines[next * 2];
         Vector2 b = lines[next * 2 + 1];
-        cur = (key(a) == key(cur)) ? b : a; // take the other endpoint
+        cur = (key(a) == key(cur)) ? b : a; // Take the other endpoint
+      }
+
+      // Loops of length 0 or 1 are invalid.
+      if (loop.size() < 2) {
+        continue;
       }
 
       Vector2[] loopArr = new Vector2[loop.size()];

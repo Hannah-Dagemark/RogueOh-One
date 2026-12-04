@@ -11,7 +11,7 @@ import org.junit.jupiter.api.BeforeAll;
 public abstract class IntegrationTest {
   protected static GameModel gameModel;
 
-  // TODO: Sync scale values with controller
+  // TODO: Sync scale values with controller.
 
   /** The isovalue used for marching squares and clipping the map. */
   private static final float isovalue = 0.25f;
