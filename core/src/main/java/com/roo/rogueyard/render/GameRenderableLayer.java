@@ -104,9 +104,8 @@ public class GameRenderableLayer implements GameRenderable {
 
   public void draw(SpriteBatch batch) {
     Sprite mapSprite = new Sprite(this.mapTexture);
-    mapSprite.setSize(mapSprite.getWidth()*additiveScale, mapSprite.getHeight()*additiveScale);
-    mapSprite.setCenter(mapSprite.getWidth()/2,mapSprite.getHeight()/2);
-    mapSprite.setPosition(-mapSprite.getWidth() / 2, -mapSprite.getHeight() / 2);
+    mapSprite.scale(additiveScale);
+    mapSprite.setPosition(-mapSprite.getWidth() /2 , -mapSprite.getHeight() / 2 +180);
     mapSprite.draw(batch);
   }
 }

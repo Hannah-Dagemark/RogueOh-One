@@ -134,12 +134,12 @@ public class WalkableLayer {
       Vector2 descendPointLocation =
           new Vector2(
               randomPositionGenerator.nextInt(-100, 100), randomPositionGenerator.nextInt(-100, 100));
-      Vector2 centeredDescendPointLocation = new Vector2(descendPointLocation).add(500, 500);
+      Vector2 centeredDescendPointLocation = new Vector2(descendPointLocation).add(250, 250);
       while(!isOutOfBounds(centeredDescendPointLocation, 50)) {
           descendPointLocation =
               new Vector2(
                   randomPositionGenerator.nextInt(-100, 100), randomPositionGenerator.nextInt(-100, 100));
-          centeredDescendPointLocation = new Vector2(descendPointLocation).add(500, 500);
+          centeredDescendPointLocation = new Vector2(descendPointLocation).add(250, 250);
       }
       descendPoints[i] = DescendPointFactory.createDescendPoint(centeredDescendPointLocation, map);
     }
