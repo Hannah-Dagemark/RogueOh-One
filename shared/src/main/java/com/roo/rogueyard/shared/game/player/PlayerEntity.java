@@ -1,6 +1,9 @@
 /* (C)2026 */
 package com.roo.rogueyard.shared.game.player;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Body;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
@@ -28,6 +31,9 @@ public class PlayerEntity extends Entity {
   private static final float sprintAccelerationFactor = 5;
   private static final float baseMaxVelocity = 0.5f;
   private static final float sprintMaxVelocityFactor = 3;
+
+  // NOTE: Placeholder
+  private final List<Entity> bullets = new ArrayList<>();
 
   private boolean sprint;
 
@@ -58,6 +64,13 @@ public class PlayerEntity extends Entity {
       float distance = new Vector2(descendPointPosition).sub(playerPosition).len();
       if (distance < 100) {
         descendPoint.map.descendLayer();
+
+        // NOTE: Placeholder
+        for (Entity entity : bullets) {
+          EntityManager.getInstance().destroyEntity(entity);
+        }
+        bullets.clear();
+
         return true;
       }
     }
@@ -108,5 +121,7 @@ public class PlayerEntity extends Entity {
                 .build()));
     bullet.addComponent(new BaseDamageComponent(new DamageTypes(0, 0, 5, 0, 0)));
     bullet.addComponent(new VisualComponent(VisualType.BULLET));
+
+    bullets.add(bullet);
   }
 }
