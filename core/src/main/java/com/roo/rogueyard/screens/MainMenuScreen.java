@@ -50,6 +50,7 @@ public class MainMenuScreen extends BaseScreen {
 
   @Override
   public void hide() {
-    batch.dispose();
+    // TODO: Add back
+    // batch.dispose();
   }
 }

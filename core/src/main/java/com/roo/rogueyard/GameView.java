@@ -60,7 +60,8 @@ public class GameView {
   public final Consumer<CreateVisualMapEvent> createVisualMapListener =
       this::onCreateVisualMapEvent;
 
-  public GameView(float layerSpriteAdditiveScale) {
+  public GameView(OrthographicCamera camera, float layerSpriteAdditiveScale) {
+    this.camera = camera;
     this.layerSpriteAdditiveScale = layerSpriteAdditiveScale;
 
     currentMap = new GameRenderableLayer(); /* placeholder map*/
@@ -87,6 +88,7 @@ public class GameView {
    */
   public void resize(int width, int height) {
     for (GameRenderableElement element : renderableElements) {
+      // TODO: This does nothing?
       element.updateRelativeSize(
           width - uiViewport.getScreenWidth(), height - uiViewport.getScreenHeight());
     }
