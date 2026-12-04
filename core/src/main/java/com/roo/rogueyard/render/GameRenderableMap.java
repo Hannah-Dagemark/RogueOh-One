@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.utils.Scaling;
 
 // TODO: textures
 
@@ -98,7 +99,8 @@ public class GameRenderableMap implements GameRenderable {
     // NOTE: small hack for now
     // the map is generated in a lower resolution and then scaled up
     Sprite mapsprite = new Sprite(this.mapTexture);
-    mapsprite.scale(0.2f);
+    mapsprite.setSize(mapsprite.getWidth()*.5f, mapsprite.getHeight()*.5f);
+    mapsprite.setCenter(mapsprite.getWidth()/2,mapsprite.getHeight()/2);
     mapsprite.draw(batch);
   }
 }

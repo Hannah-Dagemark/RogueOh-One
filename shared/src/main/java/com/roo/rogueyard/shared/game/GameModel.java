@@ -84,7 +84,7 @@ public final class GameModel {
     WorldManager.getInstance().setSeed(seed);
     WorldManager.getInstance().generateNewMap();
     WorldManager.getInstance().initializeMap();
-    int[][] currMap = WorldManager.getInstance().getCurrentLayer().getLayerLayout(5);
+    int[][] currMap = WorldManager.getInstance().getCurrentLayer().getLayerLayout(2.5f);
     eventBus.external.publish(new CreateVisualMapEvent(currMap));
   }
 
@@ -140,7 +140,7 @@ public final class GameModel {
       descendInput = false;
 
       player.descendPlayer();
-      int[][] currMap = WorldManager.getInstance().getCurrentLayer().getLayerLayout(5);
+      int[][] currMap = WorldManager.getInstance().getCurrentLayer().getLayerLayout(2.5f);
       eventBus.external.publish(new CreateVisualMapEvent(currMap));
     }
   }

@@ -83,13 +83,6 @@ public class GameView {
 
     currentMap.draw(batch);
 
-
-
-  BitmapFont testFont = Assets.getFont("inter.ttf", Assets.FontSize.BIG);
-  testFont.setColor(0.3f, 0.2f, 1, 1);
-  testFont.getData().setScale(1,1);
-  testFont.draw(batch, "Player position: %d, %d".formatted((int)playerTransform.position.x, (int)playerTransform.position.y), 400,400);
-
     for (var renderable : renderableEntities.values()) {
       renderable.draw(batch);
     }
@@ -101,6 +94,12 @@ public class GameView {
     batch.setProjectionMatrix(uiViewport.getCamera().combined);
 
     batch.begin();
+
+    BitmapFont testFont = Assets.getFont("inter.ttf", Assets.FontSize.BIG);
+    testFont.setColor(0.3f, 0.2f, 1, 1);
+    testFont.getData().setScale(1,1);
+    testFont.draw(batch, "Player position: %d, %d".formatted((int)playerTransform.position.x, (int)playerTransform.position.y), 400,400);
+
     for (var renderable : renderableElements.values()) {
       renderable.draw(batch);
     }

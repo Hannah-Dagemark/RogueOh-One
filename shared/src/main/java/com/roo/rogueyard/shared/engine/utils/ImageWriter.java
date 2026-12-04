@@ -69,8 +69,8 @@ public class ImageWriter {
      * @return a 2-dimensional array consisting of 500*scale by 500*scale 1 or 0 integers.
      */
     public static int[][] generateSimplexNoiseMap(double seed, float scale,  double scaleFactor, double compactFactor, double distanceTaper ) {
-        int width = Math.round(500*scale);
-        int height = Math.round(500*scale);
+        int width = Math.round(1000*scale);
+        int height = Math.round(1000*scale);
         int[][] result = new int[width][height];
         for(int i=0;i<width;i++){
             for(int j=0;j<height;j++){

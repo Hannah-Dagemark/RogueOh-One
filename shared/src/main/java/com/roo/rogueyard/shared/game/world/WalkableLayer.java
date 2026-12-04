@@ -119,15 +119,15 @@ public class WalkableLayer {
     for (int i = 0; i < amountOfDescendPoints; i++) {
       Vector2 descendPointLocation =
           new Vector2(
-              randomPositionGenerator.nextInt(0, 100), randomPositionGenerator.nextInt(0, 100));
-      Vector2 centeredDescendPointLocation = descendPointLocation.add(250, 250);
-      while(isOutOfBounds(centeredDescendPointLocation, 10)) {
+              randomPositionGenerator.nextInt(-100, 100), randomPositionGenerator.nextInt(-100, 100));
+      Vector2 centeredDescendPointLocation = new Vector2(descendPointLocation).add(500, 500);
+      while(!isOutOfBounds(centeredDescendPointLocation, 50)) {
           descendPointLocation =
               new Vector2(
-                  randomPositionGenerator.nextInt(0, 100), randomPositionGenerator.nextInt(0, 100));
-          centeredDescendPointLocation = descendPointLocation.add(250, 250);
+                  randomPositionGenerator.nextInt(-100, 100), randomPositionGenerator.nextInt(-100, 100));
+          centeredDescendPointLocation = new Vector2(descendPointLocation).add(500, 500);
       }
-      descendPoints[i] = DescendPointFactory.createDescendPoint(descendPointLocation, map);
+      descendPoints[i] = DescendPointFactory.createDescendPoint(centeredDescendPointLocation, map);
     }
     return descendPoints;
   }
@@ -168,11 +168,13 @@ public class WalkableLayer {
       for (int i = (int)position.x - Math.floorDiv(zoneDiameter, 2); i <= (int)position.x + Math.floorDiv(zoneDiameter, 2); i++) {
           for (int j = (int)position.y - Math.floorDiv(zoneDiameter, 2); j <= (int)position.y + Math.floorDiv(zoneDiameter, 2); j++) {
               if (getLayerLayout()[i][j] == 1) {
-                  return false;
+                  System.out.println("Found position to be out of bounds");
+                  return true;
               }
           }
       }
-      return true;
+      System.out.println("Found position to be fine, " + position);
+      return false;
   }
 
   /* The functions below are marked as package-local since they should only be referenced to the current layer through the world manager */
