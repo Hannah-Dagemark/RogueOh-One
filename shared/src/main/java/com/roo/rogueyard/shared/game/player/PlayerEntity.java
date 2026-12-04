@@ -90,9 +90,19 @@ public class PlayerEntity extends Entity {
     Vector2 direction = new Vector2(position).sub(pointerPosition).nor();
 
     Entity bullet = EntityManager.getInstance().createEntity();
-    bullet.addComponent(new TransformComponent(new Vector2(position).add(direction.scl(50))));
     bullet.addComponent(
-        new PhysicsBodyComponent(BodyBlueprint.builderFromCircle(5).bullet().build()));
-    bullet.addComponent(new VisualComponent(VisualType.DESCENDPOINT));
+        new TransformComponent(
+            new Vector2(position).add(direction.scl(50)),
+            new Vector2(3f, 3f),
+            direction.angleDeg()));
+    bullet.addComponent(
+        new PhysicsBodyComponent(
+            BodyBlueprint.builderFromCircle(5)
+                .bullet()
+                .initialVelocity(new Vector2(direction).scl(2f))
+                .categoryBits((short) 0b000000000000010)
+                .maskBits((short) 0b111111111111101)
+                .build()));
+    bullet.addComponent(new VisualComponent(VisualType.BULLET));
   }
 }

@@ -36,6 +36,9 @@ public record BodyBlueprint(
     private Vector2 initialVelocity = new Vector2();
 
     private float linearDamping = 0;
+    private float friction = 0;
+    private short categoryBits = 0b000000000000001;
+    private short maskBits = 0b111111111111111;
 
     private Builder(Shape shape) {
       this.shape = shape;
@@ -103,6 +106,39 @@ public record BodyBlueprint(
       return this;
     }
 
+    /**
+     * Sets the friction of the body. It is 0 by default.
+     *
+     * @param friction The friction factor.
+     * @return The modified builder.
+     */
+    public Builder friction(float friction) {
+      this.friction = friction;
+      return this;
+    }
+
+    /**
+     * Sets the category bits of the body. Default 0b000000000000001.
+     *
+     * @param categoryBits The bits.
+     * @return The modified builder.
+     */
+    public Builder categoryBits(short categoryBits) {
+      this.categoryBits = categoryBits;
+      return this;
+    }
+
+    /**
+     * Sets the mask bits of the body. Default 0b111111111111111.
+     *
+     * @param maskBits The bits.
+     * @return The modified builder.
+     */
+    public Builder maskBits(short maskBits) {
+      this.maskBits = maskBits;
+      return this;
+    }
+
     /** Build the body blueprint from the current builder. */
     public BodyBlueprint build() {
       var bodyDef = new BodyDef();
@@ -111,18 +147,20 @@ public record BodyBlueprint(
       bodyDef.bullet = bullet;
       bodyDef.linearDamping = linearDamping;
 
-      var fixtureDef = defaultFixture(shape);
+      var fixtureDef = buildFixture(shape);
+      fixtureDef.filter.categoryBits = categoryBits;
+      fixtureDef.filter.maskBits = maskBits;
 
       var bodyType = isStatic ? BodyType.StaticBody : BodyType.DynamicBody;
 
       return new BodyBlueprint(bodyDef, fixtureDef, bodyType, bullet, initialVelocity);
     }
 
-    private static FixtureDef defaultFixture(Shape shape) {
+    private FixtureDef buildFixture(Shape shape) {
       FixtureDef fixtureDef = new FixtureDef();
       fixtureDef.shape = shape;
       fixtureDef.density = 1.0f;
-      fixtureDef.friction = 0.1f;
+      fixtureDef.friction = friction;
       fixtureDef.restitution = 0f;
       return fixtureDef;
     }
