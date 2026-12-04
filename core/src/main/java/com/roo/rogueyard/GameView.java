@@ -3,6 +3,7 @@ package com.roo.rogueyard;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.viewport.FitViewport;
@@ -81,6 +82,13 @@ public class GameView {
     batch.begin();
 
     currentMap.draw(batch);
+
+
+
+  BitmapFont testFont = Assets.getFont("inter.ttf", Assets.FontSize.BIG);
+  testFont.setColor(0.3f, 0.2f, 1, 1);
+  testFont.getData().setScale(1,1);
+  testFont.draw(batch, "Player position: %d, %d".formatted((int)playerTransform.position.x, (int)playerTransform.position.y), 400,400);
 
     for (var renderable : renderableEntities.values()) {
       renderable.draw(batch);

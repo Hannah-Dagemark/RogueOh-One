@@ -12,6 +12,9 @@ import com.roo.rogueyard.shared.game.npc.EnemyNpcFactory;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointEntity;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointFactory;
+
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Random;
 
 /** Represents the spaces the player navigates in and moves between in the world. */
@@ -21,6 +24,7 @@ public class WalkableLayer {
   private final int difficultyFactor;
   private final double layoutSeed;
   private final int[][] standardScaleLayerLayout;
+  private final Map<Float, int[][]> layerLayoutAtScaleMap = new HashMap<>();
   private final RandomRef enemyRandomizer;
   private Entity[] enemies;
 
@@ -115,7 +119,14 @@ public class WalkableLayer {
     for (int i = 0; i < amountOfDescendPoints; i++) {
       Vector2 descendPointLocation =
           new Vector2(
-              randomPositionGenerator.nextInt(0, 500), randomPositionGenerator.nextInt(0, 500));
+              randomPositionGenerator.nextInt(0, 100), randomPositionGenerator.nextInt(0, 100));
+      Vector2 centeredDescendPointLocation = descendPointLocation.add(250, 250);
+      while(isOutOfBounds(centeredDescendPointLocation, 10)) {
+          descendPointLocation =
+              new Vector2(
+                  randomPositionGenerator.nextInt(0, 100), randomPositionGenerator.nextInt(0, 100));
+          centeredDescendPointLocation = descendPointLocation.add(250, 250);
+      }
       descendPoints[i] = DescendPointFactory.createDescendPoint(descendPointLocation, map);
     }
     return descendPoints;
@@ -137,14 +148,31 @@ public class WalkableLayer {
    * @return a 2-dimensional array of 0 or 1 integers, representing walls or walkable terrain
    */
   public int[][] getLayerLayout(float scale) {
+      if(layerLayoutAtScaleMap.containsKey(scale)) {
+          return layerLayoutAtScaleMap.get(scale);
+      } else {
     double compactFactor =
         0.25; // between 0 and 1, decrease for tighter spaces, increase for more openness
     double distanceTaper = 7; // increase for more aggressive generation of walls around the edges
     double scaleFactor =
         0.14; // Scales the image in or out in sharpness. Lower values tends to mean less cohesion.
 
-    return ImageWriter.generateSimplexNoiseMap(
+    int[][] map = ImageWriter.generateSimplexNoiseMap(
         this.layoutSeed, scale, scaleFactor, compactFactor, distanceTaper);
+    layerLayoutAtScaleMap.put(scale, map);
+    return map;
+  }
+  }
+
+  public boolean isOutOfBounds(Vector2 position, int zoneDiameter) {
+      for (int i = (int)position.x - Math.floorDiv(zoneDiameter, 2); i <= (int)position.x + Math.floorDiv(zoneDiameter, 2); i++) {
+          for (int j = (int)position.y - Math.floorDiv(zoneDiameter, 2); j <= (int)position.y + Math.floorDiv(zoneDiameter, 2); j++) {
+              if (getLayerLayout()[i][j] == 1) {
+                  return false;
+              }
+          }
+      }
+      return true;
   }
 
   /* The functions below are marked as package-local since they should only be referenced to the current layer through the world manager */
