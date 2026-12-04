@@ -34,6 +34,8 @@ public final class GameModel {
   private final PlayerEntity player;
   private final PseudoSeed seed;
   private Vector2 movementInput = new Vector2();
+  private Vector2 pointerPositionInput = new Vector2();
+  private boolean pointerDownInput;
   private boolean sprintInput;
   private boolean descendInput;
 
@@ -93,6 +95,16 @@ public final class GameModel {
     this.movementInput = new Vector2(movementInput).nor();
   }
 
+  /** Set the input vector that controls where the pointer is. */
+  public void setPointerPositionInput(Vector2 pointerPositionInput) {
+    this.pointerPositionInput = new Vector2(pointerPositionInput);
+  }
+
+  /** Set the pointer down input. */
+  public void setPointerDownInput(boolean pointerDownInput) {
+    this.pointerDownInput = pointerDownInput;
+  }
+
   /** Set the input for sprinting. */
   public void setSprintInput(boolean sprintInput) {
     this.sprintInput = sprintInput;
@@ -129,6 +141,10 @@ public final class GameModel {
   /** Apply the current input to the game state. */
   private void applyInput() {
     player.accelerate(movementInput);
+
+    if (pointerDownInput) {
+      player.shoot(pointerPositionInput);
+    }
 
     if (sprintInput) {
       player.sprint();

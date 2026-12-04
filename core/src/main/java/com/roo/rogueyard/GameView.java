@@ -52,11 +52,10 @@ public class GameView {
   public final Consumer<CreateVisualMapEvent> createVisualMapListener =
       this::onCreateVisualMapEvent;
 
-  public GameView() {
+  public GameView(OrthographicCamera camera) {
+    this.camera = camera;
+
     currentMap = new GameRenderableMap(); /* placeholder map*/
-    camera = new OrthographicCamera(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-    camera.position.set(camera.viewportWidth / 2f, camera.viewportHeight / 2f, 0);
-    camera.update();
 
     batch = new SpriteBatch();
     renderableFactory = new GameRenderableFactory();
@@ -76,6 +75,7 @@ public class GameView {
    */
   public void resize(int width, int height) {
     for (GameRenderableElement element : renderableElements) {
+      // TODO: This does nothing?
       element.updateRelativeSize(
           width - uiViewport.getScreenWidth(), height - uiViewport.getScreenHeight());
     }
