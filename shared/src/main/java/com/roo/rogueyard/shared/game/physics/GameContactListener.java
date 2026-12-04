@@ -15,6 +15,21 @@ class GameContactListener implements ContactListener {
 
   @Override
   public void beginContact(Contact contact) {
+    collisionCase1(contact);
+    collisionCase2(contact);
+  }
+
+  @Override
+  public void endContact(Contact contact) {
+  }
+
+  @Override
+  public void preSolve(Contact contact, Manifold oldManifold) {}
+
+  @Override
+  public void postSolve(Contact contact, ContactImpulse impulse) {}
+
+  private void collisionCase1(Contact contact) {
     Fixture fixtureA = contact.getFixtureA();
     Fixture fixtureB = contact.getFixtureB();
 
@@ -43,8 +58,7 @@ class GameContactListener implements ContactListener {
     healthA.accumulatedDamage.add(baseDamageB.baseDamage);
   }
 
-  @Override
-  public void endContact(Contact contact) {
+  private void collisionCase2(Contact contact) {
     Fixture fixtureA = contact.getFixtureA();
     Fixture fixtureB = contact.getFixtureB();
 
@@ -72,10 +86,4 @@ class GameContactListener implements ContactListener {
 
     healthB.accumulatedDamage.add(baseDamageA.baseDamage);
   }
-
-  @Override
-  public void preSolve(Contact contact, Manifold oldManifold) {}
-
-  @Override
-  public void postSolve(Contact contact, ContactImpulse impulse) {}
 }
