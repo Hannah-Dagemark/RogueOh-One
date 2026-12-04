@@ -93,7 +93,7 @@ public class GameRenderableLayer implements GameRenderable {
             if (mapLayout[x][targetY] != 0) {
               break;
             }
-            pixmap.drawPixel(x, targetY, WALL_TEXTURED_COLOR);
+            pixmap.drawPixel(x, targetY, WALL_TEXTURED_COLOR + 0x1c0b0000 * i);
           }
         }
       }
