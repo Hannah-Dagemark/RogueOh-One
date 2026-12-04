@@ -17,8 +17,17 @@ class GameContactListener implements ContactListener {
 
   @Override
   public void beginContact(Contact contact) {
-    collisionCase1(contact);
-    collisionCase2(contact);
+    Fixture fixtureA = contact.getFixtureA();
+    Fixture fixtureB = contact.getFixtureB();
+
+    var entityA = (Entity) fixtureA.getBody().getUserData();
+    var entityB = (Entity) fixtureB.getBody().getUserData();
+
+    collisionCase1(entityA, entityB);
+    collisionCase2(entityA, entityB);
+
+    collisionCase1(entityB, entityA);
+    collisionCase2(entityB, entityA);
   }
 
   @Override
@@ -30,13 +39,7 @@ class GameContactListener implements ContactListener {
   @Override
   public void postSolve(Contact contact, ContactImpulse impulse) {}
 
-  private void collisionCase1(Contact contact) {
-    Fixture fixtureA = contact.getFixtureA();
-    Fixture fixtureB = contact.getFixtureB();
-
-    var entityA = (Entity) fixtureA.getBody().getUserData();
-    var entityB = (Entity) fixtureB.getBody().getUserData();
-
+  private void collisionCase1(Entity entityA, Entity entityB) {
     if (entityA == null || entityB == null) {
       return;
     }
@@ -64,13 +67,7 @@ class GameContactListener implements ContactListener {
     EntityManager.getInstance().destroyEntity(entityB);
   }
 
-  private void collisionCase2(Contact contact) {
-    Fixture fixtureA = contact.getFixtureA();
-    Fixture fixtureB = contact.getFixtureB();
-
-    var entityA = (Entity) fixtureA.getBody().getUserData();
-    var entityB = (Entity) fixtureB.getBody().getUserData();
-
+  private void collisionCase2(Entity entityA, Entity entityB) {
     if (entityA == null || entityB == null) {
       return;
     }
