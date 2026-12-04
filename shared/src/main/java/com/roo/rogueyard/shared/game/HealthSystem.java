@@ -1,3 +1,4 @@
+/* (C)2026 */
 package com.roo.rogueyard.shared.game;
 
 import com.roo.rogueyard.shared.engine.ecs.ECSSystemSingle;
@@ -7,28 +8,29 @@ import com.roo.rogueyard.shared.game.event.CompositeEventBus;
 import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
 
 public class HealthSystem extends ECSSystemSingle<HealthComponent> {
-    private final CompositeEventBus eventBus;
-    public HealthSystem(CompositeEventBus eventBus) {
-        super(HealthComponent.class);
+  private final CompositeEventBus eventBus;
 
-        this.eventBus = eventBus;
+  public HealthSystem(CompositeEventBus eventBus) {
+    super(HealthComponent.class);
+
+    this.eventBus = eventBus;
+  }
+
+  @Override
+  protected void updateSingle(Entity entity, HealthComponent component) {
+    float previousHealth = component.health;
+    component.health += component.accumulatedHealing;
+    component.health -= component.accumulatedDamage.total();
+
+    if (previousHealth != component.health) {
+      eventBus.external.publish(new UpdateHealthEvent(entity, component));
     }
 
-    @Override
-    protected void updateSingle(Entity entity, HealthComponent component) {
-        float previousHealth = component.health;
-        component.health += component.accumulatedHealing;
-        component.health -= component.accumulatedDamage.total();
-
-        if (previousHealth != component.health) {
-            eventBus.external.publish(new UpdateHealthEvent(entity, component));
-        }
-
-        if (component.health <= 0) {
-          EntityManager.getInstance().destroyEntity(entity);
-        }
-
-        component.accumulatedHealing = 0;
-        component.accumulatedDamage.reset();
+    if (component.health <= 0) {
+      EntityManager.getInstance().destroyEntity(entity);
     }
+
+    component.accumulatedHealing = 0;
+    component.accumulatedDamage.reset();
+  }
 }

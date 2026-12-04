@@ -1,3 +1,4 @@
+/* (C)2026 */
 package com.roo.rogueyard.shared.game.player;
 
 import com.badlogic.gdx.math.Vector2;

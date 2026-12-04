@@ -1,3 +1,4 @@
+/* (C)2026 */
 package com.roo.rogueyard.shared.game.physics;
 
 import com.badlogic.gdx.physics.box2d.Contact;
@@ -20,8 +21,7 @@ class GameContactListener implements ContactListener {
   }
 
   @Override
-  public void endContact(Contact contact) {
-  }
+  public void endContact(Contact contact) {}
 
   @Override
   public void preSolve(Contact contact, Manifold oldManifold) {}
