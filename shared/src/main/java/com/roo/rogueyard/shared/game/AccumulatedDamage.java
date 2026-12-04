@@ -21,6 +21,19 @@ public class AccumulatedDamage extends DamageTypes {
     }
 
     /**
+     * Adds the given damage to the accumulated damage.
+     *
+     * @param damage The damage to add.
+     */
+    public void add(DamageTypes damage) {
+        basic += damage.basic;
+        melee += damage.melee;
+        ranged += damage.ranged;
+        bleed += damage.bleed;
+        poison += damage.poison;
+    }
+
+    /**
      * Sets all accumulated damage to zero.
      */
     public void reset() {

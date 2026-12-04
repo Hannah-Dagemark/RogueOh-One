@@ -13,6 +13,7 @@ import com.roo.rogueyard.shared.game.combat.WeaponComponent;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
 import com.roo.rogueyard.shared.game.event.CreateVisualMapEvent;
 import com.roo.rogueyard.shared.game.event.GameEventBus;
+import com.roo.rogueyard.shared.game.event.GameOverEvent;
 import com.roo.rogueyard.shared.game.npc.EnemyNpcFactory;
 import com.roo.rogueyard.shared.game.npc.ecs.HuntBehaviourSystem;
 import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourSystem;
@@ -133,6 +134,10 @@ public final class GameModel {
     applyInput();
 
     ECSManager.getInstance().update(deltaTime);
+
+    if (EntityManager.getInstance().getEntity(player.id()) == null) {
+      eventBus.external.publish(new GameOverEvent());
+    }
 
     eventBus.internal.dispatch();
     eventBus.external.dispatch();

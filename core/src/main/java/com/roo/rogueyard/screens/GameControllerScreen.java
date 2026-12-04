@@ -16,6 +16,7 @@ import com.roo.rogueyard.shared.game.event.CreateVisualEntityEvent;
 import com.roo.rogueyard.shared.game.event.CreateVisualMapEvent;
 import com.roo.rogueyard.shared.game.event.DestroyVisualEntityEvent;
 import com.roo.rogueyard.shared.game.event.GameEvent;
+import com.roo.rogueyard.shared.game.event.GameOverEvent;
 import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
 import java.util.function.Consumer;
 
@@ -80,6 +81,7 @@ public class GameControllerScreen extends BaseScreen {
     gameModel
         .getExternalEventBus()
         .subscribe(TransformPlayerEvent.class, gameView.transformPlayerListener);
+    gameModel.getExternalEventBus().subscribe(GameOverEvent.class, this::onGameOver);
   }
 
   /**
@@ -116,5 +118,9 @@ public class GameControllerScreen extends BaseScreen {
   public <T extends GameEvent> void subscribeToModelEvent(
       Class<T> eventType, Consumer<T> listener) {
     gameModel.getExternalEventBus().subscribe(eventType, listener);
+  }
+
+  private void onGameOver(GameOverEvent event) {
+    game.setScreen(new MainMenuScreen(game));
   }
 }

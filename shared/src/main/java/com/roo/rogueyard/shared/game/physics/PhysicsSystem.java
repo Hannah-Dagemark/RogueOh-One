@@ -20,6 +20,8 @@ public class PhysicsSystem extends ECSSystemSingle<PhysicsBodyComponent>
   public PhysicsSystem() {
     super(PhysicsBodyComponent.class);
 
+    world.setContactListener(new GameContactListener());
+
     ComponentManager.getInstance().addComponentAddedListener(this);
   }
 
@@ -58,6 +60,9 @@ public class PhysicsSystem extends ECSSystemSingle<PhysicsBodyComponent>
     body.setTransform(transform.position, transform.rotation);
 
     body.setLinearVelocity(physicsBody.bodyBlueprint.initialVelocity());
+
+    // TODO: Generalize this
+    body.setUserData(entity);
 
     physicsBody.body = body;
   }

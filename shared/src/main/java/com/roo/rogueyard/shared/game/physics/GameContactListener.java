@@ -1,0 +1,54 @@
+package com.roo.rogueyard.shared.game.physics;
+
+import com.badlogic.gdx.physics.box2d.Contact;
+import com.badlogic.gdx.physics.box2d.ContactImpulse;
+import com.badlogic.gdx.physics.box2d.ContactListener;
+import com.badlogic.gdx.physics.box2d.Fixture;
+import com.badlogic.gdx.physics.box2d.Manifold;
+import com.roo.rogueyard.shared.engine.ecs.Entity;
+import com.roo.rogueyard.shared.game.HealthComponent;
+import com.roo.rogueyard.shared.game.combat.BaseDamageComponent;
+import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourComponent;
+
+class GameContactListener implements ContactListener {
+  public GameContactListener() {}
+
+  @Override
+  public void beginContact(Contact contact) {
+    Fixture fixtureA = contact.getFixtureA();
+    Fixture fixtureB = contact.getFixtureB();
+
+    var entityA = (Entity) fixtureA.getBody().getUserData();
+    var entityB = (Entity) fixtureB.getBody().getUserData();
+
+    if (entityA == null || entityB == null) {
+      return;
+    }
+
+    var trackingBehaviourA = entityA.getComponent(TrackingBehaviourComponent.class);
+    if (trackingBehaviourA == null) {
+      return;
+    }
+
+    var healthA = entityA.getComponent(HealthComponent.class);
+    if (healthA == null) {
+      return;
+    }
+
+    var baseDamageB = entityB.getComponent(BaseDamageComponent.class);
+    if (baseDamageB == null) {
+      return;
+    }
+
+    healthA.accumulatedDamage.add(baseDamageB.baseDamage);
+  }
+
+  @Override
+  public void endContact(Contact contact) {}
+
+  @Override
+  public void preSolve(Contact contact, Manifold oldManifold) {}
+
+  @Override
+  public void postSolve(Contact contact, ContactImpulse impulse) {}
+}

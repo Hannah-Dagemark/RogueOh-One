@@ -2,6 +2,7 @@ package com.roo.rogueyard.shared.game;
 
 import com.roo.rogueyard.shared.engine.ecs.ECSSystemSingle;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
+import com.roo.rogueyard.shared.engine.ecs.EntityManager;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
 import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
 
@@ -21,6 +22,10 @@ public class HealthSystem extends ECSSystemSingle<HealthComponent> {
 
         if (previousHealth != component.health) {
             eventBus.external.publish(new UpdateHealthEvent(entity, component));
+        }
+
+        if (component.health <= 0) {
+          EntityManager.getInstance().destroyEntity(entity);
         }
 
         component.accumulatedHealing = 0;
