@@ -16,6 +16,7 @@ import com.roo.rogueyard.shared.game.event.GameEventBus;
 import com.roo.rogueyard.shared.game.npc.EnemyNpcFactory;
 import com.roo.rogueyard.shared.game.npc.ecs.HuntBehaviourSystem;
 import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourSystem;
+import com.roo.rogueyard.shared.game.physics.LayerBodyFactory;
 import com.roo.rogueyard.shared.game.physics.PhysicsSystem;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.physics.VelocityFactorSystem;
@@ -37,8 +38,21 @@ public final class GameModel {
   private boolean sprintInput;
   private boolean descendInput;
 
-  public GameModel() {
-    seed = new PseudoSeed(12345);
+  /**
+   * Creates a new game model.
+   *
+   * @param layerHitboxResolutionFactor The resolution multiplier for the layer layout used for
+   *     generating the layer hitboxes.
+   * @param layerHitboxScale The scale multiplier for all positions in the layer hitboxes.
+   * @param isovalue The isovalue used for marching squares.
+   */
+  public GameModel(float layerHitboxResolutionFactor, float layerHitboxScale, float isovalue) {
+    WorldManager.getInstance()
+        .setLayerBodyFactory(
+            new LayerBodyFactory(layerHitboxResolutionFactor, layerHitboxScale, isovalue));
+    WorldManager.getInstance().setIsovalue(isovalue);
+
+    seed = new PseudoSeed(123457);
     initComponents();
     initSystems();
     /* initEntities(); TODO: Remove comment. */
@@ -84,8 +98,13 @@ public final class GameModel {
     WorldManager.getInstance().setSeed(seed);
     WorldManager.getInstance().generateNewMap();
     WorldManager.getInstance().initializeMap();
-    int[][] currMap = WorldManager.getInstance().getCurrentLayer().getLayerLayout(5);
-    eventBus.external.publish(new CreateVisualMapEvent(currMap));
+
+    sendCreateVisualEvent();
+  }
+
+  private void sendCreateVisualEvent() {
+    int[][] mapToSend = WorldManager.getInstance().getCurrentLayer().getLayerLayout(4);
+    eventBus.external.publish(new CreateVisualMapEvent(mapToSend));
   }
 
   /** Set the input vector that controls which direction the player moves. */
@@ -139,9 +158,9 @@ public final class GameModel {
     if (descendInput) {
       descendInput = false;
 
-      player.descendPlayer();
-      int[][] currMap = WorldManager.getInstance().getCurrentLayer().getLayerLayout(5);
-      eventBus.external.publish(new CreateVisualMapEvent(currMap));
+      if (player.descendPlayer()) {
+        sendCreateVisualEvent();
+      }
     }
   }
 
