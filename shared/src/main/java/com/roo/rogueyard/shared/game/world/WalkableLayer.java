@@ -103,7 +103,7 @@ public class WalkableLayer {
   private Entity[] generateEnemies(Random randomNumberGenerator, int difficultyFactor) {
     EnemyNpcFactory standardEnemyFactory = new EnemyNpcFactory();
     int amountOfEnemies =
-        randomNumberGenerator.nextInt(Math.floorDiv(difficultyFactor, 2), 3 + difficultyFactor);
+        randomNumberGenerator.nextInt(difficultyFactor, 3 + difficultyFactor*2);
     Entity[] enemies = new Entity[amountOfEnemies];
     for (int i = 0; i < amountOfEnemies; i++) {
       Vector2 randomPositionVector =
@@ -136,7 +136,7 @@ public class WalkableLayer {
               randomPositionGenerator.nextInt(-250, 250), randomPositionGenerator.nextInt(-250, 250));
       Vector2 centeredDescendPointLocation = new Vector2(descendPointLocation).add(500, 500);
       int j = 0;
-      while(isOutOfBounds(centeredDescendPointLocation, 20)) {
+      while(isOutOfBounds(centeredDescendPointLocation, 50)) {
           descendPointLocation =
               new Vector2(
                   randomPositionGenerator.nextInt(-250, 250), randomPositionGenerator.nextInt(-250, 250));
@@ -192,6 +192,7 @@ public class WalkableLayer {
     return ImageWriter.generateSimplexNoiseMapFloat(
         this.layoutSeed, scale, scaleFactor, distanceTaper);
   }
+
 
   public boolean isOutOfBounds(Vector2 position, int zoneDiameter) {
     for (int i = (int)position.x - Math.floorDiv(zoneDiameter, 2); i <= (int)position.x + Math.floorDiv(zoneDiameter, 2); i++) {

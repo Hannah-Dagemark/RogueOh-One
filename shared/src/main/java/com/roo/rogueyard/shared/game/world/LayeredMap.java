@@ -79,7 +79,7 @@ public class LayeredMap {
 
     for (int i = 0; i < size; i++) {
       int difficultySpread =
-          seed.getRandom(this.difficultyRandomizer).nextInt(-1, 1) * Math.ceilDiv(i, 3);
+          Math.max(seed.getRandom(this.difficultyRandomizer).nextInt(-1, Math.ceilDiv(i*i, 3)), 2);
       layerArray[i] =
           new WalkableLayer(
               this, seed, difficultySpread + i, this.generationRandomizer, this.enemyRandomizer);
