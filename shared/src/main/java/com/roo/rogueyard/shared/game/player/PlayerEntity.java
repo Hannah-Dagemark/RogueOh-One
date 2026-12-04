@@ -118,7 +118,7 @@ public class PlayerEntity extends Entity {
                 .categoryBits((short) 0b000000000000010)
                 .maskBits((short) 0b111111111111101)
                 .build()));
-    bullet.addComponent(new BaseDamageComponent(new DamageTypes(0, 0, 5, 0, 0)));
+    bullet.addComponent(new BaseDamageComponent(new DamageTypes(0, 0, 1, 0, 0)));
     bullet.addComponent(new VisualComponent(VisualType.BULLET));
 
     bullets.add(bullet);

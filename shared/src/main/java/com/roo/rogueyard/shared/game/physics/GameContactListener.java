@@ -23,11 +23,14 @@ class GameContactListener implements ContactListener {
     var entityA = (Entity) fixtureA.getBody().getUserData();
     var entityB = (Entity) fixtureB.getBody().getUserData();
 
-    bulletOnEnemyCase(entityA, entityB);
     enemyOnPlayerCase(entityA, entityB);
-
-    bulletOnEnemyCase(entityB, entityA);
     enemyOnPlayerCase(entityB, entityA);
+
+    if (fixtureA.getFilterData().categoryBits == 0b000000000000010) {
+      bulletOnEnemyCase(entityB, entityA);
+    } else if (fixtureB.getFilterData().categoryBits == 0b000000000000010) {
+      bulletOnEnemyCase(entityA, entityB);
+    }
   }
 
   @Override
