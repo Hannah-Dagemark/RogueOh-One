@@ -14,6 +14,7 @@ import com.roo.rogueyard.shared.game.event.CompositeEventBus;
 import com.roo.rogueyard.shared.game.event.CreateVisualMapEvent;
 import com.roo.rogueyard.shared.game.event.GameEventBus;
 import com.roo.rogueyard.shared.game.event.GameOverEvent;
+import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
 import com.roo.rogueyard.shared.game.npc.EnemyNpcFactory;
 import com.roo.rogueyard.shared.game.npc.ecs.HuntBehaviourSystem;
 import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourSystem;
@@ -62,6 +63,9 @@ public final class GameModel {
     initWorld();
 
     player = PlayerFactory.createPlayer(eventBus);
+
+    // NOTE: Placeholder
+    eventBus.external.publish(new UpdateHealthEvent(player, player.getComponent(HealthComponent.class)));
   }
 
   /**
