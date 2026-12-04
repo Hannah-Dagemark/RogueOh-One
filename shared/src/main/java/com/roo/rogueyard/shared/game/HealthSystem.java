@@ -1,6 +1,7 @@
 /* (C)2026 */
 package com.roo.rogueyard.shared.game;
 
+import com.roo.rogueyard.shared.engine.ecs.ECSManager;
 import com.roo.rogueyard.shared.engine.ecs.ECSSystemSingle;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
@@ -21,6 +22,9 @@ public class HealthSystem extends ECSSystemSingle<HealthComponent> {
     float previousHealth = component.health;
     component.health += component.accumulatedHealing;
     component.health -= component.accumulatedDamage.total();
+
+    component.invincibilityTimer =
+        Math.max(0, component.invincibilityTimer - ECSManager.getInstance().getDeltaTime());
 
     if (previousHealth != component.health) {
       eventBus.external.publish(new UpdateHealthEvent(entity, component));
