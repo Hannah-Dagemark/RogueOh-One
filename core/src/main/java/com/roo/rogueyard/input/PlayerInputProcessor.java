@@ -72,6 +72,10 @@ public class PlayerInputProcessor extends InputAdapter {
         gameModel.descendInput();
         yield true;
       }
+      case Input.Keys.F -> {
+        gameModel.fireBullet();
+        yield true;
+      }
       default -> false;
     };
   }

@@ -10,9 +10,8 @@ import com.roo.rogueyard.shared.engine.ecs.SystemManager;
 import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
 import com.roo.rogueyard.shared.game.combat.BaseDamageComponent;
 import com.roo.rogueyard.shared.game.combat.WeaponComponent;
-import com.roo.rogueyard.shared.game.event.CompositeEventBus;
-import com.roo.rogueyard.shared.game.event.CreateVisualMapEvent;
-import com.roo.rogueyard.shared.game.event.GameEventBus;
+import com.roo.rogueyard.shared.game.event.*;
+import com.roo.rogueyard.shared.game.item.AmmoShotgunShell;
 import com.roo.rogueyard.shared.game.npc.EnemyNpcFactory;
 import com.roo.rogueyard.shared.game.npc.ecs.HuntBehaviourSystem;
 import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourSystem;
@@ -36,6 +35,7 @@ public final class GameModel {
   private Vector2 movementInput = new Vector2();
   private boolean sprintInput;
   private boolean descendInput;
+  private int temporaryAmmoCount = 5;
 
   public GameModel() {
     seed = new PseudoSeed(12345);
@@ -45,6 +45,7 @@ public final class GameModel {
     initWorld();
 
     player = PlayerFactory.createPlayer(eventBus);
+    initItems();
   }
 
   /**
@@ -88,6 +89,11 @@ public final class GameModel {
     eventBus.external.publish(new CreateVisualMapEvent(currMap));
   }
 
+  private void initItems() {
+    new AmmoShotgunShell(eventBus);
+    eventBus.external.publish(new UpdateAmmoEvent(player, AmmoShotgunShell.class, temporaryAmmoCount));
+  }
+
   /** Set the input vector that controls which direction the player moves. */
   public void setMovementInput(Vector2 movementInput) {
     this.movementInput = new Vector2(movementInput).nor();
@@ -103,9 +109,16 @@ public final class GameModel {
     descendInput = true;
   }
 
-  // TODO: Remove this, was only for testing
+  // TODO: Refactor these into some debug mode / testing game setup
   public void hurtPlayer() {
     player.hurtPlayer();
+  }
+
+  // TODO: Move into gun / player concern
+  public void fireBullet() {
+    temporaryAmmoCount = (temporaryAmmoCount > 1) ? temporaryAmmoCount-1 : 5;
+    UpdateAmmoEvent fireBulletEvent = new UpdateAmmoEvent(player, AmmoShotgunShell.class, temporaryAmmoCount);
+    eventBus.external.publish(fireBulletEvent);
   }
 
   /**
