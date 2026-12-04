@@ -65,7 +65,8 @@ public final class GameModel {
     player = PlayerFactory.createPlayer(eventBus);
 
     // NOTE: Placeholder
-    eventBus.external.publish(new UpdateHealthEvent(player, player.getComponent(HealthComponent.class)));
+    eventBus.external.publish(
+        new UpdateHealthEvent(player, player.getComponent(HealthComponent.class)));
   }
 
   /**
