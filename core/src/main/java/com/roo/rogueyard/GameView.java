@@ -32,7 +32,7 @@ import java.util.function.Consumer;
 /** The view part of MVC. */
 public class GameView {
   /** Render debug views. */
-  private static final boolean debug = true;
+  private static final boolean debug = false;
 
   private final SpriteBatch batch;
   private final GameRenderableFactory renderableFactory;
@@ -111,6 +111,9 @@ public class GameView {
     for (var renderable : renderableEntities.values()) {
       renderable.draw(batch);
     }
+
+    currentMap.drawWalls(batch);
+
     batch.end();
 
     /* Handle rendering UI elements */

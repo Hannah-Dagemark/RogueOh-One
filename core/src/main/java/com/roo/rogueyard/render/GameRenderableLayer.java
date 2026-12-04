@@ -10,9 +10,14 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 
 /** A renderable Map */
 public class GameRenderableLayer implements GameRenderable {
-  private final Texture mapTexture;
   private final int[][] layerLayout;
   private final float additiveScale;
+  private Texture groundTexture;
+  private Texture wallTexture;
+  private Texture wallOverlayTexture;
+  private Sprite groundSprite;
+  private Sprite wallSprite;
+  private Sprite wallOverlaySprite;
 
   // temporary hardcoded colors for ground 'n' walls
   private int WALL_COLOR = 0x090C08FF;
@@ -22,8 +27,10 @@ public class GameRenderableLayer implements GameRenderable {
   /** Empty constructor uses default Texture Set and an empty map */
   public GameRenderableLayer() {
     this.layerLayout = createTestMap();
-    this.mapTexture = createMapTexture(this.layerLayout);
     this.additiveScale = 4f;
+    createMapTexture(this.layerLayout);
+    createSprites();
+    updateSprites();
   }
 
   /**
@@ -34,8 +41,10 @@ public class GameRenderableLayer implements GameRenderable {
    */
   public GameRenderableLayer(int[][] layerLayout, float additiveScale) {
     this.layerLayout = layerLayout;
-    this.mapTexture = createMapTexture(this.layerLayout);
     this.additiveScale = additiveScale;
+    createMapTexture(this.layerLayout);
+    createSprites();
+    updateSprites();
   }
 
   private int[][] createTestMap() {
@@ -63,18 +72,36 @@ public class GameRenderableLayer implements GameRenderable {
   }
 
   // FIX: this is cpu based, should be GPU
-  private Texture createMapTexture(int[][] mapLayout) {
+  private void createMapTexture(int[][] mapLayout) {
     int wallHeightPx = 35; // FIX: this is hardcoded, bad
     int height = mapLayout.length;
     int width = mapLayout[0].length;
 
-    Pixmap pixmap = new Pixmap(width, height, Pixmap.Format.RGBA8888);
+    Pixmap ground = new Pixmap(width, height, Pixmap.Format.RGBA8888);
+    Pixmap walls = new Pixmap(width, height, Pixmap.Format.RGBA8888);
+    Pixmap wallOverlay = new Pixmap(width, height, Pixmap.Format.RGBA8888);
+
+    ground.setBlending(Pixmap.Blending.None);
+    walls.setBlending(Pixmap.Blending.None);
+    wallOverlay.setBlending(Pixmap.Blending.None);
+
+    ground.setColor(0, 0, 0, 0);
+    ground.fill();
+
+    walls.setColor(0, 0, 0, 0);
+    walls.fill();
+
+    wallOverlay.setColor(0, 0, 0, 0);
+    wallOverlay.fill();
 
     // GROUND and WALLS
     for (int y = 0; y < height; ++y) {
       for (int x = 0; x < width; ++x) {
-        int clr = mapLayout[x][y] == 0 ? GROUND_COLOR : WALL_COLOR;
-        pixmap.drawPixel(x, y, clr);
+        if (mapLayout[x][y] == 0) {
+          ground.drawPixel(x, y, GROUND_COLOR);
+        } else {
+          walls.drawPixel(x, y, WALL_COLOR);
+        }
       }
     }
 
@@ -93,19 +120,71 @@ public class GameRenderableLayer implements GameRenderable {
             if (mapLayout[x][targetY] != 0) {
               break;
             }
-            pixmap.drawPixel(x, targetY, WALL_TEXTURED_COLOR);
+            wallOverlay.drawPixel(
+              x, targetY, WALL_TEXTURED_COLOR
+            );
           }
         }
       }
     }
 
-    return new Texture(pixmap);
+    // Convert Pixmaps to Textures
+    groundTexture = new Texture(ground);
+    wallTexture = new Texture(walls);
+    wallOverlayTexture = new Texture(wallOverlay);
+
+    // Dispose CPU-side Pixmaps
+    ground.dispose();
+    walls.dispose();
+    wallOverlay.dispose();
   }
 
+  private void createSprites() {
+
+    groundSprite = new Sprite(groundTexture);
+    wallSprite = new Sprite(wallTexture);
+    wallOverlaySprite = new Sprite(wallOverlayTexture);
+  }
+
+  private void updateSprites() {
+
+    Sprite[] sprites = {
+      groundSprite,
+      wallSprite,
+      wallOverlaySprite
+    };
+
+    for (Sprite sprite : sprites) {
+
+      sprite.setOrigin(
+        sprite.getWidth() / 2f,
+        sprite.getHeight() / 2f
+      );
+
+      sprite.scale(additiveScale);
+
+      sprite.setPosition(
+        -sprite.getWidth() / 2f,
+        -sprite.getHeight() / 2f + 180
+      );
+    }
+  }
+
+  public void drawGround(SpriteBatch batch) {
+    groundSprite.draw(batch);
+  }
+
+  public void drawWalls(SpriteBatch batch) {
+    wallSprite.draw(batch);
+  }
+
+  public void drawWallOverlay(SpriteBatch batch) {
+    wallOverlaySprite.draw(batch);
+  }
+
+  @Override
   public void draw(SpriteBatch batch) {
-    Sprite mapSprite = new Sprite(this.mapTexture);
-    mapSprite.scale(additiveScale);
-    mapSprite.setPosition(-mapSprite.getWidth() /2 , -mapSprite.getHeight() / 2 +180);
-    mapSprite.draw(batch);
+    drawGround(batch);
+    drawWallOverlay(batch);
   }
 }
