@@ -1,6 +1,7 @@
 /* (C)2026 */
 package com.roo.rogueyard.render;
 
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Sprite;
@@ -15,9 +16,9 @@ public class GameRenderableLayer implements GameRenderable {
   private final float additiveScale;
 
   // temporary hardcoded colors for ground 'n' walls
-  private int WALL_COLOR = 0x090C08FF;
-  private int GROUND_COLOR = 0x8A95A5FF;
-  private int WALL_TEXTURED_COLOR = 0x757083FF;
+  private Color WALL_COLOR = new Color(0x090C08FF);
+  private Color GROUND_COLOR = new Color(0x8A95A5FF);
+  private Color WALL_TEXTURED_COLOR = new Color(0x757083FF);
 
   /** Empty constructor uses default Texture Set and an empty map */
   public GameRenderableLayer() {
@@ -73,7 +74,7 @@ public class GameRenderableLayer implements GameRenderable {
     // GROUND and WALLS
     for (int y = 0; y < height; ++y) {
       for (int x = 0; x < width; ++x) {
-        int clr = mapLayout[x][y] == 0 ? GROUND_COLOR : WALL_COLOR;
+        int clr = mapLayout[x][y] == 0 ? Color.rgba8888(GROUND_COLOR) : Color.rgba8888(WALL_COLOR);
         pixmap.drawPixel(x, y, clr);
       }
     }
@@ -93,7 +94,9 @@ public class GameRenderableLayer implements GameRenderable {
             if (mapLayout[x][targetY] != 0) {
               break;
             }
-            pixmap.drawPixel(x, targetY, WALL_TEXTURED_COLOR + 0x1c0b0000 * i);
+            Color clr =
+                new Color(WALL_TEXTURED_COLOR).sub(new Color(0x130410FF * (i % 8)));
+            pixmap.drawPixel(x, targetY, Color.argb8888(clr));
           }
         }
       }
