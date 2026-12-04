@@ -60,6 +60,7 @@ public final class GameModel {
     initWorld();
 
     player = PlayerFactory.createPlayer(eventBus);
+    player.positionPlayerInDescent(WorldManager.getInstance().getCurrentLayer());
   }
 
   /** Sets up all ECS components that don't have a primary system that initialises them. */

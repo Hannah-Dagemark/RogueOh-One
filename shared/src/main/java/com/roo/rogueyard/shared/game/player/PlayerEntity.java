@@ -68,7 +68,7 @@ public class PlayerEntity extends Entity {
       Vector2 centeredPlayerPosition = new Vector2(playerPosition).add(500, 500);
       int i = -250;
       int j = -250;
-      while(layer.isOutOfBounds(centeredPlayerPosition, 50)) {
+      while(layer.isOutOfBounds(centeredPlayerPosition, 100)) {
         playerPosition =
           new Vector2(i,j);
         centeredPlayerPosition = new Vector2(playerPosition).add(500, 500);
@@ -79,7 +79,9 @@ public class PlayerEntity extends Entity {
           j ++;
         }
       }
-      this.getComponent(TransformComponent.class).position = new Vector2(i,j);
+      this.getComponent(PhysicsBodyComponent.class).body.setTransform(i,j,0);
+      System.out.println("Fixed player positioning, moved to " + new Vector2(i,j));
+      System.out.println("Got component: " + this.getComponent(PhysicsBodyComponent.class).body.getPosition());
     }
 
     /**
