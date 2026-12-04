@@ -19,6 +19,11 @@ import java.util.Random;
 
 /** Represents the spaces the player navigates in and moves between in the world. */
 public class WalkableLayer {
+  private static final double distanceTaper =
+      7; // increase for more aggressive generation of walls around the edges
+  private static final double scaleFactor =
+      0.14; // Scales the image in or out in sharpness. Lower values tends to mean less cohesion.
+
   private final DescendPointEntity[] descendPoints;
   private final PseudoSeed seed;
   private final int difficultyFactor;
@@ -26,6 +31,8 @@ public class WalkableLayer {
   private final int[][] standardScaleLayerLayout;
   private final Map<Float, int[][]> layerLayoutAtScaleMap = new HashMap<>();
   private final RandomRef enemyRandomizer;
+
+  private Entity[] layerBodyEntities;
   private Entity[] enemies;
 
   /**
@@ -56,13 +63,15 @@ public class WalkableLayer {
     this.enemyRandomizer = enemyRandomizer;
   }
 
-  /** Activates the current layer, making objects visible and spawning enemies. */
+  /** Activates the current layer, making objects visible and spawns enemies. */
   void activateLayer() {
     enemies = generateEnemies(this.seed.getRandom(enemyRandomizer), this.difficultyFactor);
+
     for (DescendPointEntity descendPoint : descendPoints) {
       descendPoint.getComponent(VisualComponent.class).visible = true;
     }
-    // TODO: Add hitbox registration / activation here
+
+    layerBodyEntities = WorldManager.getInstance().getLayerBodyFactory().createLayerBodyEntities();
   }
 
   /**
@@ -73,8 +82,13 @@ public class WalkableLayer {
     for (Entity enemy : enemies) {
       EntityManager.getInstance().destroyEntity(enemy);
     }
+
     for (Entity descendPoint : descendPoints) {
       EntityManager.getInstance().destroyEntity(descendPoint);
+    }
+
+    for (Entity layerBodyEntity : layerBodyEntities) {
+      EntityManager.getInstance().destroyEntity(layerBodyEntity);
     }
   }
 
@@ -144,54 +158,64 @@ public class WalkableLayer {
   /**
    * Generate a scaled representation of the layer layout.
    *
-   * @param scale a floating point scalar multiplier of the resolution of the layer layout plane
-   * @return a 2-dimensional array of 0 or 1 integers, representing walls or walkable terrain
+   * @param scale A floating point scalar multiplier of the resolution of the layer layout plane.
+   * @return A 2-dimensional array of 0 or 1 integers, representing walls or walkable terrain.
    */
   public int[][] getLayerLayout(float scale) {
-      if(layerLayoutAtScaleMap.containsKey(scale)) {
-          return layerLayoutAtScaleMap.get(scale);
-      } else {
-    double compactFactor =
-        0.25; // between 0 and 1, decrease for tighter spaces, increase for more openness
-    double distanceTaper = 7; // increase for more aggressive generation of walls around the edges
-    double scaleFactor =
-        0.14; // Scales the image in or out in sharpness. Lower values tends to mean less cohesion.
-
-    int[][] map = ImageWriter.generateSimplexNoiseMap(
-        this.layoutSeed, scale, scaleFactor, compactFactor, distanceTaper);
-    layerLayoutAtScaleMap.put(scale, map);
-    return map;
+    if(layerLayoutAtScaleMap.containsKey(scale)) {
+      return layerLayoutAtScaleMap.get(scale);
+    } else {
+      int[][] map =ImageWriter.generateSimplexNoiseMap(
+        this.layoutSeed,
+        scale,
+        scaleFactor,
+        WorldManager.getInstance().getIsovalue(),
+        distanceTaper);
+      layerLayoutAtScaleMap.put(scale, map);
+      return map;
   }
+  }
+
+  /**
+   * Generate a float scaled representation of the layer layout.
+   *
+   * @param scale A floating point scalar multiplier of the resolution of the layer layout plane.
+   * @return A 2-dimensional array of values between 0 and 1, representing walls or walkable
+   *     terrain.
+   */
+  public float[][] getLayerLayoutFloat(float scale) {
+    return ImageWriter.generateSimplexNoiseMapFloat(
+        this.layoutSeed, scale, scaleFactor, distanceTaper);
   }
 
   public boolean isOutOfBounds(Vector2 position, int zoneDiameter) {
-      for (int i = (int)position.x - Math.floorDiv(zoneDiameter, 2); i <= (int)position.x + Math.floorDiv(zoneDiameter, 2); i++) {
-          for (int j = (int)position.y - Math.floorDiv(zoneDiameter, 2); j <= (int)position.y + Math.floorDiv(zoneDiameter, 2); j++) {
-              if (getLayerLayout()[i][j] == 1) {
-                  System.out.println("Found position to be out of bounds");
-                  return true;
-              }
-          }
+    for (int i = (int)position.x - Math.floorDiv(zoneDiameter, 2); i <= (int)position.x + Math.floorDiv(zoneDiameter, 2); i++) {
+      for (int j = (int)position.y - Math.floorDiv(zoneDiameter, 2); j <= (int)position.y + Math.floorDiv(zoneDiameter, 2); j++) {
+        if (getLayerLayout()[i][j] == 1) {
+          System.out.println("Found position to be out of bounds");
+          return true;
+        }
       }
-      System.out.println("Found position to be fine, " + position);
-      return false;
+    }
+    System.out.println("Found position to be fine, " + position);
+    return false;
   }
 
   /* The functions below are marked as package-local since they should only be referenced to the current layer through the world manager */
 
   /**
-   * Get the layers descend points
+   * Get the layers descend points.
    *
-   * @return A fixed array of descend point entities
+   * @return A fixed array of descend point entities.
    */
   DescendPointEntity[] getDescendPoints() {
     return descendPoints;
   }
 
   /**
-   * Get the layers descend points
+   * Get the layers enemies.
    *
-   * @return A fixed array of descend point entities
+   * @return A fixed array of all the layers enemies.
    */
   Entity[] getEnemies() {
     return enemies;
