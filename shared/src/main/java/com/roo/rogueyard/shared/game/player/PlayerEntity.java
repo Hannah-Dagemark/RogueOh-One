@@ -87,7 +87,7 @@ public class PlayerEntity extends Entity {
   /** Shoot bullet. */
   public void shoot(Vector2 pointerPosition) {
     Vector2 position = getComponent(TransformComponent.class).position;
-    Vector2 direction = new Vector2(position).sub(pointerPosition).nor();
+    Vector2 direction = new Vector2(pointerPosition).sub(position).nor();
 
     Entity bullet = EntityManager.getInstance().createEntity();
     bullet.addComponent(
