@@ -114,7 +114,6 @@ public class GameView {
     testFont.getData().setScale(1,1);
     testFont.draw(batch, "Player position: %d, %d".formatted((int)playerTransform.position.x, (int)playerTransform.position.y), 400,400);
 
-    for (var renderable : renderableElements.values()) {
     for (var renderable : renderableElements) {
       renderable.draw(batch);
     }
