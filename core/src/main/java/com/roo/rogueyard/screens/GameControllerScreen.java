@@ -9,6 +9,7 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.roo.rogueyard.GameView;
 import com.roo.rogueyard.input.HUDInputProcessor;
 import com.roo.rogueyard.input.PlayerInputProcessor;
+import com.roo.rogueyard.render.element.elements.AmmoStockpileElement;
 import com.roo.rogueyard.render.element.elements.HealthBarElement;
 import com.roo.rogueyard.shared.game.GameModel;
 import com.roo.rogueyard.shared.game.event.CreateVisualEntityEvent;
@@ -84,6 +85,9 @@ public class GameControllerScreen extends BaseScreen {
   private void initUiElements() {
     gameView.addUiElement(
         new HealthBarElement(this, new Vector2(64, gameView.camera.viewportHeight - 64)));
+    gameView.addUiElement(
+      new AmmoStockpileElement(this, new Vector2(gameView.camera.viewportWidth - 32, gameView.camera.viewportHeight - 64))
+    );
   }
 
   @Override
