@@ -131,13 +131,15 @@ public final class GameModel {
 
   /** Update the game state. */
   public void update(float deltaTime) {
+    if (player.getComponent(TransformComponent.class) == null) {
+      eventBus.external.publish(new GameOverEvent());
+      eventBus.external.dispatch();
+      return;
+    }
+
     applyInput();
 
     ECSManager.getInstance().update(deltaTime);
-
-    if (EntityManager.getInstance().getEntity(player.id()) == null) {
-      eventBus.external.publish(new GameOverEvent());
-    }
 
     eventBus.internal.dispatch();
     eventBus.external.dispatch();

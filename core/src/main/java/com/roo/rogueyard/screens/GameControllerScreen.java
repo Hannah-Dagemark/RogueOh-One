@@ -103,7 +103,8 @@ public class GameControllerScreen extends BaseScreen {
 
   @Override
   public void hide() {
-    gameView.dispose();
+    // TODO: Add back
+    // gameView.dispose();
   }
 
   /**
@@ -121,6 +122,7 @@ public class GameControllerScreen extends BaseScreen {
   }
 
   private void onGameOver(GameOverEvent event) {
-    game.setScreen(new MainMenuScreen(game));
+    GameModel.resetAllManagers();
+    show();
   }
 }

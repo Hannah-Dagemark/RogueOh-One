@@ -44,7 +44,34 @@ class GameContactListener implements ContactListener {
   }
 
   @Override
-  public void endContact(Contact contact) {}
+  public void endContact(Contact contact) {
+    Fixture fixtureA = contact.getFixtureA();
+    Fixture fixtureB = contact.getFixtureB();
+
+    var entityA = (Entity) fixtureA.getBody().getUserData();
+    var entityB = (Entity) fixtureB.getBody().getUserData();
+
+    if (entityA == null || entityB == null) {
+      return;
+    }
+
+    var trackingBehaviourA = entityA.getComponent(TrackingBehaviourComponent.class);
+    if (trackingBehaviourA == null) {
+      return;
+    }
+
+    var healthB = entityB.getComponent(HealthComponent.class);
+    if (healthB == null) {
+      return;
+    }
+
+    var baseDamageA = entityA.getComponent(BaseDamageComponent.class);
+    if (baseDamageA == null) {
+      return;
+    }
+
+    healthB.accumulatedDamage.add(baseDamageA.baseDamage);
+  }
 
   @Override
   public void preSolve(Contact contact, Manifold oldManifold) {}
