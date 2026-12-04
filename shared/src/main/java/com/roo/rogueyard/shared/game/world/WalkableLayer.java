@@ -9,7 +9,6 @@ import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
 import com.roo.rogueyard.shared.engine.utils.seed.RandomRef;
 import com.roo.rogueyard.shared.game.VisualComponent;
 import com.roo.rogueyard.shared.game.npc.EnemyNpcFactory;
-import com.roo.rogueyard.shared.game.physics.LayerBodyFactory;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointEntity;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointFactory;
@@ -17,8 +16,6 @@ import java.util.Random;
 
 /** Represents the spaces the player navigates in and moves between in the world. */
 public class WalkableLayer {
-  private static final double compactFactor =
-      0.25; // between 0 and 1, decrease for tighter spaces, increase for more openness
   private static final double distanceTaper =
       7; // increase for more aggressive generation of walls around the edges
   private static final double scaleFactor =
@@ -31,7 +28,7 @@ public class WalkableLayer {
   private final int[][] standardScaleLayerLayout;
   private final RandomRef enemyRandomizer;
 
-  private Entity physicsBodyEntity;
+  private Entity[] layerBodyEntities;
   private Entity[] enemies;
 
   /**
@@ -62,13 +59,15 @@ public class WalkableLayer {
     this.enemyRandomizer = enemyRandomizer;
   }
 
-  /** Activates the current layer, making objects visible and spawning enemies. */
+  /** Activates the current layer, making objects visible and spawns enemies. */
   void activateLayer() {
     enemies = generateEnemies(this.seed.getRandom(enemyRandomizer), this.difficultyFactor);
+
     for (DescendPointEntity descendPoint : descendPoints) {
       descendPoint.getComponent(VisualComponent.class).visible = true;
     }
-    LayerBodyFactory.createLayerBodyEntity();
+
+    layerBodyEntities = WorldManager.getInstance().getLayerBodyFactory().createLayerBodyEntities();
   }
 
   /**
@@ -79,10 +78,14 @@ public class WalkableLayer {
     for (Entity enemy : enemies) {
       EntityManager.getInstance().destroyEntity(enemy);
     }
+
     for (Entity descendPoint : descendPoints) {
       EntityManager.getInstance().destroyEntity(descendPoint);
     }
-    EntityManager.getInstance().destroyEntity(physicsBodyEntity);
+
+    for (Entity layerBodyEntity : layerBodyEntities) {
+      EntityManager.getInstance().destroyEntity(layerBodyEntity);
+    }
   }
 
   /**
@@ -149,7 +152,11 @@ public class WalkableLayer {
    */
   public int[][] getLayerLayout(float scale) {
     return ImageWriter.generateSimplexNoiseMap(
-        this.layoutSeed, scale, scaleFactor, compactFactor, distanceTaper);
+        this.layoutSeed,
+        scale,
+        scaleFactor,
+        WorldManager.getInstance().getIsovalue(),
+        distanceTaper);
   }
 
   /**

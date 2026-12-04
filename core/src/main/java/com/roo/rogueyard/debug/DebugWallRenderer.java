@@ -27,32 +27,46 @@ public class DebugWallRenderer {
 
   /** Render all wall lines. */
   public static void render(Matrix4 projectionMatrix) {
-    float[][] map = WorldManager.getInstance().getCurrentLayer().getLayerLayoutFloat(1 / 8f);
-    Vector2[] lines = MarchingSquares.march(map, 0.25f, 1);
+    float[][] map =
+        WorldManager.getInstance()
+            .getCurrentLayer()
+            .getLayerLayoutFloat(
+                WorldManager.getInstance().getLayerBodyFactory().getLayerHitboxResolutionFactor());
+    Vector2[] lines =
+        MarchingSquares.march(
+            map, WorldManager.getInstance().getLayerBodyFactory().getIsovalue(), 1);
 
     Vector2 offset = new Vector2(map.length, map[0].length).scl(-0.5f);
-    Vector2 scale = new Vector2(5 * 4 * 8, -5 * 4 * 8);
-    MathUtilities.applyOffsetAndScale(lines, offset, scale);
+    float scale = WorldManager.getInstance().getLayerBodyFactory().getLayerHitboxScale();
+    MathUtilities.applyOffsetAndScale(lines, offset, new Vector2(scale, -scale));
 
     for (int i = 0; i < lines.length / 2; i++) {
       drawDebugLine(
-          new Vector2(lines[i]), new Vector2(lines[i + 1]), 1, Color.WHITE, projectionMatrix);
+          new Vector2(lines[i * 2]),
+          new Vector2(lines[i * 2 + 1]),
+          1,
+          Color.WHITE,
+          projectionMatrix);
     }
   }
 
   /** Render the given loop of connected edges. */
   public static void renderLoop(int loopIndex, Matrix4 projectionMatrix) {
-    float[][] map = WorldManager.getInstance().getCurrentLayer().getLayerLayoutFloat(1 / 8f);
+    float[][] map =
+        WorldManager.getInstance()
+            .getCurrentLayer()
+            .getLayerLayoutFloat(
+                WorldManager.getInstance().getLayerBodyFactory().getLayerHitboxResolutionFactor());
     Vector2[] loop =
         MarchingSquares.collectToGraphs(MarchingSquares.march(map, 0.25f, 1)).get(loopIndex);
 
     Vector2 offset = new Vector2(map.length, map[0].length).scl(-0.5f);
-    Vector2 scale = new Vector2(5 * 4 * 8, -5 * 4 * 8);
-    MathUtilities.applyOffsetAndScale(loop, offset, scale);
+    float scale = WorldManager.getInstance().getLayerBodyFactory().getLayerHitboxScale();
+    MathUtilities.applyOffsetAndScale(loop, offset, new Vector2(scale, -scale));
 
     for (int i = 0; i < loop.length - 1; i++) {
       drawDebugLine(loop[i], loop[i + 1], 1, Color.WHITE, projectionMatrix);
     }
-    drawDebugLine(loop[0], loop[loop.length - 1], 1, Color.WHITE, projectionMatrix);
+    drawDebugLine(loop[0], loop[loop.length - 1], 1, Color.RED, projectionMatrix);
   }
 }

@@ -12,7 +12,7 @@ import com.roo.rogueyard.debug.DebugWallRenderer;
 import com.roo.rogueyard.render.GameRenderable;
 import com.roo.rogueyard.render.GameRenderableElement;
 import com.roo.rogueyard.render.GameRenderableFactory;
-import com.roo.rogueyard.render.GameRenderableMap;
+import com.roo.rogueyard.render.GameRenderableLayer;
 import com.roo.rogueyard.render.RenderableElementTypes;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.game.GameModel;
@@ -40,8 +40,11 @@ public class GameView {
 
   private final OrthographicCamera camera;
 
+  /** The additive scale for the layer sprite. */
+  private final float layerSpriteAdditiveScale;
+
   private TransformComponent playerTransform;
-  private GameRenderableMap currentMap;
+  private GameRenderableLayer currentMap;
 
   private Viewport gameViewport;
   private Viewport uiViewport;
@@ -54,8 +57,10 @@ public class GameView {
   public final Consumer<DestroyVisualEvent> destroyVisualListener = this::onDestroyVisualEvent;
   public final Consumer<UpdateHealthEvent> updateHealthListener = this::onUpdateHealthEvent;
 
-  public GameView(GameModel model) {
-    currentMap = new GameRenderableMap(); // placeholder map
+  public GameView(GameModel model, float layerSpriteAdditiveScale) {
+    this.layerSpriteAdditiveScale = layerSpriteAdditiveScale;
+
+    currentMap = new GameRenderableLayer(); // placeholder map
     camera = new OrthographicCamera(1920, 1080);
     camera.position.set(camera.viewportWidth / 2f, camera.viewportHeight / 2f, 0);
     camera.update();
@@ -108,12 +113,12 @@ public class GameView {
 
   /** Renders all debug visuals. */
   private void renderDebug() {
-    DebugWallRenderer.renderLoop(4, camera.combined);
+    DebugWallRenderer.render(camera.combined);
   }
 
   /** Handles CreateVisualEvent events. */
   private void onCreateVisualMapEvent(CreateVisualMapEvent event) {
-    currentMap = new GameRenderableMap(event.mapLayout());
+    currentMap = new GameRenderableLayer(event.mapLayout(), layerSpriteAdditiveScale);
   }
 
   /** Handles CreateVisualEvent events. */

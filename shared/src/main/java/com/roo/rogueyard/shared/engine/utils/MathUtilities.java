@@ -62,8 +62,55 @@ public class MathUtilities {
    * @param scale The scale to multiply by.
    */
   public static void applyOffsetAndScale(Vector2[] points, Vector2 offset, Vector2 scale) {
+    applyOffset(points, offset);
+    applyScale(points, scale);
+  }
+
+  /**
+   * Updates every vector in the given array by adding the offset.
+   *
+   * @param points The array of points.
+   * @param offset The offset to add.
+   */
+  public static void applyOffset(Vector2[] points, Vector2 offset) {
     for (var p : points) {
-      p.add(offset).scl(scale);
+      p.add(offset);
     }
+  }
+
+  /**
+   * Updates every vector in the given array by multiplying by the scale.
+   *
+   * @param points The array of points.
+   * @param scale The scale to multiply by.
+   */
+  public static void applyScale(Vector2[] points, Vector2 scale) {
+    for (var p : points) {
+      p.scl(scale);
+    }
+  }
+
+  /**
+   * The squared distance between two vectors.
+   *
+   * @param a The first vector.
+   * @param b The second vector.
+   * @return The squared distance between them.
+   */
+  public static float distanceSquared(Vector2 a, Vector2 b) {
+    float dx = a.x - b.x;
+    float dy = a.y - b.y;
+    return dx * dx + dy * dy;
+  }
+
+  /**
+   * The distance between two vectors.
+   *
+   * @param a The first vector.
+   * @param b The second vector.
+   * @return The distance between them.
+   */
+  public static float distance(Vector2 a, Vector2 b) {
+    return (float) Math.sqrt(distanceSquared(a, b));
   }
 }

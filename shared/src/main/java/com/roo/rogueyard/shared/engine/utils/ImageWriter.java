@@ -101,8 +101,6 @@ public class ImageWriter {
    *     integers.
    * @param scaleFactor Scales the map in or out in sharpness. Lower values tends to mean less
    *     cohesion. Behaves similar to zooming in or out.
-   * @param compactFactor value between *0* and *1*, lower values give tighter spaces, higher values
-   *     result in more openness
    * @param distanceTaper increase for more aggressive generation of walls around the edges,
    *     creating a larger buffer between map edge and playable area.
    * @return a 2-dimensional array consisting of 500*scale by 500*scale floats between 0 and 1

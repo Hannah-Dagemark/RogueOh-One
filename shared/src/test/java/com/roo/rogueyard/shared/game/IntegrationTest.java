@@ -15,7 +15,7 @@ public abstract class IntegrationTest {
     @BeforeAll
     static void beforeAll() {
         GdxNativesLoader.load();
-        gameModel = new GameModel();
+        gameModel = new GameModel(1, 1, 0.25f); // TODO: Fix scaling in tests
     }
 
     @AfterAll
