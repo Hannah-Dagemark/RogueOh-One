@@ -68,7 +68,7 @@ public class GameView {
     camera = new OrthographicCamera(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
 
     camera.position.set(camera.viewportWidth / 2f, camera.viewportHeight / 2f, 0);
-    camera.zoom = 0.5f;
+    camera.zoom = 0.25f;
     camera.update();
 
     batch = new SpriteBatch();

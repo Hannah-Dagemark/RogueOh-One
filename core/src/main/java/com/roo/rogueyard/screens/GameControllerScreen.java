@@ -24,10 +24,10 @@ public class GameControllerScreen extends BaseScreen {
   private static final float isovalue = 0.25f;
 
   /** The additive scale for the layer sprite. */
-  private static final float layerSpriteScale = 2.5f;
+  private static final float layerSpriteScale = 2f;
 
   /** The resolution multiplier for the layer layout used for generating the layer sprite. */
-  private static final float layerSpriteResolutionFactor = 2f;
+  private static final float layerSpriteResolutionFactor = 1f;
 
   /** The resolution multiplier for the layer layout used for generating the layer hitboxes. */
   private static final float layerHitboxResolutionFactor = 1 / 4f;

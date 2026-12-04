@@ -133,15 +133,20 @@ public class WalkableLayer {
     for (int i = 0; i < amountOfDescendPoints; i++) {
       Vector2 descendPointLocation =
           new Vector2(
-              randomPositionGenerator.nextInt(-100, 100), randomPositionGenerator.nextInt(-100, 100));
-      Vector2 centeredDescendPointLocation = new Vector2(descendPointLocation).add(250, 250);
-      while(!isOutOfBounds(centeredDescendPointLocation, 50)) {
+              randomPositionGenerator.nextInt(-250, 250), randomPositionGenerator.nextInt(-250, 250));
+      Vector2 centeredDescendPointLocation = new Vector2(descendPointLocation).add(500, 500);
+      int j = 0;
+      while(isOutOfBounds(centeredDescendPointLocation, 20)) {
           descendPointLocation =
               new Vector2(
-                  randomPositionGenerator.nextInt(-100, 100), randomPositionGenerator.nextInt(-100, 100));
-          centeredDescendPointLocation = new Vector2(descendPointLocation).add(250, 250);
+                  randomPositionGenerator.nextInt(-250, 250), randomPositionGenerator.nextInt(-250, 250));
+          centeredDescendPointLocation = new Vector2(descendPointLocation).add(500, 500);
+          j += 1;
+          if (j > 100) {
+            throw new RuntimeException("FAILED TO FIND DESCEND POINT AT SUITIBLE POSITION, SCALING ERROR, SEED UNPLAYAABLE!");
+          }
       }
-      descendPoints[i] = DescendPointFactory.createDescendPoint(centeredDescendPointLocation, map);
+      descendPoints[i] = DescendPointFactory.createDescendPoint(descendPointLocation, map);
     }
     return descendPoints;
   }
@@ -192,12 +197,10 @@ public class WalkableLayer {
     for (int i = (int)position.x - Math.floorDiv(zoneDiameter, 2); i <= (int)position.x + Math.floorDiv(zoneDiameter, 2); i++) {
       for (int j = (int)position.y - Math.floorDiv(zoneDiameter, 2); j <= (int)position.y + Math.floorDiv(zoneDiameter, 2); j++) {
         if (getLayerLayout()[i][j] == 1) {
-          System.out.println("Found position to be out of bounds");
           return true;
         }
       }
     }
-    System.out.println("Found position to be fine, " + position);
     return false;
   }
 
