@@ -6,6 +6,7 @@ import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.game.HealthComponent;
 import com.roo.rogueyard.shared.game.physics.PhysicsBodyComponent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
+import com.roo.rogueyard.shared.game.world.WalkableLayer;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointEntity;
 import com.roo.rogueyard.shared.game.world.WorldManager;
 
@@ -60,6 +61,25 @@ public class PlayerEntity extends Entity {
             }
         }
         return false;
+    }
+
+    public void positionPlayerInDescent(WalkableLayer layer) {
+      Vector2 playerPosition = this.getComponent(TransformComponent.class).position;
+      Vector2 centeredPlayerPosition = new Vector2(playerPosition).add(500, 500);
+      int i = -250;
+      int j = -250;
+      while(layer.isOutOfBounds(centeredPlayerPosition, 50)) {
+        playerPosition =
+          new Vector2(i,j);
+        centeredPlayerPosition = new Vector2(playerPosition).add(500, 500);
+        if (i < 250) {
+          i ++;
+        } else {
+          i = -250;
+          j ++;
+        }
+      }
+      this.getComponent(TransformComponent.class).position = new Vector2(i,j);
     }
 
     /**

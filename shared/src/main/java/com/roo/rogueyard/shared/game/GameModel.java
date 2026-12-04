@@ -148,6 +148,7 @@ public final class GameModel {
 
       if (player.descendPlayer()) {
         sendCreateVisualEvent();
+        player.positionPlayerInDescent(WorldManager.getInstance().getCurrentLayer());
       }
     }
   }
