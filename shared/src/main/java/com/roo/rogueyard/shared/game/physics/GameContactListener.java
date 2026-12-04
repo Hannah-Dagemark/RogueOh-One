@@ -23,11 +23,11 @@ class GameContactListener implements ContactListener {
     var entityA = (Entity) fixtureA.getBody().getUserData();
     var entityB = (Entity) fixtureB.getBody().getUserData();
 
-    collisionCase1(entityA, entityB);
-    collisionCase2(entityA, entityB);
+    bulletOnEnemyCase(entityA, entityB);
+    enemyOnPlayerCase(entityA, entityB);
 
-    collisionCase1(entityB, entityA);
-    collisionCase2(entityB, entityA);
+    bulletOnEnemyCase(entityB, entityA);
+    enemyOnPlayerCase(entityB, entityA);
   }
 
   @Override
@@ -39,22 +39,8 @@ class GameContactListener implements ContactListener {
   @Override
   public void postSolve(Contact contact, ContactImpulse impulse) {}
 
-  private void collisionCase1(Entity entityA, Entity entityB) {
+  private void bulletOnEnemyCase(Entity entityA, Entity entityB) {
     if (entityA == null || entityB == null) {
-      return;
-    }
-
-    var trackingBehaviourA = entityA.getComponent(TrackingBehaviourComponent.class);
-    if (trackingBehaviourA == null) {
-      return;
-    }
-
-    var healthA = entityA.getComponent(HealthComponent.class);
-    if (healthA == null) {
-      return;
-    }
-
-    if (healthA.invincibilityTimer > 0) {
       return;
     }
 
@@ -63,11 +49,23 @@ class GameContactListener implements ContactListener {
       return;
     }
 
+    var trackingBehaviourA = entityA.getComponent(TrackingBehaviourComponent.class);
+    var healthA = entityA.getComponent(HealthComponent.class);
+    if (trackingBehaviourA == null || healthA == null) {
+      EntityManager.getInstance().destroyEntity(entityB);
+      return;
+    }
+
+    if (healthA.invincibilityTimer > 0) {
+      EntityManager.getInstance().destroyEntity(entityB);
+      return;
+    }
+
     healthA.accumulatedDamage.add(baseDamageB.baseDamage);
     EntityManager.getInstance().destroyEntity(entityB);
   }
 
-  private void collisionCase2(Entity entityA, Entity entityB) {
+  private void enemyOnPlayerCase(Entity entityA, Entity entityB) {
     if (entityA == null || entityB == null) {
       return;
     }
