@@ -1,3 +1,4 @@
+/* (C)2026 */
 package com.roo.rogueyard.shared.game;
 
 import com.badlogic.gdx.utils.GdxNativesLoader;
