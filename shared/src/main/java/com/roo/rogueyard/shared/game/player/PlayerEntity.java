@@ -1,9 +1,6 @@
 /* (C)2026 */
 package com.roo.rogueyard.shared.game.player;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Body;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
@@ -18,6 +15,8 @@ import com.roo.rogueyard.shared.game.physics.PhysicsBodyComponent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.world.WorldManager;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointEntity;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Core Player variant of the Entity class. This class holds the functionality unique to player
