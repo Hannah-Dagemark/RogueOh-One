@@ -11,7 +11,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 /** A renderable Map */
 public class GameRenderableLayer implements GameRenderable {
   private final int[][] layerLayout;
-  private final float additiveScale;
+  private final float layerSpriteScale;
   private Texture groundTexture;
   private Texture wallTexture;
   private Texture wallOverlayTexture;
@@ -23,11 +23,12 @@ public class GameRenderableLayer implements GameRenderable {
   private int WALL_COLOR = 0x090C08FF;
   private int GROUND_COLOR = 0x8A95A5FF;
   private int WALL_TEXTURED_COLOR = 0x757083FF;
+  private int WALL_HEIGHT_PX = 35;
 
   /** Empty constructor uses default Texture Set and an empty map */
-  public GameRenderableLayer() {
+  public GameRenderableLayer(float layerSpriteScale) {
     this.layerLayout = createTestMap();
-    this.additiveScale = 4f;
+    this.layerSpriteScale = layerSpriteScale;
     createMapTexture(this.layerLayout);
     createSprites();
     updateSprites();
@@ -37,11 +38,11 @@ public class GameRenderableLayer implements GameRenderable {
    * Creates a GameRenderableMap with the given map layout and scale.
    *
    * @param layerLayout The layer layout.
-   * @param additiveScale The scale applied to the generated sprite.
+   * @param layerSpriteScale The scale applied to the generated sprite.
    */
-  public GameRenderableLayer(int[][] layerLayout, float additiveScale) {
+  public GameRenderableLayer(int[][] layerLayout, float layerSpriteScale) {
     this.layerLayout = layerLayout;
-    this.additiveScale = additiveScale;
+    this.layerSpriteScale = layerSpriteScale;
     createMapTexture(this.layerLayout);
     createSprites();
     updateSprites();
@@ -73,7 +74,6 @@ public class GameRenderableLayer implements GameRenderable {
 
   // FIX: this is cpu based, should be GPU
   private void createMapTexture(int[][] mapLayout) {
-    int wallHeightPx = 35; // FIX: this is hardcoded, bad
     int height = mapLayout.length;
     int width = mapLayout[0].length;
 
@@ -110,7 +110,7 @@ public class GameRenderableLayer implements GameRenderable {
       for (int y = height - 1; y > 0; --y) {
         // wall over ground pixel
         if (mapLayout[x][y - 1] == 1 && mapLayout[x][y] == 0) {
-          for (int i = 0; i < wallHeightPx; ++i) {
+          for (int i = 0; i < WALL_HEIGHT_PX; ++i) {
             int targetY = y + i;
             // out of bounds
             if (targetY < 0 || targetY >= height) {
@@ -161,11 +161,11 @@ public class GameRenderableLayer implements GameRenderable {
         sprite.getHeight() / 2f
       );
 
-      sprite.scale(additiveScale);
+      sprite.setScale(layerSpriteScale);
 
       sprite.setPosition(
         -sprite.getWidth() / 2f,
-        -sprite.getHeight() / 2f + 180
+        -sprite.getHeight() / 2f + WALL_HEIGHT_PX*layerSpriteScale
       );
     }
   }

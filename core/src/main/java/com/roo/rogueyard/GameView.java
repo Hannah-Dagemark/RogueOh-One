@@ -32,7 +32,7 @@ import java.util.function.Consumer;
 /** The view part of MVC. */
 public class GameView {
   /** Render debug views. */
-  private static final boolean debug = false;
+  private static final boolean debug = true;
 
   private final SpriteBatch batch;
   private final GameRenderableFactory renderableFactory;
@@ -42,7 +42,7 @@ public class GameView {
   private final List<GameRenderableElement> renderableElementsHover = new ArrayList<>();
 
   /** The additive scale for the layer sprite. */
-  private final float layerSpriteAdditiveScale;
+  private final float layerSpriteScale;
 
   private final Viewport gameViewport;
   private final Viewport uiViewport;
@@ -61,13 +61,14 @@ public class GameView {
   public final Consumer<CreateVisualMapEvent> createVisualMapListener =
       this::onCreateVisualMapEvent;
 
-  public GameView(float layerSpriteAdditiveScale) {
-    this.layerSpriteAdditiveScale = layerSpriteAdditiveScale;
+  public GameView(float layerSpriteScale) {
+    this.layerSpriteScale = layerSpriteScale;
 
-    currentMap = new GameRenderableLayer(); /* placeholder map*/
+    currentMap = new GameRenderableLayer(layerSpriteScale); /* placeholder map*/
     camera = new OrthographicCamera(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
 
     camera.position.set(camera.viewportWidth / 2f, camera.viewportHeight / 2f, 0);
+    camera.zoom = 0.5f;
     camera.update();
 
     batch = new SpriteBatch();
@@ -155,7 +156,7 @@ public class GameView {
 
   /** Handles CreateVisualEvent events. */
   private void onCreateVisualMapEvent(CreateVisualMapEvent event) {
-    currentMap = new GameRenderableLayer(event.mapLayout(), layerSpriteAdditiveScale);
+    currentMap = new GameRenderableLayer(event.mapLayout(), layerSpriteScale);
   }
 
   /** Handles CreateVisualEntityEvent events. */

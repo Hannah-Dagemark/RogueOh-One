@@ -37,6 +37,7 @@ public final class GameModel {
   private Vector2 movementInput = new Vector2();
   private boolean sprintInput;
   private boolean descendInput;
+  private final float layerLayoutResolutionFactor;
 
   /**
    * Creates a new game model.
@@ -46,7 +47,8 @@ public final class GameModel {
    * @param layerHitboxScale The scale multiplier for all positions in the layer hitboxes.
    * @param isovalue The isovalue used for marching squares.
    */
-  public GameModel(float layerHitboxResolutionFactor, float layerHitboxScale, float isovalue) {
+  public GameModel(float layerHitboxResolutionFactor, float layerLayoutResolutionFactorIn, float layerHitboxScale, float isovalue) {
+    layerLayoutResolutionFactor = layerLayoutResolutionFactorIn;
     WorldManager.getInstance()
         .setLayerBodyFactory(
             new LayerBodyFactory(layerHitboxResolutionFactor, layerHitboxScale, isovalue));
@@ -55,23 +57,9 @@ public final class GameModel {
     seed = new PseudoSeed(123457);
     initComponents();
     initSystems();
-    /* initEntities(); TODO: Remove comment. */
     initWorld();
 
     player = PlayerFactory.createPlayer(eventBus);
-  }
-
-  /**
-   * Initialise all non-player entities. At the moment used for demo, this will be moved to
-   * layer-specific functionality later on.
-   */
-  /* TODO: Move to Layer's concern once layer is implemented. */
-  private void initEntities() {
-    EnemyNpcFactory enemyFactory = new EnemyNpcFactory();
-    enemies = new Entity[3];
-    for (int i = 0; i <= 2; i++) {
-      enemies[i] = enemyFactory.createNPC();
-    }
   }
 
   /** Sets up all ECS components that don't have a primary system that initialises them. */
@@ -103,7 +91,7 @@ public final class GameModel {
   }
 
   private void sendCreateVisualEvent() {
-    int[][] mapToSend = WorldManager.getInstance().getCurrentLayer().getLayerLayout(4);
+    int[][] mapToSend = WorldManager.getInstance().getCurrentLayer().getLayerLayout(layerLayoutResolutionFactor);
     eventBus.external.publish(new CreateVisualMapEvent(mapToSend));
   }
 
