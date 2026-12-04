@@ -1,3 +1,4 @@
+/* (C)2026 */
 package com.roo.rogueyard.render;
 
 import com.badlogic.gdx.graphics.g2d.Sprite;
@@ -28,7 +29,6 @@ class GameRenderableEntity implements GameRenderable {
     if (!visual.visible) {
       return;
     }
-
     update();
 
     sprite.draw(batch);

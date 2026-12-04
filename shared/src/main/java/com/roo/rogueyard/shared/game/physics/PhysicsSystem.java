@@ -1,3 +1,4 @@
+/* (C)2026 */
 package com.roo.rogueyard.shared.game.physics;
 
 import com.badlogic.gdx.math.Vector2;
@@ -23,6 +24,7 @@ public class PhysicsSystem extends ECSSystemSingle<PhysicsBodyComponent>
     world.setContactListener(new GameContactListener());
 
     ComponentManager.getInstance().addComponentAddedListener(this);
+    ComponentManager.getInstance().addComponentRemovedListener(this);
   }
 
   @Override

@@ -9,25 +9,33 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 // TODO: textures
 
 /** A renderable Map */
-public class GameRenderableMap implements GameRenderable {
-
-  private Texture mapTexture;
-  private int[][] mapLayout;
+public class GameRenderableLayer implements GameRenderable {
+  private final Texture mapTexture;
+  private final int[][] layerLayout;
+  private final float additiveScale;
 
   // temporary hardcoded colors for ground 'n' walls
   private int WALL_COLOR = 0x090C08FF;
   private int GROUND_COLOR = 0x8A95A5FF;
   private int WALL_TEXTURED_COLOR = 0x757083FF;
 
-  /** Fallback constructor if no map is recieved */
-  public GameRenderableMap() {
-    this.mapLayout = createTestMap();
-    this.mapTexture = createMapTexture(this.mapLayout);
+  /** Empty constructor uses default Texture Set and an empty map */
+  public GameRenderableLayer() {
+    this.layerLayout = createTestMap();
+    this.mapTexture = createMapTexture(this.layerLayout);
+    this.additiveScale = 4f;
   }
 
-  public GameRenderableMap(int[][] mapLayout) {
-    this.mapLayout = mapLayout;
-    this.mapTexture = createMapTexture(this.mapLayout);
+  /**
+   * Creates a GameRenderableMap with the given map layout and scale.
+   *
+   * @param layerLayout The layer layout.
+   * @param additiveScale The scale applied to the generated sprite.
+   */
+  public GameRenderableLayer(int[][] layerLayout, float additiveScale) {
+    this.layerLayout = layerLayout;
+    this.mapTexture = createMapTexture(this.layerLayout);
+    this.additiveScale = additiveScale;
   }
 
   private int[][] createTestMap() {
@@ -56,7 +64,6 @@ public class GameRenderableMap implements GameRenderable {
 
   // FIX: this is cpu based, should be GPU
   private Texture createMapTexture(int[][] mapLayout) {
-
     int wallHeightPx = 35; // FIX: this is hardcoded, bad
     int height = mapLayout.length;
     int width = mapLayout[0].length;
@@ -91,14 +98,14 @@ public class GameRenderableMap implements GameRenderable {
         }
       }
     }
+
     return new Texture(pixmap);
   }
 
   public void draw(SpriteBatch batch) {
-    // NOTE: small hack for now
-    // the map is generated in a lower resolution and then scaled up
-    Sprite mapsprite = new Sprite(this.mapTexture);
-    mapsprite.scale(4);
-    mapsprite.draw(batch);
+    Sprite mapSprite = new Sprite(this.mapTexture);
+    mapSprite.setPosition(-mapSprite.getWidth() / 2, -mapSprite.getHeight() / 2);
+    mapSprite.scale(additiveScale);
+    mapSprite.draw(batch);
   }
 }

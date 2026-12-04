@@ -22,8 +22,24 @@ import java.util.function.Consumer;
 
 /** The main screen where the game is played. Acts as the controller part of MVC. */
 public class GameControllerScreen extends BaseScreen {
-  GameModel gameModel;
-  GameView gameView;
+  /** The isovalue used for marching squares and clipping the map. */
+  private static final float isovalue = 0.25f;
+
+  /** The additive scale for the layer sprite. */
+  private static final float layerSpriteAdditiveScale = 4f;
+
+  /** The resolution multiplier for the layer layout used for generating the layer sprite. */
+  private static final float layerSpriteResolutionFactor = 5f;
+
+  /** The resolution multiplier for the layer layout used for generating the layer hitboxes. */
+  private static final float layerHitboxResolutionFactor = 1 / 4f;
+
+  /** The scale multiplier for all positions in the layer hitboxes. */
+  private static final float layerHitboxScale =
+      layerSpriteAdditiveScale * layerSpriteResolutionFactor / layerHitboxResolutionFactor;
+
+  private GameModel gameModel;
+  private GameView gameView;
 
   public GameControllerScreen(Game game) {
     super(game);
@@ -41,8 +57,8 @@ public class GameControllerScreen extends BaseScreen {
     camera.position.set(camera.viewportWidth / 2f, camera.viewportHeight / 2f, 0);
     camera.update();
 
-    gameModel = new GameModel();
-    gameView = new GameView(camera);
+    gameModel = new GameModel(layerHitboxResolutionFactor, layerHitboxScale, isovalue);
+    gameView = new GameView(camera, layerSpriteAdditiveScale);
 
     initInputProcessors(camera);
 

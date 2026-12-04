@@ -11,9 +11,10 @@ import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
+import com.roo.rogueyard.debug.DebugWallRenderer;
 import com.roo.rogueyard.render.GameRenderable;
 import com.roo.rogueyard.render.GameRenderableFactory;
-import com.roo.rogueyard.render.GameRenderableMap;
+import com.roo.rogueyard.render.GameRenderableLayer;
 import com.roo.rogueyard.render.element.GameRenderableElement;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.game.event.CreateVisualEntityEvent;
@@ -29,6 +30,9 @@ import java.util.function.Consumer;
 
 /** The view part of MVC. */
 public class GameView {
+  /** Render debug views. */
+  private static final boolean debug = false;
+
   private final SpriteBatch batch;
   private final GameRenderableFactory renderableFactory;
 
@@ -36,12 +40,16 @@ public class GameView {
   private final List<GameRenderableElement> renderableElements = new ArrayList<>();
   private final List<GameRenderableElement> renderableElementsHover = new ArrayList<>();
 
-  public final OrthographicCamera camera;
-  private TransformComponent playerTransform;
-  private GameRenderableMap currentMap;
+  /** The additive scale for the layer sprite. */
+  private final float layerSpriteAdditiveScale;
 
   private final Viewport gameViewport;
   private final Viewport uiViewport;
+
+  public final OrthographicCamera camera;
+
+  private TransformComponent playerTransform;
+  private GameRenderableLayer currentMap;
 
   public final Consumer<TransformPlayerEvent> transformPlayerListener =
       this::onTransformPlayerEvent;
@@ -52,10 +60,15 @@ public class GameView {
   public final Consumer<CreateVisualMapEvent> createVisualMapListener =
       this::onCreateVisualMapEvent;
 
-  public GameView(OrthographicCamera camera) {
+  public GameView(OrthographicCamera camera, float layerSpriteAdditiveScale) {
     this.camera = camera;
+    this.layerSpriteAdditiveScale = layerSpriteAdditiveScale;
 
-    currentMap = new GameRenderableMap(); /* placeholder map*/
+    currentMap = new GameRenderableLayer(); /* placeholder map*/
+    camera = new OrthographicCamera(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+
+    camera.position.set(camera.viewportWidth / 2f, camera.viewportHeight / 2f, 0);
+    camera.update();
 
     batch = new SpriteBatch();
     renderableFactory = new GameRenderableFactory();
@@ -114,6 +127,15 @@ public class GameView {
       renderable.drawHover(batch);
     }
     batch.end();
+
+    if (debug) {
+      renderDebug();
+    }
+  }
+
+  /** Renders all debug visuals. */
+  private void renderDebug() {
+    DebugWallRenderer.render(camera.combined);
   }
 
   /** Handles CreateVisualEntityEvent events. */
@@ -125,7 +147,7 @@ public class GameView {
 
   /** Handles CreateVisualEvent events. */
   private void onCreateVisualMapEvent(CreateVisualMapEvent event) {
-    currentMap = new GameRenderableMap(event.mapLayout());
+    currentMap = new GameRenderableLayer(event.mapLayout(), layerSpriteAdditiveScale);
   }
 
   /** Handles CreateVisualEntityEvent events. */
