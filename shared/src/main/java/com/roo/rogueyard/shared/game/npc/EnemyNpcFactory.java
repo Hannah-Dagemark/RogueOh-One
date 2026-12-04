@@ -11,8 +11,9 @@ import com.roo.rogueyard.shared.game.HealthComponent;
 import com.roo.rogueyard.shared.game.VisualComponent;
 import com.roo.rogueyard.shared.game.VisualType;
 import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourComponent;
+import com.roo.rogueyard.shared.game.physics.BodyBlueprint;
+import com.roo.rogueyard.shared.game.physics.PhysicsBodyComponent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
-import com.roo.rogueyard.shared.game.physics.VelocityComponent;
 
 /**
  * Generic enemy Npc factory, which produces an enemy somewhere in the middle of the screen ( when
@@ -21,19 +22,28 @@ import com.roo.rogueyard.shared.game.physics.VelocityComponent;
  * structuring.
  */
 public class EnemyNpcFactory implements NpcFactory {
+  private static final float radius = 30;
+  private static final float linearDamping = 1;
+  private static final Vector2 scale = new Vector2(0.2f, 0.2f);
+
   @Override
   public Entity createNPC() {
     Entity enemy = EntityManager.getInstance().createEntity();
     enemy.addComponent(
         new TransformComponent(
             new Vector2().setToRandomDirection().scl(500).add(800, 500),
-            new Vector2(0.2f, 0.2f),
+            scale,
             0));
-    enemy.addComponent(new VelocityComponent(new Vector2(0, 0)));
+    enemy.addComponent(new PhysicsBodyComponent(bodyBlueprint()));
     enemy.addComponent(new AssetSourceComponent(AssetSource.GOOBER));
     enemy.addComponent(new HealthComponent(100));
     enemy.addComponent(new TrackingBehaviourComponent(500, AllegianceType.HOSTILE));
     enemy.addComponent(new VisualComponent(VisualType.ENEMY, true));
     return enemy;
+  }
+
+  /** Returns the enemy body blueprint. */
+  private static BodyBlueprint bodyBlueprint() {
+    return BodyBlueprint.builderFromCircle(radius).linearDamping(linearDamping).build();
   }
 }

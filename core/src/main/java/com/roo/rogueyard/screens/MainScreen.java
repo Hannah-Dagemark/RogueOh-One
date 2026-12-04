@@ -10,11 +10,16 @@ import com.roo.rogueyard.PlayerInputProcessor;
 import com.roo.rogueyard.audio.SoundManager;
 import com.roo.rogueyard.shared.game.GameModel;
 import com.roo.rogueyard.shared.game.event.CreateVisualEvent;
+import com.roo.rogueyard.shared.game.event.CreateVisualMapEvent;
 import com.roo.rogueyard.shared.game.event.DestroyVisualEvent;
+import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
 import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
 import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
 
-/** The main screen where the game is played. Acts as the controller part of MVC. */
+/**
+ * The main screen where the game is played. Acts as the controller part of
+ * MVC.
+ */
 public class MainScreen extends BaseScreen {
   GameModel gameModel;
   GameView gameView;
@@ -36,8 +41,10 @@ public class MainScreen extends BaseScreen {
 
     gameModel
         .getExternalEventBus()
+        .subscribe(CreateVisualMapEvent.class, gameView.createVisualMapListener);
+    gameModel
+        .getExternalEventBus()
         .subscribe(CreateVisualEvent.class, gameView.createVisualListener);
-
     gameModel
         .getExternalEventBus()
         .subscribe(DestroyVisualEvent.class, gameView.destroyVisualListener);
