@@ -58,7 +58,7 @@ public final class GameModel {
             new LayerBodyFactory(layerHitboxResolutionFactor, layerHitboxScale, isovalue));
     WorldManager.getInstance().setIsovalue(isovalue);
 
-    seed = new PseudoSeed(1234);
+    seed = new PseudoSeed(12345);
     initComponents();
     initSystems();
     initWorld();
