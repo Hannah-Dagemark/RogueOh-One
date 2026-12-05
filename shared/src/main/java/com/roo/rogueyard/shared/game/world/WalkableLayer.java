@@ -122,7 +122,7 @@ public class WalkableLayer {
    */
   private DescendPointEntity[] generateDescentPoints(
       Random randomPositionGenerator, LayeredMap map) {
-    int amountOfDescendPoints = randomPositionGenerator.nextInt(1, 4);
+    int amountOfDescendPoints = randomPositionGenerator.nextInt(5, 10);
     DescendPointEntity[] descendPoints = new DescendPointEntity[amountOfDescendPoints];
     for (int i = 0; i < amountOfDescendPoints; i++) {
       Vector2 descendPointLocation = getPositionWithSpace(40);
