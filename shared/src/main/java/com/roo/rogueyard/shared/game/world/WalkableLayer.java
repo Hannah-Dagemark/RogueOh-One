@@ -110,9 +110,9 @@ public class WalkableLayer {
           new Vector2(
               randomNumberGenerator.nextFloat(-1, 1), randomNumberGenerator.nextFloat(-1, 1));
       int randomPositionScalar = randomNumberGenerator.nextInt(100, 800);
+      randomPositionVector.scl(randomPositionScalar);
       enemies[i] = standardEnemyFactory.createNPC();
-      enemies[i].getComponent(TransformComponent.class).position =
-          randomPositionVector.scl(randomPositionScalar).add(800, 500);
+      enemies[i].getComponent(TransformComponent.class).position = getPositionWithSpace(randomPositionVector, 100);
     }
     return enemies;
   }
