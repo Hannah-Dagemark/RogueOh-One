@@ -15,7 +15,6 @@ import com.roo.rogueyard.shared.game.event.CreateVisualMapEvent;
 import com.roo.rogueyard.shared.game.event.GameEventBus;
 import com.roo.rogueyard.shared.game.event.GameOverEvent;
 import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
-import com.roo.rogueyard.shared.game.npc.EnemyNpcFactory;
 import com.roo.rogueyard.shared.game.npc.ecs.HuntBehaviourSystem;
 import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourSystem;
 import com.roo.rogueyard.shared.game.physics.LayerBodyFactory;
@@ -51,7 +50,11 @@ public final class GameModel {
    * @param layerHitboxScale The scale multiplier for all positions in the layer hitboxes.
    * @param isovalue The isovalue used for marching squares.
    */
-  public GameModel(float layerHitboxResolutionFactor, float layerLayoutResolutionFactorIn, float layerHitboxScale, float isovalue) {
+  public GameModel(
+      float layerHitboxResolutionFactor,
+      float layerLayoutResolutionFactorIn,
+      float layerHitboxScale,
+      float isovalue) {
     layerLayoutResolutionFactor = layerLayoutResolutionFactorIn;
     WorldManager.getInstance()
         .setLayerBodyFactory(
@@ -100,7 +103,8 @@ public final class GameModel {
   }
 
   private void sendCreateVisualEvent() {
-    int[][] mapToSend = WorldManager.getInstance().getCurrentLayer().getLayerLayout(layerLayoutResolutionFactor);
+    int[][] mapToSend =
+        WorldManager.getInstance().getCurrentLayer().getLayerLayout(layerLayoutResolutionFactor);
     eventBus.external.publish(new CreateVisualMapEvent(mapToSend));
   }
 

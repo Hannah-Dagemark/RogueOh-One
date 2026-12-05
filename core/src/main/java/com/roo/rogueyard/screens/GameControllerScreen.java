@@ -36,7 +36,7 @@ public class GameControllerScreen extends BaseScreen {
 
   /** The scale multiplier for all positions in the layer hitboxes. */
   private static final float layerHitboxScale =
-    layerSpriteScale * layerSpriteResolutionFactor / layerHitboxResolutionFactor;
+      layerSpriteScale * layerSpriteResolutionFactor / layerHitboxResolutionFactor;
 
   private GameModel gameModel;
   private GameView gameView;
@@ -58,7 +58,9 @@ public class GameControllerScreen extends BaseScreen {
     camera.zoom = 0.25f;
     camera.update();
 
-    gameModel = new GameModel(layerHitboxResolutionFactor, layerSpriteResolutionFactor, layerHitboxScale, isovalue);
+    gameModel =
+        new GameModel(
+            layerHitboxResolutionFactor, layerSpriteResolutionFactor, layerHitboxScale, isovalue);
     gameView = new GameView(camera, layerSpriteScale);
 
     initInputProcessors(camera);

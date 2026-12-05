@@ -14,7 +14,6 @@ import com.roo.rogueyard.shared.game.physics.BodyBlueprint;
 import com.roo.rogueyard.shared.game.physics.PhysicsBodyComponent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.world.WalkableLayer;
-import com.roo.rogueyard.shared.game.world.entities.DescendPointEntity;
 import com.roo.rogueyard.shared.game.world.WorldManager;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointEntity;
 import java.util.ArrayList;
@@ -78,23 +77,24 @@ public class PlayerEntity extends Entity {
     return false;
   }
 
-    public void positionPlayerInDescent(WalkableLayer layer) {
-      Vector2 playerPosition = this.getComponent(PhysicsBodyComponent.class).body.getPosition();
-      if (playerPosition != null) {
-        Vector2 availablePosition = layer.getPositionWithSpace(playerPosition, 100);
-        this.getComponent(PhysicsBodyComponent.class).body.setTransform(availablePosition, 0);
-        System.out.println("Fixed player positioning, moved to " + new Vector2(availablePosition));
-        System.out.println("Got component: " + this.getComponent(PhysicsBodyComponent.class).body.getPosition());
-      }
+  public void positionPlayerInDescent(WalkableLayer layer) {
+    Vector2 playerPosition = this.getComponent(PhysicsBodyComponent.class).body.getPosition();
+    if (playerPosition != null) {
+      Vector2 availablePosition = layer.getPositionWithSpace(playerPosition, 100);
+      this.getComponent(PhysicsBodyComponent.class).body.setTransform(availablePosition, 0);
+      System.out.println("Fixed player positioning, moved to " + new Vector2(availablePosition));
+      System.out.println(
+          "Got component: " + this.getComponent(PhysicsBodyComponent.class).body.getPosition());
     }
+  }
 
-    /**
-     * Accelerate the player.
-     *
-     * @param movementInput The normalized input vector to accelerate according to.
-     */
-    public void accelerate(Vector2 movementInput) {
-        Body body = getComponent(PhysicsBodyComponent.class).body;
+  /**
+   * Accelerate the player.
+   *
+   * @param movementInput The normalized input vector to accelerate according to.
+   */
+  public void accelerate(Vector2 movementInput) {
+    Body body = getComponent(PhysicsBodyComponent.class).body;
 
     Vector2 velocity = body.getLinearVelocity();
 

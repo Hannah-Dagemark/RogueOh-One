@@ -122,9 +122,7 @@ public class GameRenderableLayer implements GameRenderable {
               break;
             }
             Color clr = new Color(WALL_TEXTURED_COLOR).sub(new Color(0x130410FF * (i % 8)));
-            wallOverlay.drawPixel(
-              x, targetY, Color.argb8888(clr)
-            );
+            wallOverlay.drawPixel(x, targetY, Color.argb8888(clr));
           }
         }
       }
@@ -150,25 +148,16 @@ public class GameRenderableLayer implements GameRenderable {
 
   private void updateSprites() {
 
-    Sprite[] sprites = {
-      groundSprite,
-      wallSprite,
-      wallOverlaySprite
-    };
+    Sprite[] sprites = {groundSprite, wallSprite, wallOverlaySprite};
 
     for (Sprite sprite : sprites) {
 
-      sprite.setOrigin(
-        sprite.getWidth() / 2f,
-        sprite.getHeight() / 2f
-      );
+      sprite.setOrigin(sprite.getWidth() / 2f, sprite.getHeight() / 2f);
 
       sprite.setScale(layerSpriteScale);
 
       sprite.setPosition(
-        -sprite.getWidth() / 2f,
-        -sprite.getHeight() / 2f + WALL_HEIGHT_PX*layerSpriteScale
-      );
+          -sprite.getWidth() / 2f, -sprite.getHeight() / 2f + WALL_HEIGHT_PX * layerSpriteScale);
     }
   }
 
