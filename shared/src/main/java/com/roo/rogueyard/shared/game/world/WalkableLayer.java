@@ -115,10 +115,10 @@ public class WalkableLayer {
    * Private generator function for generating all descend points in a layer
    *
    * @param randomPositionGenerator The randomiser that should be used for descend point positions
-   *     and amounts
-   * @param map The map the descend points should belong to and reference ( for descending in the
-   *     map )
-   * @return A fixed array of the descend points
+   *     and amounts.
+   * @param map The map the descend points should belong to and reference (for descending in the
+   *     map).
+   * @return A fixed array of the descend points.
    */
   private DescendPointEntity[] generateDescentPoints(
       Random randomPositionGenerator, LayeredMap map) {
