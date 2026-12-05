@@ -61,7 +61,8 @@ public class GameView {
   public final Consumer<CreateVisualMapEvent> createVisualMapListener =
       this::onCreateVisualMapEvent;
 
-  public GameView(float layerSpriteScale) {
+  public GameView(OrthographicCamera camera, float layerSpriteScale) {
+    this.camera = camera;
     this.layerSpriteScale = layerSpriteScale;
 
     currentMap = new GameRenderableLayer(layerSpriteScale); /* placeholder map*/
@@ -124,11 +125,13 @@ public class GameView {
 
     batch.begin();
 
+    // TODO: Add this to debug:
+    /*
     BitmapFont testFont = Assets.getFont("inter.ttf", Assets.FontSize.BIG);
     testFont.setColor(0.3f, 0.2f, 1, 1);
     testFont.getData().setScale(1,1);
     testFont.draw(batch, "Player position: %d, %d".formatted((int)playerTransform.position.x, (int)playerTransform.position.y), 400,400);
-
+     */
     for (var renderable : renderableElements) {
       renderable.draw(batch);
     }

@@ -40,5 +40,6 @@ class GameRenderableEntity implements GameRenderable {
     sprite.setPosition(
         transform.position.x - sprite.getWidth() / 2,
         transform.position.y - sprite.getHeight() / 2);
+    sprite.setRotation(transform.rotation);
   }
 }
