@@ -55,7 +55,7 @@ public class PlayerEntity extends Entity {
             Vector2 playerPosition = this.getComponent(TransformComponent.class).position;
             Vector2 descendPointPosition = descendPoint.getComponent(TransformComponent.class).position;
             float distance = new Vector2(descendPointPosition).sub(playerPosition).len();
-            if (distance < 100) {
+            if (distance < 50) {
                 descendPoint.map.descendLayer();
                 return true;
             }
@@ -64,24 +64,13 @@ public class PlayerEntity extends Entity {
     }
 
     public void positionPlayerInDescent(WalkableLayer layer) {
-      Vector2 playerPosition = this.getComponent(TransformComponent.class).position;
-      Vector2 centeredPlayerPosition = new Vector2(playerPosition).add(500, 500);
-      int i = -250;
-      int j = -250;
-      while(layer.isOutOfBounds(centeredPlayerPosition, 100)) {
-        playerPosition =
-          new Vector2(i,j);
-        centeredPlayerPosition = new Vector2(playerPosition).add(500, 500);
-        if (i < 250) {
-          i ++;
-        } else {
-          i = -250;
-          j ++;
-        }
+      Vector2 playerPosition = this.getComponent(PhysicsBodyComponent.class).body.getPosition();
+      if (playerPosition != null) {
+        Vector2 availablePosition = layer.getPositionWithSpace(playerPosition, 100);
+        this.getComponent(PhysicsBodyComponent.class).body.setTransform(availablePosition, 0);
+        System.out.println("Fixed player positioning, moved to " + new Vector2(availablePosition));
+        System.out.println("Got component: " + this.getComponent(PhysicsBodyComponent.class).body.getPosition());
       }
-      this.getComponent(PhysicsBodyComponent.class).body.setTransform(i,j,0);
-      System.out.println("Fixed player positioning, moved to " + new Vector2(i,j));
-      System.out.println("Got component: " + this.getComponent(PhysicsBodyComponent.class).body.getPosition());
     }
 
     /**
