@@ -22,9 +22,10 @@ import com.roo.rogueyard.shared.game.physics.TransformComponent;
  * structuring.
  */
 public class EnemyNpcFactory implements NpcFactory {
-  private static final float radius = 5;
+  private static final float radius = 10;
   private static final float linearDamping = 1;
-  private static final Vector2 scale = new Vector2(0.2f, 0.2f);
+  private static final float density = 3f;
+  private static final Vector2 scale = new Vector2(1f, 1f);
 
   @Override
   public Entity createNPC(Vector2 position) {
@@ -33,13 +34,16 @@ public class EnemyNpcFactory implements NpcFactory {
     enemy.addComponent(new PhysicsBodyComponent(bodyBlueprint()));
     enemy.addComponent(new HealthComponent(100));
     enemy.addComponent(new BaseDamageComponent(new DamageTypes(0, 15, 0, 0, 0)));
-    enemy.addComponent(new TrackingBehaviourComponent(500, AllegianceType.HOSTILE));
+    enemy.addComponent(new TrackingBehaviourComponent(200, AllegianceType.HOSTILE));
     enemy.addComponent(new VisualComponent(VisualType.ENEMY, true));
     return enemy;
   }
 
   /** Returns the enemy body blueprint. */
   private static BodyBlueprint bodyBlueprint() {
-    return BodyBlueprint.builderFromCircle(radius).linearDamping(linearDamping).build();
+    return BodyBlueprint.builderFromCircle(radius)
+        .linearDamping(linearDamping)
+        .density(density)
+        .build();
   }
 }

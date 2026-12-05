@@ -18,8 +18,8 @@ import java.util.Map;
  * different responses beyond a simple hunt if a targetable enttiy is located
  */
 public class TrackingBehaviourSystem extends ECSSystemSingle<TrackingBehaviourComponent> {
-  private static final float acceleration = 5000000;
-  private static final float maxVelocity = 1.5f;
+  private static final float acceleration = 500000;
+  private static final float maxVelocity = 0.03f;
 
   public TrackingBehaviourSystem() {
     super(TrackingBehaviourComponent.class);

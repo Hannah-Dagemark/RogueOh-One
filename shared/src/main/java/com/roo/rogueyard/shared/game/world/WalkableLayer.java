@@ -102,10 +102,10 @@ public class WalkableLayer {
   private Entity[] generateEnemies(Random randomNumberGenerator, int difficultyFactor) {
     EnemyNpcFactory standardEnemyFactory = new EnemyNpcFactory();
     int amountOfEnemies =
-        randomNumberGenerator.nextInt(difficultyFactor, 3 + difficultyFactor * 2) * 10;
+        randomNumberGenerator.nextInt(difficultyFactor, 3 + difficultyFactor * 2) * 5;
     Entity[] enemies = new Entity[amountOfEnemies];
     for (int i = 0; i < amountOfEnemies; i++) {
-      Vector2 position = getPositionWithSpace(20);
+      Vector2 position = getPositionWithSpace(5);
       enemies[i] = standardEnemyFactory.createNPC(position);
     }
     return enemies;
@@ -127,7 +127,6 @@ public class WalkableLayer {
     for (int i = 0; i < amountOfDescendPoints; i++) {
       Vector2 descendPointLocation = getPositionWithSpace(40);
       descendPoints[i] = DescendPointFactory.createDescendPoint(descendPointLocation, map);
-      System.out.println("Placed descend point at " + descendPointLocation);
     }
     return descendPoints;
   }
@@ -179,17 +178,22 @@ public class WalkableLayer {
     Vector2 halfLayerSize =
         new Vector2(getLayerLayout().length, getLayerLayout()[0].length).scl(0.5f);
 
-    Vector2 position = new Vector2(halfLayerSize);
-    int i = 1;
-
+    Vector2 position =
+        new Vector2(
+                positionRandom.nextInt((int) -halfLayerSize.x, (int) halfLayerSize.x),
+                positionRandom.nextInt((int) -halfLayerSize.y, (int) halfLayerSize.y))
+            .add(halfLayerSize);
+    int i = 0;
     while (isOutOfBounds(position, zoneDiameter)) {
       position =
-          new Vector2(positionRandom.nextInt(-250, 250), positionRandom.nextInt(-250, 250))
+          new Vector2(
+                  positionRandom.nextInt((int) -halfLayerSize.x, (int) halfLayerSize.x),
+                  positionRandom.nextInt((int) -halfLayerSize.y, (int) halfLayerSize.y))
               .add(halfLayerSize);
 
       i += 1;
-      if (i > 500) {
-        throw new RuntimeException("did not find");
+      if (i > 100000) {
+        throw new RuntimeException("Did not find any spawning position.");
       }
     }
 
