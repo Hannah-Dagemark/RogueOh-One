@@ -26,17 +26,17 @@ public class GameControllerScreen extends BaseScreen {
   private static final float isovalue = 0.25f;
 
   /** The additive scale for the layer sprite. */
-  private static final float layerSpriteAdditiveScale = 4f;
+  private static final float layerSpriteScale = 2f;
 
   /** The resolution multiplier for the layer layout used for generating the layer sprite. */
-  private static final float layerSpriteResolutionFactor = 5f;
+  private static final float layerSpriteResolutionFactor = 1f;
 
   /** The resolution multiplier for the layer layout used for generating the layer hitboxes. */
   private static final float layerHitboxResolutionFactor = 1 / 4f;
 
   /** The scale multiplier for all positions in the layer hitboxes. */
   private static final float layerHitboxScale =
-      layerSpriteAdditiveScale * layerSpriteResolutionFactor / layerHitboxResolutionFactor;
+      layerSpriteScale * layerSpriteResolutionFactor / layerHitboxResolutionFactor;
 
   private GameModel gameModel;
   private GameView gameView;
@@ -55,10 +55,13 @@ public class GameControllerScreen extends BaseScreen {
   public void show() {
     var camera = new OrthographicCamera(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
     camera.position.set(camera.viewportWidth / 2f, camera.viewportHeight / 2f, 0);
+    camera.zoom = 0.25f;
     camera.update();
 
-    gameModel = new GameModel(layerHitboxResolutionFactor, layerHitboxScale, isovalue);
-    gameView = new GameView(camera, layerSpriteAdditiveScale);
+    gameModel =
+        new GameModel(
+            layerHitboxResolutionFactor, layerSpriteResolutionFactor, layerHitboxScale, isovalue);
+    gameView = new GameView(camera, layerSpriteScale);
 
     initInputProcessors(camera);
 

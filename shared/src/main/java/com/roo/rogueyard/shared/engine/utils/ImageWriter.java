@@ -107,8 +107,8 @@ public class ImageWriter {
    */
   public static float[][] generateSimplexNoiseMapFloat(
       double seed, float scale, double scaleFactor, double distanceTaper) {
-    int width = Math.round(500 * scale); // TODO: Clean up this mess
-    int height = Math.round(500 * scale);
+    int width = Math.round(1000 * scale); // TODO: Clean up this mess
+    int height = Math.round(1000 * scale);
     float[][] result = new float[width][height];
     for (int i = 0; i < width; i++) {
       for (int j = 0; j < height; j++) {

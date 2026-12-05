@@ -31,7 +31,7 @@ import java.util.function.Consumer;
 /** The view part of MVC. */
 public class GameView {
   /** Render debug views. */
-  private static final boolean debug = false;
+  private static final boolean debug = true;
 
   private final SpriteBatch batch;
   private final GameRenderableFactory renderableFactory;
@@ -41,7 +41,7 @@ public class GameView {
   private final List<GameRenderableElement> renderableElementsHover = new ArrayList<>();
 
   /** The additive scale for the layer sprite. */
-  private final float layerSpriteAdditiveScale;
+  private final float layerSpriteScale;
 
   private final Viewport gameViewport;
   private final Viewport uiViewport;
@@ -60,14 +60,11 @@ public class GameView {
   public final Consumer<CreateVisualMapEvent> createVisualMapListener =
       this::onCreateVisualMapEvent;
 
-  public GameView(OrthographicCamera camera, float layerSpriteAdditiveScale) {
+  public GameView(OrthographicCamera camera, float layerSpriteScale) {
     this.camera = camera;
-    this.layerSpriteAdditiveScale = layerSpriteAdditiveScale;
+    this.layerSpriteScale = layerSpriteScale;
 
-    currentMap = new GameRenderableLayer(); /* placeholder map*/
-    camera = new OrthographicCamera(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-
-    camera.position.set(camera.viewportWidth / 2f, camera.viewportHeight / 2f, 0);
+    currentMap = new GameRenderableLayer(layerSpriteScale); /* placeholder map*/
     camera.update();
 
     batch = new SpriteBatch();
@@ -88,7 +85,6 @@ public class GameView {
    */
   public void resize(int width, int height) {
     for (GameRenderableElement element : renderableElements) {
-      // TODO: This does nothing?
       element.updateRelativeSize(
           width - uiViewport.getScreenWidth(), height - uiViewport.getScreenHeight());
     }
@@ -112,6 +108,9 @@ public class GameView {
     for (var renderable : renderableEntities.values()) {
       renderable.draw(batch);
     }
+
+    currentMap.drawWalls(batch);
+
     batch.end();
 
     /* Handle rendering UI elements */
@@ -120,6 +119,14 @@ public class GameView {
     batch.setProjectionMatrix(uiViewport.getCamera().combined);
 
     batch.begin();
+
+    // TODO: Add this to debug:
+    /*
+    BitmapFont testFont = Assets.getFont("inter.ttf", Assets.FontSize.BIG);
+    testFont.setColor(0.3f, 0.2f, 1, 1);
+    testFont.getData().setScale(1,1);
+    testFont.draw(batch, "Player position: %d, %d".formatted((int)playerTransform.position.x, (int)playerTransform.position.y), 400,400);
+     */
     for (var renderable : renderableElements) {
       renderable.draw(batch);
     }
@@ -147,7 +154,7 @@ public class GameView {
 
   /** Handles CreateVisualEvent events. */
   private void onCreateVisualMapEvent(CreateVisualMapEvent event) {
-    currentMap = new GameRenderableLayer(event.mapLayout(), layerSpriteAdditiveScale);
+    currentMap = new GameRenderableLayer(event.mapLayout(), layerSpriteScale);
   }
 
   /** Handles CreateVisualEntityEvent events. */

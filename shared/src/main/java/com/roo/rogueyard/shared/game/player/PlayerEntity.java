@@ -13,6 +13,7 @@ import com.roo.rogueyard.shared.game.combat.BaseDamageComponent;
 import com.roo.rogueyard.shared.game.physics.BodyBlueprint;
 import com.roo.rogueyard.shared.game.physics.PhysicsBodyComponent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
+import com.roo.rogueyard.shared.game.world.WalkableLayer;
 import com.roo.rogueyard.shared.game.world.WorldManager;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointEntity;
 import java.util.ArrayList;
@@ -61,7 +62,7 @@ public class PlayerEntity extends Entity {
       Vector2 playerPosition = this.getComponent(TransformComponent.class).position;
       Vector2 descendPointPosition = descendPoint.getComponent(TransformComponent.class).position;
       float distance = new Vector2(descendPointPosition).sub(playerPosition).len();
-      if (distance < 100) {
+      if (distance < 50) {
         descendPoint.map.descendLayer();
 
         // NOTE: Placeholder
@@ -74,6 +75,17 @@ public class PlayerEntity extends Entity {
       }
     }
     return false;
+  }
+
+  public void positionPlayerInDescent(WalkableLayer layer) {
+    Vector2 playerPosition = this.getComponent(PhysicsBodyComponent.class).body.getPosition();
+    if (playerPosition != null) {
+      Vector2 availablePosition = layer.getPositionWithSpace(playerPosition, 100);
+      this.getComponent(PhysicsBodyComponent.class).body.setTransform(availablePosition, 0);
+      System.out.println("Fixed player positioning, moved to " + new Vector2(availablePosition));
+      System.out.println(
+          "Got component: " + this.getComponent(PhysicsBodyComponent.class).body.getPosition());
+    }
   }
 
   /**
