@@ -29,7 +29,7 @@ import java.util.List;
 public class PlayerEntity extends Entity {
   private static final float baseAcceleration = 1000000;
   private static final float sprintAccelerationFactor = 5;
-  private static final float baseMaxVelocity = 0.5f;
+  private static final float baseMaxVelocity = 0.2f;
   private static final float sprintMaxVelocityFactor = 3;
 
   // NOTE: Placeholder
@@ -80,11 +80,8 @@ public class PlayerEntity extends Entity {
   public void positionPlayerInDescent(WalkableLayer layer) {
     Vector2 playerPosition = this.getComponent(PhysicsBodyComponent.class).body.getPosition();
     if (playerPosition != null) {
-      Vector2 availablePosition = layer.getPositionWithSpace(playerPosition, 100);
+      Vector2 availablePosition = layer.getPositionWithSpace(50);
       this.getComponent(PhysicsBodyComponent.class).body.setTransform(availablePosition, 0);
-      System.out.println("Fixed player positioning, moved to " + new Vector2(availablePosition));
-      System.out.println(
-          "Got component: " + this.getComponent(PhysicsBodyComponent.class).body.getPosition());
     }
   }
 
@@ -119,18 +116,18 @@ public class PlayerEntity extends Entity {
     Entity bullet = EntityManager.getInstance().createEntity();
     bullet.addComponent(
         new TransformComponent(
-            new Vector2(position).add(direction.scl(50)),
-            new Vector2(3f, 3f),
+            new Vector2(position).add(direction.scl(20)),
+            new Vector2(1f, 1f),
             direction.angleDeg()));
     bullet.addComponent(
         new PhysicsBodyComponent(
             BodyBlueprint.builderFromCircle(5)
                 .bullet()
-                .initialVelocity(new Vector2(direction).scl(2f))
+                .initialVelocity(new Vector2(direction).scl(10f))
                 .categoryBits((short) 0b000000000000010)
                 .maskBits((short) 0b111111111111101)
                 .build()));
-    bullet.addComponent(new BaseDamageComponent(new DamageTypes(0, 0, 1, 0, 0)));
+    bullet.addComponent(new BaseDamageComponent(new DamageTypes(0, 0, 2f, 0, 0)));
     bullet.addComponent(new VisualComponent(VisualType.BULLET));
 
     bullets.add(bullet);

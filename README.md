@@ -1,7 +1,8 @@
 # RogueYard
 
 # Usage
-`gradle run`
+How to run the game:
+`gradle run` or `./gradlew run`
 
 ## Controls
 Space to start the game. Arrow keys to move. Shift to sprint. Left mouse to shoot. Enter to descend at red points.

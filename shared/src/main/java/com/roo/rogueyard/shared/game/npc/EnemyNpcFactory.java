@@ -22,26 +22,28 @@ import com.roo.rogueyard.shared.game.physics.TransformComponent;
  * structuring.
  */
 public class EnemyNpcFactory implements NpcFactory {
-  private static final float radius = 30;
+  private static final float radius = 10;
   private static final float linearDamping = 1;
-  private static final Vector2 scale = new Vector2(0.2f, 0.2f);
+  private static final float density = 3f;
+  private static final Vector2 scale = new Vector2(1f, 1f);
 
   @Override
-  public Entity createNPC() {
+  public Entity createNPC(Vector2 position) {
     Entity enemy = EntityManager.getInstance().createEntity();
-    enemy.addComponent(
-        new TransformComponent(
-            new Vector2().setToRandomDirection().scl(500).add(800, 500), scale, 0));
+    enemy.addComponent(new TransformComponent(position, scale, 0f));
     enemy.addComponent(new PhysicsBodyComponent(bodyBlueprint()));
     enemy.addComponent(new HealthComponent(100));
     enemy.addComponent(new BaseDamageComponent(new DamageTypes(0, 15, 0, 0, 0)));
-    enemy.addComponent(new TrackingBehaviourComponent(500, AllegianceType.HOSTILE));
+    enemy.addComponent(new TrackingBehaviourComponent(200, AllegianceType.HOSTILE));
     enemy.addComponent(new VisualComponent(VisualType.ENEMY, true));
     return enemy;
   }
 
   /** Returns the enemy body blueprint. */
   private static BodyBlueprint bodyBlueprint() {
-    return BodyBlueprint.builderFromCircle(radius).linearDamping(linearDamping).build();
+    return BodyBlueprint.builderFromCircle(radius)
+        .linearDamping(linearDamping)
+        .density(density)
+        .build();
   }
 }

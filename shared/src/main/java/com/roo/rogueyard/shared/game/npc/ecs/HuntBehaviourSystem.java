@@ -22,17 +22,17 @@ public class HuntBehaviourSystem extends ECSSystemSingle<HuntBehaviourComponent>
     var body = entity.getComponent(PhysicsBodyComponent.class).body;
     var targetTransform = huntBehaviour.huntTarget.getComponent(TransformComponent.class);
 
-    Vector2 velocity = body.getLinearVelocity();
-    if (velocity.len() > huntBehaviour.maxVelocity) {
-      velocity.nor().scl(huntBehaviour.maxVelocity);
-      body.setLinearVelocity(velocity);
-    }
-
     Vector2 force =
         new Vector2(targetTransform.position)
             .sub(transform.position)
             .nor()
             .scl(huntBehaviour.acceleration);
     body.applyForceToCenter(force, true);
+
+    Vector2 velocity = body.getLinearVelocity();
+    if (velocity.len() > huntBehaviour.maxVelocity) {
+      velocity.nor().scl(huntBehaviour.maxVelocity);
+      body.setLinearVelocity(velocity);
+    }
   }
 }

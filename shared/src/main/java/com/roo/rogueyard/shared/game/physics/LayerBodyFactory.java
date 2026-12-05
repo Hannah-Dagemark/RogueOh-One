@@ -18,7 +18,7 @@ public class LayerBodyFactory {
    * References the following error creating a loop shape in Box2D: Assertion {@code
    * b2DistanceSquared(vertices[i-1], vertices[i]) > 0.005f * 0.005f} failed.
    */
-  private static float mergeMaximumSquaredDistance = 0.005f * 0.005f;
+  private static float mergeMaximumSquaredDistance = 0.006f * 0.006f;
 
   /** The resolution multiplier for the layer layout used for generating the layer hitboxes. */
   private final float layerHitboxResolutionFactor;

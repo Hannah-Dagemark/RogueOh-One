@@ -38,6 +38,7 @@ public record BodyBlueprint(
 
     private float linearDamping = 0;
     private float friction = 0;
+    private float density = 1f;
     private short categoryBits = 0b000000000000001;
     private short maskBits = 0b111111111111111;
 
@@ -119,6 +120,17 @@ public record BodyBlueprint(
     }
 
     /**
+     * Sets the density of the body. Default 1f.
+     *
+     * @param density The density of the body.
+     * @return The modified builder.
+     */
+    public Builder density(float density) {
+      this.density = density;
+      return this;
+    }
+
+    /**
      * Sets the category bits of the body. Default 0b000000000000001.
      *
      * @param categoryBits The bits.
@@ -160,7 +172,7 @@ public record BodyBlueprint(
     private FixtureDef buildFixture(Shape shape) {
       FixtureDef fixtureDef = new FixtureDef();
       fixtureDef.shape = shape;
-      fixtureDef.density = 1.0f;
+      fixtureDef.density = density;
       fixtureDef.friction = friction;
       fixtureDef.restitution = 0f;
       return fixtureDef;

@@ -20,7 +20,7 @@ public abstract class BaseScreen implements Screen {
   @Override
   public void resize(int width, int height) {
     // TODO: Remove print
-    System.out.println("Forcefully resized");
+    // System.out.println("Forcefully resized");
   }
 
   @Override
