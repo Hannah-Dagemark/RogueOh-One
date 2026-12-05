@@ -5,7 +5,6 @@ package com.roo.rogueyard;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.OrthographicCamera;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.math.Vector3;
@@ -61,14 +60,11 @@ public class GameView {
   public final Consumer<CreateVisualMapEvent> createVisualMapListener =
       this::onCreateVisualMapEvent;
 
-  public GameView(float layerSpriteScale) {
+  public GameView(OrthographicCamera camera, float layerSpriteScale) {
+    this.camera = camera;
     this.layerSpriteScale = layerSpriteScale;
 
     currentMap = new GameRenderableLayer(layerSpriteScale); /* placeholder map*/
-    camera = new OrthographicCamera(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-
-    camera.position.set(camera.viewportWidth / 2f, camera.viewportHeight / 2f, 0);
-    camera.zoom = 0.25f;
     camera.update();
 
     batch = new SpriteBatch();
@@ -124,11 +120,13 @@ public class GameView {
 
     batch.begin();
 
+    // TODO: Add this to debug:
+    /*
     BitmapFont testFont = Assets.getFont("inter.ttf", Assets.FontSize.BIG);
     testFont.setColor(0.3f, 0.2f, 1, 1);
     testFont.getData().setScale(1,1);
     testFont.draw(batch, "Player position: %d, %d".formatted((int)playerTransform.position.x, (int)playerTransform.position.y), 400,400);
-
+     */
     for (var renderable : renderableElements) {
       renderable.draw(batch);
     }

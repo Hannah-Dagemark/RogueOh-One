@@ -4,6 +4,7 @@ package com.roo.rogueyard.screens;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputMultiplexer;
+import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.roo.rogueyard.GameView;
@@ -15,6 +16,7 @@ import com.roo.rogueyard.shared.game.event.CreateVisualEntityEvent;
 import com.roo.rogueyard.shared.game.event.CreateVisualMapEvent;
 import com.roo.rogueyard.shared.game.event.DestroyVisualEntityEvent;
 import com.roo.rogueyard.shared.game.event.GameEvent;
+import com.roo.rogueyard.shared.game.event.GameOverEvent;
 import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
 import java.util.function.Consumer;
 
@@ -34,7 +36,7 @@ public class GameControllerScreen extends BaseScreen {
 
   /** The scale multiplier for all positions in the layer hitboxes. */
   private static final float layerHitboxScale =
-    layerSpriteScale * layerSpriteResolutionFactor / layerHitboxResolutionFactor;
+      layerSpriteScale * layerSpriteResolutionFactor / layerHitboxResolutionFactor;
 
   private GameModel gameModel;
   private GameView gameView;
@@ -51,10 +53,17 @@ public class GameControllerScreen extends BaseScreen {
 
   @Override
   public void show() {
-    gameModel = new GameModel(layerHitboxResolutionFactor, layerSpriteResolutionFactor, layerHitboxScale, isovalue);
-    gameView = new GameView(layerSpriteScale);
+    var camera = new OrthographicCamera(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+    camera.position.set(camera.viewportWidth / 2f, camera.viewportHeight / 2f, 0);
+    camera.zoom = 0.25f;
+    camera.update();
 
-    initInputProcessors();
+    gameModel =
+        new GameModel(
+            layerHitboxResolutionFactor, layerSpriteResolutionFactor, layerHitboxScale, isovalue);
+    gameView = new GameView(camera, layerSpriteScale);
+
+    initInputProcessors(camera);
 
     initGeneralViewListeners();
 
@@ -66,10 +75,10 @@ public class GameControllerScreen extends BaseScreen {
    * order matters, if a processor returns true for an input that input will stop and will not pass
    * any processors added after that one!
    */
-  private void initInputProcessors() {
+  private void initInputProcessors(OrthographicCamera camera) {
     InputMultiplexer multiplexer = new InputMultiplexer();
     multiplexer.addProcessor(new HUDInputProcessor(gameView));
-    multiplexer.addProcessor(new PlayerInputProcessor(gameModel));
+    multiplexer.addProcessor(new PlayerInputProcessor(gameModel, camera));
     Gdx.input.setInputProcessor(multiplexer);
   }
 
@@ -91,6 +100,7 @@ public class GameControllerScreen extends BaseScreen {
     gameModel
         .getExternalEventBus()
         .subscribe(TransformPlayerEvent.class, gameView.transformPlayerListener);
+    gameModel.getExternalEventBus().subscribe(GameOverEvent.class, this::onGameOver);
   }
 
   /**
@@ -112,7 +122,8 @@ public class GameControllerScreen extends BaseScreen {
 
   @Override
   public void hide() {
-    gameView.dispose();
+    // TODO: Add back
+    // gameView.dispose();
   }
 
   /**
@@ -127,5 +138,10 @@ public class GameControllerScreen extends BaseScreen {
   public <T extends GameEvent> void subscribeToModelEvent(
       Class<T> eventType, Consumer<T> listener) {
     gameModel.getExternalEventBus().subscribe(eventType, listener);
+  }
+
+  private void onGameOver(GameOverEvent event) {
+    GameModel.resetAllManagers();
+    show();
   }
 }

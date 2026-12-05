@@ -18,6 +18,7 @@ public final class GameRenderableFactory {
       case VisualType.PLAYER -> createPlayer(visual, entity);
       case VisualType.ENEMY -> createEnemy(visual, entity);
       case VisualType.DESCENDPOINT -> createDescendPoint(visual, entity);
+      case VisualType.BULLET -> createBullet(visual, entity);
       default -> throw new RuntimeException("Unimplemented visual type.");
     };
   }
@@ -35,6 +36,12 @@ public final class GameRenderableFactory {
 
   private GameRenderable createDescendPoint(VisualComponent visual, Entity entity) {
     var sprite = new Sprite(Assets.getTexture("descend-point.png"));
+    return new GameRenderableEntity(sprite, entity);
+  }
+
+  // NOTE: Placeholder
+  private GameRenderable createBullet(VisualComponent visual, Entity entity) {
+    var sprite = new Sprite(Assets.getTexture("placeholder-bullet.png"));
     return new GameRenderableEntity(sprite, entity);
   }
 }

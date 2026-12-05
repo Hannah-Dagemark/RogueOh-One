@@ -13,7 +13,8 @@ import com.roo.rogueyard.shared.game.combat.WeaponComponent;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
 import com.roo.rogueyard.shared.game.event.CreateVisualMapEvent;
 import com.roo.rogueyard.shared.game.event.GameEventBus;
-import com.roo.rogueyard.shared.game.npc.EnemyNpcFactory;
+import com.roo.rogueyard.shared.game.event.GameOverEvent;
+import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
 import com.roo.rogueyard.shared.game.npc.ecs.HuntBehaviourSystem;
 import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourSystem;
 import com.roo.rogueyard.shared.game.physics.LayerBodyFactory;
@@ -35,6 +36,8 @@ public final class GameModel {
   private final PlayerEntity player;
   private final PseudoSeed seed;
   private Vector2 movementInput = new Vector2();
+  private Vector2 pointerPositionInput = new Vector2();
+  private boolean pointerDownInput;
   private boolean sprintInput;
   private boolean descendInput;
   private final float layerLayoutResolutionFactor;
@@ -47,20 +50,28 @@ public final class GameModel {
    * @param layerHitboxScale The scale multiplier for all positions in the layer hitboxes.
    * @param isovalue The isovalue used for marching squares.
    */
-  public GameModel(float layerHitboxResolutionFactor, float layerLayoutResolutionFactorIn, float layerHitboxScale, float isovalue) {
+  public GameModel(
+      float layerHitboxResolutionFactor,
+      float layerLayoutResolutionFactorIn,
+      float layerHitboxScale,
+      float isovalue) {
     layerLayoutResolutionFactor = layerLayoutResolutionFactorIn;
     WorldManager.getInstance()
         .setLayerBodyFactory(
             new LayerBodyFactory(layerHitboxResolutionFactor, layerHitboxScale, isovalue));
     WorldManager.getInstance().setIsovalue(isovalue);
 
-    seed = new PseudoSeed(1234);
+    seed = new PseudoSeed(12345);
     initComponents();
     initSystems();
     initWorld();
 
     player = PlayerFactory.createPlayer(eventBus);
     player.positionPlayerInDescent(WorldManager.getInstance().getCurrentLayer());
+
+    // NOTE: Placeholder
+    eventBus.external.publish(
+        new UpdateHealthEvent(player, player.getComponent(HealthComponent.class)));
   }
 
   /** Sets up all ECS components that don't have a primary system that initialises them. */
@@ -92,13 +103,24 @@ public final class GameModel {
   }
 
   private void sendCreateVisualEvent() {
-    int[][] mapToSend = WorldManager.getInstance().getCurrentLayer().getLayerLayout(layerLayoutResolutionFactor);
+    int[][] mapToSend =
+        WorldManager.getInstance().getCurrentLayer().getLayerLayout(layerLayoutResolutionFactor);
     eventBus.external.publish(new CreateVisualMapEvent(mapToSend));
   }
 
   /** Set the input vector that controls which direction the player moves. */
   public void setMovementInput(Vector2 movementInput) {
     this.movementInput = new Vector2(movementInput).nor();
+  }
+
+  /** Set the input vector that controls where the pointer is. */
+  public void setPointerPositionInput(Vector2 pointerPositionInput) {
+    this.pointerPositionInput = new Vector2(pointerPositionInput);
+  }
+
+  /** Set the pointer down input. */
+  public void setPointerDownInput(boolean pointerDownInput) {
+    this.pointerDownInput = pointerDownInput;
   }
 
   /** Set the input for sprinting. */
@@ -126,6 +148,12 @@ public final class GameModel {
 
   /** Update the game state. */
   public void update(float deltaTime) {
+    if (player.getComponent(TransformComponent.class) == null) {
+      eventBus.external.publish(new GameOverEvent());
+      eventBus.external.dispatch();
+      return;
+    }
+
     applyInput();
 
     ECSManager.getInstance().update(deltaTime);
@@ -137,6 +165,10 @@ public final class GameModel {
   /** Apply the current input to the game state. */
   private void applyInput() {
     player.accelerate(movementInput);
+
+    if (pointerDownInput) {
+      player.shoot(pointerPositionInput);
+    }
 
     if (sprintInput) {
       player.sprint();

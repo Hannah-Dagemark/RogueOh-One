@@ -9,7 +9,6 @@ import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
 import com.roo.rogueyard.shared.engine.utils.seed.RandomRef;
 import com.roo.rogueyard.shared.game.VisualComponent;
 import com.roo.rogueyard.shared.game.npc.EnemyNpcFactory;
-import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointEntity;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointFactory;
 import java.util.HashMap;
@@ -182,6 +181,7 @@ public class WalkableLayer {
 
     Vector2 position = new Vector2(halfLayerSize);
     int i = 1;
+
     while (isOutOfBounds(position, zoneDiameter)) {
       position =
           new Vector2(positionRandom.nextInt(-250, 250), positionRandom.nextInt(-250, 250))

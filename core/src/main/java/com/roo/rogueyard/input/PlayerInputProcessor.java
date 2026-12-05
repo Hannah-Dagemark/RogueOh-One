@@ -3,7 +3,9 @@ package com.roo.rogueyard.input;
 
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
+import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.math.Vector3;
 import com.roo.rogueyard.shared.game.GameModel;
 
 /**
@@ -17,14 +19,19 @@ public class PlayerInputProcessor extends InputAdapter {
   private static final Vector2 downVector = new Vector2(0, -1f);
 
   private final GameModel gameModel;
+  private final OrthographicCamera camera;
 
   private boolean left;
   private boolean right;
   private boolean up;
   private boolean down;
 
-  public PlayerInputProcessor(GameModel gameModel) {
+  private Vector3 touchPoint = new Vector3();
+  private boolean dragging;
+
+  public PlayerInputProcessor(GameModel gameModel, OrthographicCamera camera) {
     this.gameModel = gameModel;
+    this.camera = camera;
   }
 
   private void updateInputVector() {
@@ -105,5 +112,47 @@ public class PlayerInputProcessor extends InputAdapter {
       }
       default -> false;
     };
+  }
+
+  @Override
+  public boolean mouseMoved(int screenX, int screenY) {
+    camera.unproject(touchPoint.set(screenX, screenY, 0));
+    updatePointerPositionInput(screenX, screenY);
+    return false;
+  }
+
+  @Override
+  public boolean touchDown(int screenX, int screenY, int pointer, int button) {
+    // ignore if its not left mouse button or first touch pointer
+    if (button != Input.Buttons.LEFT || pointer > 0) return false;
+    updatePointerPositionInput(screenX, screenY);
+    dragging = true;
+    updatePointerDownInput();
+    return true;
+  }
+
+  @Override
+  public boolean touchDragged(int screenX, int screenY, int pointer) {
+    if (!dragging) return false;
+    updatePointerPositionInput(screenX, screenY);
+    return true;
+  }
+
+  @Override
+  public boolean touchUp(int screenX, int screenY, int pointer, int button) {
+    if (button != Input.Buttons.LEFT || pointer > 0) return false;
+    updatePointerPositionInput(screenX, screenY);
+    dragging = false;
+    updatePointerDownInput();
+    return true;
+  }
+
+  private void updatePointerPositionInput(int screenX, int screenY) {
+    camera.unproject(touchPoint.set(screenX, screenY, 0));
+    gameModel.setPointerPositionInput(new Vector2(touchPoint.x, touchPoint.y));
+  }
+
+  private void updatePointerDownInput() {
+    gameModel.setPointerDownInput(dragging);
   }
 }
