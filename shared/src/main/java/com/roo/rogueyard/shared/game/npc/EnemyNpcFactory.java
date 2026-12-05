@@ -20,16 +20,14 @@ import com.roo.rogueyard.shared.game.physics.TransformComponent;
  * structuring.
  */
 public class EnemyNpcFactory implements NpcFactory {
-  private static final float radius = 30;
+  private static final float radius = 5;
   private static final float linearDamping = 1;
   private static final Vector2 scale = new Vector2(0.2f, 0.2f);
 
   @Override
-  public Entity createNPC() {
+  public Entity createNPC(Vector2 position) {
     Entity enemy = EntityManager.getInstance().createEntity();
-    enemy.addComponent(
-        new TransformComponent(
-            new Vector2().setToRandomDirection().scl(500).add(800, 500), scale, 0));
+    enemy.addComponent(new TransformComponent(position, scale, 0f));
     enemy.addComponent(new PhysicsBodyComponent(bodyBlueprint()));
     enemy.addComponent(new HealthComponent(100));
     enemy.addComponent(new TrackingBehaviourComponent(500, AllegianceType.HOSTILE));

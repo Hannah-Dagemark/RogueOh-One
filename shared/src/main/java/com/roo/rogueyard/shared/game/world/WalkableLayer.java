@@ -102,12 +102,12 @@ public class WalkableLayer {
    */
   private Entity[] generateEnemies(Random randomNumberGenerator, int difficultyFactor) {
     EnemyNpcFactory standardEnemyFactory = new EnemyNpcFactory();
-    int amountOfEnemies = randomNumberGenerator.nextInt(difficultyFactor, 3 + difficultyFactor * 2)*100;
+    int amountOfEnemies =
+        randomNumberGenerator.nextInt(difficultyFactor, 3 + difficultyFactor * 2) * 10;
     Entity[] enemies = new Entity[amountOfEnemies];
     for (int i = 0; i < amountOfEnemies; i++) {
       Vector2 position = getPositionWithSpace(20);
-      enemies[i] = standardEnemyFactory.createNPC();
-      enemies[i].getComponent(TransformComponent.class).position = position;
+      enemies[i] = standardEnemyFactory.createNPC(position);
     }
     return enemies;
   }
@@ -184,7 +184,8 @@ public class WalkableLayer {
     int i = 1;
     while (isOutOfBounds(position, zoneDiameter)) {
       position =
-          new Vector2(positionRandom.nextInt(-250, 250), positionRandom.nextInt(-250, 250)).add(halfLayerSize);
+          new Vector2(positionRandom.nextInt(-250, 250), positionRandom.nextInt(-250, 250))
+              .add(halfLayerSize);
 
       i += 1;
       if (i > 500) {
