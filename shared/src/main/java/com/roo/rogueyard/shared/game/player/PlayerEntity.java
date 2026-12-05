@@ -47,6 +47,7 @@ public class PlayerEntity extends Entity {
     // TODO: Remove was only used for testing
     public void hurtPlayer() {
         this.getComponent(HealthComponent.class).accumulatedDamage.basic = 8;
+        positionPlayerInDescent(WorldManager.getInstance().getCurrentLayer());
     }
 
     public boolean descendPlayer() {
@@ -66,7 +67,7 @@ public class PlayerEntity extends Entity {
     public void positionPlayerInDescent(WalkableLayer layer) {
       Vector2 playerPosition = this.getComponent(PhysicsBodyComponent.class).body.getPosition();
       if (playerPosition != null) {
-        Vector2 availablePosition = layer.getPositionWithSpace(playerPosition, 100);
+        Vector2 availablePosition = layer.getPositionWithSpace(20);
         this.getComponent(PhysicsBodyComponent.class).body.setTransform(availablePosition, 0);
         System.out.println("Fixed player positioning, moved to " + new Vector2(availablePosition));
         System.out.println("Got component: " + this.getComponent(PhysicsBodyComponent.class).body.getPosition());

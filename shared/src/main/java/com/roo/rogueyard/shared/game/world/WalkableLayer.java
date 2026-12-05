@@ -12,7 +12,6 @@ import com.roo.rogueyard.shared.game.npc.EnemyNpcFactory;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointEntity;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointFactory;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
@@ -31,6 +30,7 @@ public class WalkableLayer {
   private final int[][] standardScaleLayerLayout;
   private final Map<Float, int[][]> layerLayoutAtScaleMap = new HashMap<>();
   private final RandomRef enemyRandomizer;
+  private final Random positionRandom = new Random(); // TODO: Make deterministic
 
   private Entity[] layerBodyEntities;
   private Entity[] enemies;
@@ -102,17 +102,12 @@ public class WalkableLayer {
    */
   private Entity[] generateEnemies(Random randomNumberGenerator, int difficultyFactor) {
     EnemyNpcFactory standardEnemyFactory = new EnemyNpcFactory();
-    int amountOfEnemies =
-        randomNumberGenerator.nextInt(difficultyFactor, 3 + difficultyFactor*2);
+    int amountOfEnemies = randomNumberGenerator.nextInt(difficultyFactor, 3 + difficultyFactor * 2)*100;
     Entity[] enemies = new Entity[amountOfEnemies];
     for (int i = 0; i < amountOfEnemies; i++) {
-      Vector2 randomPositionVector =
-          new Vector2(
-              randomNumberGenerator.nextFloat(-1, 1), randomNumberGenerator.nextFloat(-1, 1));
-      int randomPositionScalar = randomNumberGenerator.nextInt(100, 800);
+      Vector2 position = getPositionWithSpace(20);
       enemies[i] = standardEnemyFactory.createNPC();
-      enemies[i].getComponent(TransformComponent.class).position =
-          randomPositionVector.scl(randomPositionScalar).add(800, 500);
+      enemies[i].getComponent(TransformComponent.class).position = position;
     }
     return enemies;
   }
@@ -131,9 +126,7 @@ public class WalkableLayer {
     int amountOfDescendPoints = randomPositionGenerator.nextInt(1, 4);
     DescendPointEntity[] descendPoints = new DescendPointEntity[amountOfDescendPoints];
     for (int i = 0; i < amountOfDescendPoints; i++) {
-      Vector2 point = new Vector2(
-        randomPositionGenerator.nextInt(-250, 250), randomPositionGenerator.nextInt(-250, 250));
-      Vector2 descendPointLocation = getPositionWithSpace(point, 100);
+      Vector2 descendPointLocation = getPositionWithSpace(40);
       descendPoints[i] = DescendPointFactory.createDescendPoint(descendPointLocation, map);
       System.out.println("Placed descend point at " + descendPointLocation);
     }
@@ -156,18 +149,19 @@ public class WalkableLayer {
    * @return A 2-dimensional array of 0 or 1 integers, representing walls or walkable terrain.
    */
   public int[][] getLayerLayout(float scale) {
-    if(layerLayoutAtScaleMap.containsKey(scale)) {
+    if (layerLayoutAtScaleMap.containsKey(scale)) {
       return layerLayoutAtScaleMap.get(scale);
     } else {
-      int[][] map =ImageWriter.generateSimplexNoiseMap(
-        this.layoutSeed,
-        scale,
-        scaleFactor,
-        WorldManager.getInstance().getIsovalue(),
-        distanceTaper);
+      int[][] map =
+          ImageWriter.generateSimplexNoiseMap(
+              this.layoutSeed,
+              scale,
+              scaleFactor,
+              WorldManager.getInstance().getIsovalue(),
+              distanceTaper);
       layerLayoutAtScaleMap.put(scale, map);
       return map;
-  }
+    }
   }
 
   /**
@@ -182,38 +176,40 @@ public class WalkableLayer {
         this.layoutSeed, scale, scaleFactor, distanceTaper);
   }
 
-  public Vector2 getPositionWithSpace(Vector2 origin, int zoneDiameter) {
+  public Vector2 getPositionWithSpace(int zoneDiameter) {
+    Vector2 halfLayerSize =
+        new Vector2(getLayerLayout().length, getLayerLayout()[0].length).scl(0.5f);
+
+    Vector2 position = new Vector2(halfLayerSize);
     int i = 1;
-    Vector2 position = new Vector2(origin).add(500,500);
     while (isOutOfBounds(position, zoneDiameter)) {
-      for (int j = 0; j < i; j += Math.ceilDiv(zoneDiameter, 10)) {
-        for (int k = 0; k < i; k += Math.ceilDiv(zoneDiameter, 10)) {
-        if (!isOutOfBounds(new Vector2(position).add(j,k),zoneDiameter)) {
-          return new Vector2(j,k).add(origin);
-        } else if (!isOutOfBounds(new Vector2(position).add(j,-k),zoneDiameter)){
-          return new Vector2(j,-k).add(origin);
-        } else if (!isOutOfBounds(new Vector2(position).add(-j,k),zoneDiameter)){
-          return new Vector2(-j,k).add(origin);
-        } else if (!isOutOfBounds(new Vector2(position).add(-j,-k),zoneDiameter)){
-          return new Vector2(-j,-k).add(origin);
-        }
+      position =
+          new Vector2(positionRandom.nextInt(-250, 250), positionRandom.nextInt(-250, 250)).add(halfLayerSize);
+
+      i += 1;
+      if (i > 500) {
+        throw new RuntimeException("did not find");
       }
     }
-      i += Math.ceilDiv(zoneDiameter, 25);
-      if (i > 500) {
-        return null;
-      }
-  }
-    return (position);
+
+    position.sub(halfLayerSize);
+    position.scl(new Vector2(2f, -2f));
+
+    return position;
   }
 
   public boolean isOutOfBounds(Vector2 position, int zoneDiameter) {
-    for (int i = (int)position.x - Math.floorDiv(zoneDiameter, 2); i <= (int)position.x + Math.floorDiv(zoneDiameter, 2); i++) {
-      for (int j = (int)position.y - Math.floorDiv(zoneDiameter, 2); j <= (int)position.y + Math.floorDiv(zoneDiameter, 2); j++) {
+    for (int i = (int) position.x - Math.floorDiv(zoneDiameter, 2);
+        i <= (int) position.x + Math.floorDiv(zoneDiameter, 2);
+        i++) {
+      for (int j = (int) position.y - Math.floorDiv(zoneDiameter, 2);
+          j <= (int) position.y + Math.floorDiv(zoneDiameter, 2);
+          j++) {
         if (i > 0 && i < 1000 && j > 0 && j < 1000) {
-        if (getLayerLayout()[i][j] == 1) {
-          return true;
-        }}
+          if (getLayerLayout()[i][j] == 1) {
+            return true;
+          }
+        }
       }
     }
     return false;
