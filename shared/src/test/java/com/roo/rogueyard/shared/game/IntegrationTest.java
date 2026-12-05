@@ -1,9 +1,6 @@
 /* (C)2026 */
 package com.roo.rogueyard.shared.game;
 
-import com.badlogic.gdx.Game;
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.utils.GdxNativesLoader;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -30,14 +27,14 @@ public abstract class IntegrationTest {
 
   /** The scale multiplier for all positions in the layer hitboxes. */
   private static final float layerHitboxScale =
-    layerSpriteScale * layerSpriteResolutionFactor / layerHitboxResolutionFactor;
+      layerSpriteScale * layerSpriteResolutionFactor / layerHitboxResolutionFactor;
 
   @BeforeAll
   static void beforeAll() {
     GdxNativesLoader.load();
     gameModel =
-      new GameModel(
-        layerHitboxResolutionFactor, layerSpriteResolutionFactor, layerHitboxScale, isovalue);
+        new GameModel(
+            layerHitboxResolutionFactor, layerSpriteResolutionFactor, layerHitboxScale, isovalue);
   }
 
   @AfterAll
