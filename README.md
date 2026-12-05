@@ -1,6 +1,7 @@
 # RogueYard
 
 # Usage
+How to run the game:
 `gradle run` or `./gradlew run`
 
 ## Controls
