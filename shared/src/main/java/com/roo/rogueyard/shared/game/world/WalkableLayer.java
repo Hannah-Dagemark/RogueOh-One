@@ -136,7 +136,6 @@ public class WalkableLayer {
               randomPositionGenerator.nextInt(-250, 250));
       Vector2 descendPointLocation = getPositionWithSpace(point, 100);
       descendPoints[i] = DescendPointFactory.createDescendPoint(descendPointLocation, map);
-      System.out.println("Placed descend point at " + descendPointLocation);
     }
     return descendPoints;
   }
