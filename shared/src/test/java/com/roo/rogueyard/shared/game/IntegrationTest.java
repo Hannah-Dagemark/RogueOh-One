@@ -13,22 +13,21 @@ public abstract class IntegrationTest {
   protected static GameModel gameModel;
 
   // TODO: Sync scale values with controller.
-
   /** The isovalue used for marching squares and clipping the map. */
   private static final float isovalue = 0.25f;
 
   /** The additive scale for the layer sprite. */
-  private static final float layerSpriteAdditiveScale = 4f;
+  private static final float layerSpriteScale = 1f;
 
   /** The resolution multiplier for the layer layout used for generating the layer sprite. */
-  private static final float layerSpriteResolutionFactor = 5f;
+  private static final float layerSpriteResolutionFactor = 0.5f;
 
   /** The resolution multiplier for the layer layout used for generating the layer hitboxes. */
   private static final float layerHitboxResolutionFactor = 1 / 4f;
 
   /** The scale multiplier for all positions in the layer hitboxes. */
   private static final float layerHitboxScale =
-      layerSpriteAdditiveScale * layerSpriteResolutionFactor / layerHitboxResolutionFactor;
+      layerSpriteScale * layerSpriteResolutionFactor / layerHitboxResolutionFactor;
 
   @BeforeAll
   static void beforeAll() {
