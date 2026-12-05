@@ -66,10 +66,6 @@ public class GameView {
     this.layerSpriteScale = layerSpriteScale;
 
     currentMap = new GameRenderableLayer(layerSpriteScale); /* placeholder map*/
-    camera = new OrthographicCamera(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-
-    camera.position.set(camera.viewportWidth / 2f, camera.viewportHeight / 2f, 0);
-    camera.zoom = 0.25f;
     camera.update();
 
     batch = new SpriteBatch();
