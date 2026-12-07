@@ -1,3 +1,4 @@
+/* (C)2026 */
 package com.roo.rogueyard.shared.game.world;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
