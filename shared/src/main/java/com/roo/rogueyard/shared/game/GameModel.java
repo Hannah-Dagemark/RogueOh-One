@@ -51,6 +51,7 @@ public final class GameModel {
    * @param isovalue The isovalue used for marching squares.
    */
   public GameModel(
+    int gameSeed,
       float layerHitboxResolutionFactor,
       float layerLayoutResolutionFactorIn,
       float layerHitboxScale,
@@ -61,7 +62,9 @@ public final class GameModel {
             new LayerBodyFactory(layerHitboxResolutionFactor, layerHitboxScale, isovalue));
     WorldManager.getInstance().setIsovalue(isovalue);
 
-    seed = new PseudoSeed(12345);
+
+    seed = new PseudoSeed(gameSeed);
+    System.out.println("Set game seed to " + seed + " using " + gameSeed);
     initComponents();
     initSystems();
     initWorld();

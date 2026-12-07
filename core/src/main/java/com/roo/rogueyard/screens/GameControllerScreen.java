@@ -40,9 +40,11 @@ public class GameControllerScreen extends BaseScreen {
 
   private GameModel gameModel;
   private GameView gameView;
+  private final int seed;
 
-  public GameControllerScreen(Game game) {
+  public GameControllerScreen(Game game, int gameSeed) {
     super(game);
+    seed = gameSeed;
   }
 
   @Override
@@ -59,7 +61,7 @@ public class GameControllerScreen extends BaseScreen {
     camera.update();
 
     gameModel =
-        new GameModel(
+        new GameModel(seed,
             layerHitboxResolutionFactor, layerSpriteResolutionFactor, layerHitboxScale, isovalue);
     gameView = new GameView(camera, layerSpriteScale);
 

@@ -11,6 +11,7 @@ import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.roo.rogueyard.Assets;
@@ -21,7 +22,9 @@ import com.roo.rogueyard.render.element.elements.HealthBarElement;
 import com.roo.rogueyard.render.element.elements.TextInputElement;
 import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -30,7 +33,9 @@ import java.util.function.Supplier;
 public class MainMenuScreen extends BaseScreen {
   TextureRegion title;
   SpriteBatch batch;
-  TextInputElement seedInputElement = new TextInputElement(new Vector2(500, 200));
+  TextInputElement seedInputElement = new TextInputElement(new Vector2(Gdx.graphics.getWidth()/2, Gdx.graphics.getHeight()/2));
+  List<GameRenderableElement> inputElements = new ArrayList<>();
+  TextInputElement selectedTextInputElement;
   ActionButtonElement startButtonElement;
   private Viewport menuViewport;
 
@@ -41,11 +46,37 @@ public class MainMenuScreen extends BaseScreen {
     InputMultiplexer multiplexer = new InputMultiplexer();
     multiplexer.addProcessor(new MenuInputProcessor(this));
     Gdx.input.setInputProcessor(multiplexer);
+    inputElements.add(seedInputElement);
   }
 
   public boolean keyTyped(char keyTyped) {
-    seedInputElement.addToString(keyTyped);
+    if (selectedTextInputElement != null) {
+      selectedTextInputElement.addToString(keyTyped);
+    }
     return true;
+  }
+
+  public boolean mouseClick(int xPosition, int yPosition) {
+    if (selectedTextInputElement != null) {
+      Vector3 projectedLocation = menuViewport.getCamera().unproject(new Vector3(xPosition, yPosition, 0));
+      if (selectedTextInputElement.getHitbox().contains(projectedLocation.x, projectedLocation.y)) {
+        return true;
+      } else {
+        selectedTextInputElement = null;
+      }
+    }
+    for ( GameRenderableElement element : inputElements) {
+      Vector3 projectedLocation = menuViewport.getCamera().unproject(new Vector3(xPosition, yPosition, 0));
+      if (element.getHitbox().contains(projectedLocation.x, projectedLocation.y)) {
+        if (element.getClass() == TextInputElement.class) {
+          selectedTextInputElement = (TextInputElement) element;
+          return true;
+        } else {
+          return false;
+        }
+      }
+    }
+    return false;
   }
 
   @Override
@@ -86,7 +117,8 @@ public class MainMenuScreen extends BaseScreen {
   }
 
   private boolean startGame() {
-    game.setScreen(new GameControllerScreen(game));
+    int seed = Integer.parseInt(seedInputElement.getString());
+    game.setScreen(new GameControllerScreen(game, seed));
     return true;
   }
 

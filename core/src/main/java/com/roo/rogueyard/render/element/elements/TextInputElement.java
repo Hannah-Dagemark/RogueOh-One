@@ -22,16 +22,17 @@ import java.util.function.Consumer;
  * itself based on the health change if the event belongs to the player entity.
  */
 public class TextInputElement extends GameRenderableElement {
-  private static final Sprite sprite = new Sprite();
+  private static final Sprite sprite = new Sprite(Assets.getTexture("element/text-input.png"));
   private static String text = "";
 
   public TextInputElement(Vector2 position) {
     sprite.setPosition(position.x - sprite.getWidth() / 2, position.y - sprite.getHeight() / 2);
+    sprite.setScale(10, 4);
   }
 
   @Override
   public void draw(SpriteBatch batch) {
-    //sprite.draw(batch);
+    sprite.draw(batch);
     BitmapFont testFont = Assets.getFont("inter.ttf", Assets.FontSize.BIG);
 
     testFont.setColor(0, 1, 0, 1);
@@ -39,8 +40,8 @@ public class TextInputElement extends GameRenderableElement {
     testFont.draw(
       batch,
       text,
-      sprite.getX(), //- sprite.getWidth(),
-      sprite.getY());  //- getSize().y / 2 + 10);
+      sprite.getX() - sprite.getWidth(),
+      sprite.getY());
   }
 
   public void addToString(char keyTyped) {
@@ -55,6 +56,10 @@ public class TextInputElement extends GameRenderableElement {
     if (text.length() >= chars ) {
       text = text.substring(0, text.length() - chars);
     }
+    }
+
+    public String getString() {
+    return text;
     }
 
   @Override
