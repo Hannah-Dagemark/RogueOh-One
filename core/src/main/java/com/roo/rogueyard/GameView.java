@@ -42,7 +42,7 @@ public class GameView {
   public static final float modelSpriteScaleFactor = 1f / hitboxToSpriteScaleFactor;
 
   /** Render debug views. */
-  private static final boolean debug = true;
+  private static final boolean debug = false;
 
   private final SpriteBatch batch;
   private final GameRenderableFactory renderableFactory;
