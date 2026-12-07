@@ -11,19 +11,28 @@ import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import com.badlogic.gdx.utils.viewport.Viewport;
 import com.roo.rogueyard.Assets;
 import com.roo.rogueyard.input.MenuInputProcessor;
+import com.roo.rogueyard.render.element.GameRenderableElement;
+import com.roo.rogueyard.render.element.elements.ActionButtonElement;
+import com.roo.rogueyard.render.element.elements.HealthBarElement;
 import com.roo.rogueyard.render.element.elements.TextInputElement;
+import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /** The main menu screen. */
 public class MainMenuScreen extends BaseScreen {
   TextureRegion title;
   SpriteBatch batch;
-  TextInputElement inputElement = new TextInputElement(new Vector2(500, 200));
-  Map<String, String> inputMap = new HashMap<>();
+  TextInputElement seedInputElement = new TextInputElement(new Vector2(500, 200));
+  ActionButtonElement startButtonElement;
+  private Viewport menuViewport;
 
   BitmapFont testFont;
 
@@ -35,7 +44,7 @@ public class MainMenuScreen extends BaseScreen {
   }
 
   public boolean keyTyped(char keyTyped) {
-    inputElement.addToString(keyTyped);
+    seedInputElement.addToString(keyTyped);
     return true;
   }
 
@@ -46,22 +55,39 @@ public class MainMenuScreen extends BaseScreen {
     testFont = Assets.getFont("inter.ttf", Assets.FontSize.BIG);
 
     batch = new SpriteBatch();
-    batch.getProjectionMatrix().setToOrtho2D(0, 0, 1920, 1080);
+
+    menuViewport = new ScreenViewport();
+    menuViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
+    Supplier<Boolean> startButtonPressed = this::startGame;
+    startButtonElement = new ActionButtonElement( Assets.getTexture("element/start-button.png"), new Vector2(Gdx.graphics.getWidth()/2, Gdx.graphics.getHeight()/4), startButtonPressed, menuViewport.getCamera());
+  }
+
+  public void resize(int width, int height) {
+    menuViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
+    menuViewport.getCamera().update();
+    batch.setProjectionMatrix(menuViewport.getCamera().combined);
   }
 
   @Override
   public void render(float deltaTime) {
+    menuViewport.apply();
     Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
     batch.begin();
-    batch.draw(title, 100, 0, 1400, 1000);
+    batch.draw(title, 0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
 
     testFont.setColor(0.3f, 0.2f, 1, 1);
     testFont.getData().setScale(1, 1);
-    testFont.draw(batch, "WELCOME TO ROGUEYARD!!!", 400, 400);
+    testFont.draw(batch, "Welcome to ROGUEYARD!!!", 50, Gdx.graphics.getHeight()*7/8);
 
-    inputElement.draw(batch);
+    seedInputElement.draw(batch);
+    startButtonElement.draw(batch);
 
     batch.end();
+  }
+
+  private boolean startGame() {
+    game.setScreen(new GameControllerScreen(game));
+    return true;
   }
 
   @Override
