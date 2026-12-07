@@ -100,6 +100,10 @@ public class GameView {
 
   /** Renders everything in the GameView. */
   public void render(float deltaTime) {
+    if (currentMap == null) {
+      return;
+    }
+
     /* Handle rendering game world entities */
     gameViewport.apply();
     updateCameraPosition();

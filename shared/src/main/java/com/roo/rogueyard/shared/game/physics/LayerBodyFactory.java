@@ -38,6 +38,9 @@ public class LayerBodyFactory {
    */
   private static float mergeMaximumSquaredDistance = 0.006f * 0.006f;
 
+  /** The amount of merging iterations to do at the max. */
+  private static int maxMergeIterations = 10;
+
   /**
    * Generates a list of physics body blueprint from a map layout.
    *
@@ -56,7 +59,17 @@ public class LayerBodyFactory {
     for (Vector2[] loop : loops) {
       MathUtilities.applyOffsetAndScale(loop, offset, scale);
 
-      loop = LoopUtils.mergeByDistance(loop, mergeMaximumSquaredDistance);
+      for (int i = 0; i < maxMergeIterations; i++) {
+        int beforeLength = loop.length;
+        loop = LoopUtils.mergeByDistance(loop, mergeMaximumSquaredDistance);
+        if (beforeLength == loop.length) {
+          break;
+        }
+      }
+
+      if (loop.length < 2) {
+        continue;
+      }
 
       var shape = new ChainShape();
       shape.createChain(loop);
