@@ -206,11 +206,11 @@ public class WalkableLayer {
       }
     }
 
-    float scale = LayerBodyFactory.layerHitboxScale * LayerBodyFactory.layerHitboxResolutionFactor;
-    position.sub(halfLayerSize);
-    position.scl(new Vector2(scale, -scale));
-
-    return position;
+    return ijToWorldCoordinates(
+        Math.round(position.x),
+        Math.round(position.y),
+        Math.round(halfLayerSize.x * 2),
+        Math.round(halfLayerSize.y * 2));
   }
 
   public boolean isOutOfBounds(Vector2 position, int zoneDiameter) {
@@ -228,6 +228,22 @@ public class WalkableLayer {
       }
     }
     return false;
+  }
+
+  /**
+   * Converts i and j indices in the given layer map with the given width and height to the world
+   * coordinate that entry represents.
+   *
+   * @param i The column.
+   * @param j The row.
+   * @param width The layer map width.
+   * @param height The layer map height.
+   * @return The world position.
+   */
+  public static Vector2 ijToWorldCoordinates(int i, int j, int width, int height) {
+    return new Vector2(i, j)
+        .sub(width / 2f, height / 2f)
+        .scl(LayerBodyFactory.layerHitboxBaseScale, -LayerBodyFactory.layerHitboxBaseScale);
   }
 
   /* The functions below are marked as package-local since they should only be referenced to the current layer through the world manager */

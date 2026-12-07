@@ -36,7 +36,7 @@ public class LayerBodyFactory {
    * References the following error creating a loop shape in Box2D: Assertion {@code
    * b2DistanceSquared(vertices[i-1], vertices[i]) > 0.005f * 0.005f} failed.
    */
-  private static float mergeMaximumSquaredDistance = 0.006f * 0.006f;
+  private static float mergeMaximumSquaredDistance = 0.005f * 0.005f;
 
   /** The amount of merging iterations to do at the max. */
   private static int maxMergeIterations = 10;
