@@ -24,7 +24,7 @@ public class GameRenderableLayer implements GameRenderable {
   private Color WALL_COLOR = new Color(0x090C08FF);
   private Color GROUND_COLOR = new Color(0x8A95A5FF);
   private Color WALL_TEXTURED_COLOR = new Color(0x757083FF);
-  private int WALL_HEIGHT_PX = 35;
+  private int WALL_HEIGHT_PX = 15;
 
   /** Empty constructor uses default Texture Set and an empty map */
   public GameRenderableLayer(float layerSpriteScale) {
@@ -166,6 +166,7 @@ public class GameRenderableLayer implements GameRenderable {
   }
 
   public void drawWalls(SpriteBatch batch) {
+    wallSprite.setAlpha(0.5f);
     wallSprite.draw(batch);
   }
 
