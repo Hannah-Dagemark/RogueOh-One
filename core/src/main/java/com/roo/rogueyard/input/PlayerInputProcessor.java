@@ -18,6 +18,14 @@ public class PlayerInputProcessor extends InputAdapter {
   private static final Vector2 upVector = new Vector2(0, 1f);
   private static final Vector2 downVector = new Vector2(0, -1f);
 
+  private static final int leftKey = Input.Keys.A;
+  private static final int rightKey = Input.Keys.D;
+  private static final int upKey = Input.Keys.W;
+  private static final int downKey = Input.Keys.S;
+  private static final int sprintKey = Input.Keys.SHIFT_LEFT;
+  private static final int hurtKey = Input.Keys.H;
+  private static final int descendKey = Input.Keys.E;
+
   private final GameModel gameModel;
   private final OrthographicCamera camera;
 
@@ -47,35 +55,35 @@ public class PlayerInputProcessor extends InputAdapter {
   @Override
   public boolean keyDown(int keycode) {
     return switch (keycode) {
-      case Input.Keys.LEFT -> {
+      case leftKey -> {
         left = true;
         updateInputVector();
         yield true;
       }
-      case Input.Keys.RIGHT -> {
+      case rightKey -> {
         right = true;
         updateInputVector();
         yield true;
       }
-      case Input.Keys.UP -> {
+      case upKey -> {
         up = true;
         updateInputVector();
         yield true;
       }
-      case Input.Keys.DOWN -> {
+      case downKey -> {
         down = true;
         updateInputVector();
         yield true;
       }
-      case Input.Keys.SHIFT_LEFT -> {
+      case sprintKey -> {
         gameModel.setSprintInput(true);
         yield true;
       }
-      case Input.Keys.H -> {
+      case hurtKey -> {
         gameModel.hurtPlayer();
         yield true;
       }
-      case Input.Keys.ENTER -> {
+      case descendKey -> {
         gameModel.descendInput();
         yield true;
       }
@@ -86,27 +94,27 @@ public class PlayerInputProcessor extends InputAdapter {
   @Override
   public boolean keyUp(int keycode) {
     return switch (keycode) {
-      case Input.Keys.LEFT -> {
+      case leftKey -> {
         left = false;
         updateInputVector();
         yield true;
       }
-      case Input.Keys.RIGHT -> {
+      case rightKey -> {
         right = false;
         updateInputVector();
         yield true;
       }
-      case Input.Keys.UP -> {
+      case upKey -> {
         up = false;
         updateInputVector();
         yield true;
       }
-      case Input.Keys.DOWN -> {
+      case downKey -> {
         down = false;
         updateInputVector();
         yield true;
       }
-      case Input.Keys.SHIFT_LEFT -> {
+      case sprintKey -> {
         gameModel.setSprintInput(false);
         yield true;
       }
