@@ -4,22 +4,39 @@ package com.roo.rogueyard.screens;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input.Keys;
+import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.Assets;
+import com.roo.rogueyard.input.MenuInputProcessor;
+import com.roo.rogueyard.render.element.elements.TextInputElement;
+
+import java.util.HashMap;
+import java.util.Map;
 
 /** The main menu screen. */
 public class MainMenuScreen extends BaseScreen {
   TextureRegion title;
   SpriteBatch batch;
+  TextInputElement inputElement = new TextInputElement(new Vector2(500, 200));
+  Map<String, String> inputMap = new HashMap<>();
 
   BitmapFont testFont;
 
   public MainMenuScreen(Game game) {
     super(game);
+    InputMultiplexer multiplexer = new InputMultiplexer();
+    multiplexer.addProcessor(new MenuInputProcessor(this));
+    Gdx.input.setInputProcessor(multiplexer);
+  }
+
+  public boolean keyTyped(char keyTyped) {
+    inputElement.addToString(keyTyped);
+    return true;
   }
 
   @Override
@@ -42,10 +59,9 @@ public class MainMenuScreen extends BaseScreen {
     testFont.getData().setScale(1, 1);
     testFont.draw(batch, "WELCOME TO ROGUEYARD!!!", 400, 400);
 
+    inputElement.draw(batch);
+
     batch.end();
-    if (Gdx.input.isKeyPressed(Keys.SPACE)) {
-      game.setScreen(new GameControllerScreen(game));
-    }
   }
 
   @Override
