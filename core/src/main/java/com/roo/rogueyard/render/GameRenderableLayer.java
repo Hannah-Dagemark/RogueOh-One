@@ -26,15 +26,6 @@ public class GameRenderableLayer implements GameRenderable {
   private Color WALL_TEXTURED_COLOR = new Color(0x757083FF);
   private int WALL_HEIGHT_PX = 35;
 
-  /** Empty constructor uses default Texture Set and an empty map */
-  public GameRenderableLayer(float layerSpriteScale) {
-    this.layerLayout = createTestMap();
-    this.layerSpriteScale = layerSpriteScale;
-    createMapTexture(this.layerLayout);
-    createSprites();
-    updateSprites();
-  }
-
   /**
    * Creates a GameRenderableMap with the given map layout and scale.
    *
@@ -47,30 +38,6 @@ public class GameRenderableLayer implements GameRenderable {
     createMapTexture(this.layerLayout);
     createSprites();
     updateSprites();
-  }
-
-  private int[][] createTestMap() {
-    int mapSize = 1024;
-    int[][] mapLayout = new int[mapSize][mapSize];
-
-    for (int i = 0; i < mapLayout.length; ++i) {
-      mapLayout[i][0] = 1;
-      mapLayout[0][i] = 1;
-      mapLayout[i][i] = 1;
-
-      mapLayout[i][mapLayout.length - 1] = 1;
-      mapLayout[mapLayout.length - 1][i] = 1;
-    }
-
-    int squareStart = mapSize / 4;
-    int squareEnd = (mapSize * 3) / 4;
-
-    for (int row = squareStart; row < squareEnd; ++row) {
-      for (int col = squareStart; col < squareEnd; ++col) {
-        mapLayout[row][col] = 1;
-      }
-    }
-    return mapLayout;
   }
 
   // FIX: this is cpu based, should be GPU
@@ -140,18 +107,15 @@ public class GameRenderableLayer implements GameRenderable {
   }
 
   private void createSprites() {
-
     groundSprite = new Sprite(groundTexture);
     wallSprite = new Sprite(wallTexture);
     wallOverlaySprite = new Sprite(wallOverlayTexture);
   }
 
   private void updateSprites() {
-
     Sprite[] sprites = {groundSprite, wallSprite, wallOverlaySprite};
 
     for (Sprite sprite : sprites) {
-
       sprite.setOrigin(sprite.getWidth() / 2f, sprite.getHeight() / 2f);
 
       sprite.setScale(layerSpriteScale);

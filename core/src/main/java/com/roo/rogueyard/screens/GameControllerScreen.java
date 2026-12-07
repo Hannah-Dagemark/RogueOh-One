@@ -13,30 +13,27 @@ import com.roo.rogueyard.input.PlayerInputProcessor;
 import com.roo.rogueyard.render.element.elements.HealthBarElement;
 import com.roo.rogueyard.shared.game.GameModel;
 import com.roo.rogueyard.shared.game.event.CreateVisualEntityEvent;
-import com.roo.rogueyard.shared.game.event.CreateVisualMapEvent;
+import com.roo.rogueyard.shared.game.event.CreateVisualLayerEvent;
 import com.roo.rogueyard.shared.game.event.DestroyVisualEntityEvent;
 import com.roo.rogueyard.shared.game.event.GameEvent;
 import com.roo.rogueyard.shared.game.event.GameOverEvent;
 import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
+import com.roo.rogueyard.shared.game.physics.LayerBodyFactory;
 import java.util.function.Consumer;
 
 /** The main screen where the game is played. Acts as the controller part of MVC. */
 public class GameControllerScreen extends BaseScreen {
-  /** The isovalue used for marching squares and clipping the map. */
-  private static final float isovalue = 0.25f;
+  /** The resolution multiplier for the layer layout used for generating the layer sprite. */
+  public static final float layerSpriteResolutionFactor = 2f;
 
   /** The additive scale for the layer sprite. */
-  private static final float layerSpriteScale = 2f;
+  public static final float layerSpriteScale = LayerBodyFactory.layerHitboxResolutionFactor / layerSpriteResolutionFactor;
 
-  /** The resolution multiplier for the layer layout used for generating the layer sprite. */
-  private static final float layerSpriteResolutionFactor = 1f;
+  /** The scale multiplier for positions from model when rendered in view. */
+  public static final float modelToViewScale = 1f / LayerBodyFactory.layerHitboxScale;
 
-  /** The resolution multiplier for the layer layout used for generating the layer hitboxes. */
-  private static final float layerHitboxResolutionFactor = 1 / 4f;
-
-  /** The scale multiplier for all positions in the layer hitboxes. */
-  private static final float layerHitboxScale =
-      layerSpriteScale * layerSpriteResolutionFactor / layerHitboxResolutionFactor;
+  /** The scale factor for the sprite of all objects from model. */
+  public static final float modelSpriteScaleFactor = layerSpriteScale;
 
   private GameModel gameModel;
   private GameView gameView;
@@ -55,13 +52,11 @@ public class GameControllerScreen extends BaseScreen {
   public void show() {
     var camera = new OrthographicCamera(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
     camera.position.set(camera.viewportWidth / 2f, camera.viewportHeight / 2f, 0);
-    camera.zoom = 0.25f;
+    camera.zoom = 0.25f * modelSpriteScaleFactor;
     camera.update();
 
-    gameModel =
-        new GameModel(
-            layerHitboxResolutionFactor, layerSpriteResolutionFactor, layerHitboxScale, isovalue);
-    gameView = new GameView(camera, layerSpriteScale);
+    gameModel = new GameModel();
+    gameView = new GameView(camera);
 
     initInputProcessors(camera);
 
@@ -90,7 +85,7 @@ public class GameControllerScreen extends BaseScreen {
   private void initGeneralViewListeners() {
     gameModel
         .getExternalEventBus()
-        .subscribe(CreateVisualMapEvent.class, gameView.createVisualMapListener);
+        .subscribe(CreateVisualLayerEvent.class, gameView.createVisualMapListener);
     gameModel
         .getExternalEventBus()
         .subscribe(CreateVisualEntityEvent.class, gameView.createVisualEntityListener);

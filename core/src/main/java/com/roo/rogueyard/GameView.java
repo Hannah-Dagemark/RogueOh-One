@@ -16,9 +16,10 @@ import com.roo.rogueyard.render.GameRenderable;
 import com.roo.rogueyard.render.GameRenderableFactory;
 import com.roo.rogueyard.render.GameRenderableLayer;
 import com.roo.rogueyard.render.element.GameRenderableElement;
+import com.roo.rogueyard.screens.GameControllerScreen;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.game.event.CreateVisualEntityEvent;
-import com.roo.rogueyard.shared.game.event.CreateVisualMapEvent;
+import com.roo.rogueyard.shared.game.event.CreateVisualLayerEvent;
 import com.roo.rogueyard.shared.game.event.DestroyVisualEntityEvent;
 import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
@@ -31,7 +32,7 @@ import java.util.function.Consumer;
 /** The view part of MVC. */
 public class GameView {
   /** Render debug views. */
-  private static final boolean debug = false;
+  private static final boolean debug = true;
 
   private final SpriteBatch batch;
   private final GameRenderableFactory renderableFactory;
@@ -39,9 +40,6 @@ public class GameView {
   private final Map<Entity, GameRenderable> renderableEntities = new HashMap<>();
   private final List<GameRenderableElement> renderableElements = new ArrayList<>();
   private final List<GameRenderableElement> renderableElementsHover = new ArrayList<>();
-
-  /** The additive scale for the layer sprite. */
-  private final float layerSpriteScale;
 
   private final Viewport gameViewport;
   private final Viewport uiViewport;
@@ -57,14 +55,12 @@ public class GameView {
       this::onCreateVisualEntityEvent;
   public final Consumer<DestroyVisualEntityEvent> destroyVisualEntityListener =
       this::onDestroyVisualEntityEvent;
-  public final Consumer<CreateVisualMapEvent> createVisualMapListener =
+  public final Consumer<CreateVisualLayerEvent> createVisualMapListener =
       this::onCreateVisualMapEvent;
 
-  public GameView(OrthographicCamera camera, float layerSpriteScale) {
+  public GameView(OrthographicCamera camera) {
     this.camera = camera;
-    this.layerSpriteScale = layerSpriteScale;
 
-    currentMap = new GameRenderableLayer(layerSpriteScale); /* placeholder map*/
     camera.update();
 
     batch = new SpriteBatch();
@@ -153,8 +149,11 @@ public class GameView {
   }
 
   /** Handles CreateVisualEvent events. */
-  private void onCreateVisualMapEvent(CreateVisualMapEvent event) {
-    currentMap = new GameRenderableLayer(event.mapLayout(), layerSpriteScale);
+  private void onCreateVisualMapEvent(CreateVisualLayerEvent event) {
+    currentMap =
+        new GameRenderableLayer(
+            event.layer().getLayerLayout(GameControllerScreen.layerSpriteResolutionFactor),
+            GameControllerScreen.layerSpriteScale);
   }
 
   /** Handles CreateVisualEntityEvent events. */
@@ -221,7 +220,7 @@ public class GameView {
   /** Update the camera's position to have the player centered */
   public void updateCameraPosition() {
     if (playerTransform != null) {
-      camera.position.set(playerTransform.position, 0);
+      camera.position.set(new Vector2(playerTransform.position).scl(GameControllerScreen.modelToViewScale), 0);
     }
   }
 }
