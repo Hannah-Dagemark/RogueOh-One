@@ -1,10 +1,11 @@
-package com.roo.rogueyard.shared.game;
+package com.roo.rogueyard.shared.game.combat;
 
 import java.util.List;
 
 import com.roo.rogueyard.shared.engine.ecs.Component;
 import com.roo.rogueyard.shared.engine.ecs.ComponentWithRequirements;
 import com.roo.rogueyard.shared.engine.ecs.RequiredComponentsBuilder;
+import com.roo.rogueyard.shared.game.combat.damage.DamageResistance;
 
 /**
  * Holds factor resistances to the various types of damage.

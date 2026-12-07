@@ -1,5 +1,5 @@
 /* (C)2026 */
-package com.roo.rogueyard.shared.game;
+package com.roo.rogueyard.shared.game.combat.damage;
 
 /**
  * Holds temporary damage data that is later applied to the health. The different damage types can

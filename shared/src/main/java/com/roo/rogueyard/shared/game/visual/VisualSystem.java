@@ -1,5 +1,5 @@
 /* (C)2026 */
-package com.roo.rogueyard.shared.game;
+package com.roo.rogueyard.shared.game.visual;
 
 import com.roo.rogueyard.shared.engine.ecs.ComponentAddedListener;
 import com.roo.rogueyard.shared.engine.ecs.ComponentManager;

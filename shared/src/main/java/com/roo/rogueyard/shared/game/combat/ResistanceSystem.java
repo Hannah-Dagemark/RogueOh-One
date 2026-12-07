@@ -1,4 +1,4 @@
-package com.roo.rogueyard.shared.game;
+package com.roo.rogueyard.shared.game.combat;
 
 import com.roo.rogueyard.shared.engine.ecs.ECSSystemSingle;
 import com.roo.rogueyard.shared.engine.ecs.Entity;

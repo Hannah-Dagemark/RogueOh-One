@@ -3,9 +3,9 @@ package com.roo.rogueyard.shared.game.player;
 
 import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
-import com.roo.rogueyard.shared.game.HealthComponent;
-import com.roo.rogueyard.shared.game.VisualComponent;
-import com.roo.rogueyard.shared.game.VisualType;
+import com.roo.rogueyard.shared.game.combat.HealthComponent;
+import com.roo.rogueyard.shared.game.visual.VisualComponent;
+import com.roo.rogueyard.shared.game.visual.VisualType;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
 import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
 import com.roo.rogueyard.shared.game.physics.BodyBlueprint;

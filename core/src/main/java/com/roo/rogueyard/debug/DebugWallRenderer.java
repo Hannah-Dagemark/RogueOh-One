@@ -6,7 +6,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Vector2;
-import com.roo.rogueyard.shared.engine.utils.MarchingSquares;
+import com.roo.rogueyard.shared.engine.utils.mapgeneration.MarchingSquares;
 import com.roo.rogueyard.shared.engine.utils.MathUtilities;
 import com.roo.rogueyard.shared.game.world.WorldManager;
 

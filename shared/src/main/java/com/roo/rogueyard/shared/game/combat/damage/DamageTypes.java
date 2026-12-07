@@ -1,4 +1,4 @@
-package com.roo.rogueyard.shared.game;
+package com.roo.rogueyard.shared.game.combat.damage;
 
 /**
  * Holds one value for every damage type.

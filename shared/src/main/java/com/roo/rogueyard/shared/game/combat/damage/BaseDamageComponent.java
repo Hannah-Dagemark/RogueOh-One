@@ -1,7 +1,6 @@
-package com.roo.rogueyard.shared.game.combat;
+package com.roo.rogueyard.shared.game.combat.damage;
 
 import com.roo.rogueyard.shared.engine.ecs.Component;
-import com.roo.rogueyard.shared.game.DamageTypes;
 
 /**
  * Represents the base damage of an entity.

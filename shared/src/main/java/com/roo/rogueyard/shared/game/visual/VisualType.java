@@ -1,5 +1,5 @@
 /* (C)2026 */
-package com.roo.rogueyard.shared.game;
+package com.roo.rogueyard.shared.game.visual;
 
 /**
  * The type of visual object. Should be enough to select a specific sprite to represent this object

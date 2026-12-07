@@ -1,7 +1,7 @@
 package com.roo.rogueyard.shared.game.npc.ecs;
 
 import com.roo.rogueyard.shared.engine.ecs.Component;
-import com.roo.rogueyard.shared.game.AllegianceType;
+import com.roo.rogueyard.shared.game.combat.AllegianceType;
 
 /**
  * Component which makes the entity 'scan' for entities which have positions within the set trackingDistance.

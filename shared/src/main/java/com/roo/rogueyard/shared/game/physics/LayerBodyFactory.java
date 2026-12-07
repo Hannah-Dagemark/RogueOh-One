@@ -6,7 +6,7 @@ import com.badlogic.gdx.physics.box2d.ChainShape;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
 import com.roo.rogueyard.shared.engine.utils.LoopUtils;
-import com.roo.rogueyard.shared.engine.utils.MarchingSquares;
+import com.roo.rogueyard.shared.engine.utils.mapgeneration.MarchingSquares;
 import com.roo.rogueyard.shared.engine.utils.MathUtilities;
 import com.roo.rogueyard.shared.game.world.WorldManager;
 import java.util.ArrayList;

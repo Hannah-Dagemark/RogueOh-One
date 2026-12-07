@@ -10,6 +10,9 @@ import com.roo.rogueyard.shared.game.event.CreateVisualEntityEvent;
 import com.roo.rogueyard.shared.game.event.DestroyVisualEntityEvent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import java.util.ArrayList;
+
+import com.roo.rogueyard.shared.game.visual.VisualComponent;
+import com.roo.rogueyard.shared.game.visual.VisualType;
 import org.junit.jupiter.api.Test;
 
 class CreateDestroyVisualEventTest extends IntegrationTest {

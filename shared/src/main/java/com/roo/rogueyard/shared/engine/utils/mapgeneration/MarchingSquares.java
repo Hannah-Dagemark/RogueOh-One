@@ -1,5 +1,5 @@
 /* (C)2023-2026 */
-package com.roo.rogueyard.shared.engine.utils;
+package com.roo.rogueyard.shared.engine.utils.mapgeneration;
 
 /*
  * Source: https://github.com/TristanAntonsen/marching-squares/tree/main
@@ -23,6 +23,8 @@ package com.roo.rogueyard.shared.engine.utils;
  */
 
 import com.badlogic.gdx.math.Vector2;
+import com.roo.rogueyard.shared.engine.utils.MathUtilities;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;

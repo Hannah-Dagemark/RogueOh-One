@@ -1,4 +1,4 @@
-package com.roo.rogueyard.shared.game.combat;
+package com.roo.rogueyard.shared.game.combat.weapon;
 
 import com.roo.rogueyard.shared.game.statemachine.Condition;
 

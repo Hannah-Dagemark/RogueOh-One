@@ -2,6 +2,9 @@ package com.roo.rogueyard.shared.game;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.roo.rogueyard.shared.game.combat.damage.DamageResistance;
+import com.roo.rogueyard.shared.game.combat.HealthComponent;
+import com.roo.rogueyard.shared.game.combat.ResistanceComponent;
 import org.junit.jupiter.api.Test;
 
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;

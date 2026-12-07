@@ -1,4 +1,4 @@
-package com.roo.rogueyard.shared.game;
+package com.roo.rogueyard.shared.game.combat.damage;
 
 /**
  * Holds one value, between 0 and 1, for every damage type, giving the facotr
