@@ -15,6 +15,7 @@ import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
 import com.roo.rogueyard.shared.game.player.PlayerEntity;
 
 import java.awt.geom.Rectangle2D;
+import java.util.Objects;
 import java.util.function.Consumer;
 
 /**
@@ -22,10 +23,17 @@ import java.util.function.Consumer;
  * itself based on the health change if the event belongs to the player entity.
  */
 public class TextInputElement extends GameRenderableElement {
-  private static final Sprite sprite = new Sprite(Assets.getTexture("element/text-input.png"));
-  private static String text = "";
+  private final Sprite sprite = new Sprite(Assets.getTexture("element/text-input.png"));
+  private String text = "";
+  private String placeholderText = "";
 
   public TextInputElement(Vector2 position) {
+    sprite.setPosition(position.x - sprite.getWidth() / 2, position.y - sprite.getHeight() / 2);
+    sprite.setScale(4);
+  }
+
+  public TextInputElement(Vector2 position, String placeholderText) {
+    this.placeholderText = placeholderText;
     sprite.setPosition(position.x - sprite.getWidth() / 2, position.y - sprite.getHeight() / 2);
     sprite.setScale(4);
   }
@@ -40,7 +48,7 @@ public class TextInputElement extends GameRenderableElement {
     Rectangle boundingRect = sprite.getBoundingRectangle();
     testFont.draw(
       batch,
-      text,
+      Objects.equals(text, "") ? placeholderText : text,
       boundingRect.x + boundingRect.width/10,
     boundingRect.y + boundingRect.height/2);
   }
