@@ -7,6 +7,7 @@ import com.roo.rogueyard.shared.engine.ecs.EntityManager;
 import com.roo.rogueyard.shared.engine.utils.mapgeneration.ImageWriter;
 import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
 import com.roo.rogueyard.shared.engine.utils.seed.RandomRef;
+import com.roo.rogueyard.shared.game.npc.BossNpcFactory;
 import com.roo.rogueyard.shared.game.npc.EnemyNpcFactory;
 import com.roo.rogueyard.shared.game.visual.VisualComponent;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointEntity;
@@ -108,8 +109,14 @@ public class WalkableLayer {
       Vector2 position = getPositionWithSpace(5);
       enemies[i] = standardEnemyFactory.createNPC(position);
     }
+
+    // TODO: move this to a better place
+    BossNpcFactory bossFactory = new BossNpcFactory();
+    bossFactory.createNPC(getPositionWithSpace(5));
+
     return enemies;
   }
+
 
   /**
    * Private generator function for generating all descend points in a layer

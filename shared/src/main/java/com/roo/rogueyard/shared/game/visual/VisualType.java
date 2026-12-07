@@ -8,6 +8,7 @@ package com.roo.rogueyard.shared.game.visual;
 public enum VisualType {
   PLAYER,
   ENEMY,
+  BOSS,
   DESCENDPOINT,
   BULLET, // NOTE: Placeholder
 }
