@@ -10,9 +10,13 @@ import com.roo.rogueyard.shared.game.visual.VisualType;
 /** Creates GameRenderable objects. */
 public final class GameRenderableFactory {
 
-  public GameRenderableFactory() {}
+  public GameRenderableFactory() {
+  }
 
-  /** Create a GameRenderable to represent a given VisualComponent belonging to the given entity. */
+  /**
+   * Create a GameRenderable to represent a given VisualComponent belonging to the
+   * given entity.
+   */
   public GameRenderable fromVisualComponent(VisualComponent visual, Entity entity) {
     return switch (visual.visualType) {
       case VisualType.PLAYER -> createPlayer(visual, entity);
@@ -20,6 +24,7 @@ public final class GameRenderableFactory {
       case VisualType.DESCENDPOINT -> createDescendPoint(visual, entity);
       case VisualType.BULLET -> createBullet(visual, entity);
       case VisualType.BOSS -> createBoss(visual, entity);
+      case VisualType.GOOBER -> createGoober(visual, entity);
       default -> throw new RuntimeException("Unimplemented visual type.");
     };
   }
@@ -45,7 +50,10 @@ public final class GameRenderableFactory {
     return new GameRenderableEntity(sprite, entity);
   }
 
-
+  private GameRenderable createGoober(VisualComponent visual, Entity entity) {
+    var sprite = new Sprite(Assets.getTexture("tinygoober.png"));
+    return new GameRenderableEntity(sprite, entity);
+  }
 
   // NOTE: Placeholder
   private GameRenderable createBullet(VisualComponent visual, Entity entity) {

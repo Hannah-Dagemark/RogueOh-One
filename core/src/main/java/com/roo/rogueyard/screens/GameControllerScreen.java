@@ -55,7 +55,7 @@ public class GameControllerScreen extends BaseScreen {
   public void show() {
     var camera = new OrthographicCamera(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
     camera.position.set(camera.viewportWidth / 2f, camera.viewportHeight / 2f, 0);
-    camera.zoom = 0.25f;
+    camera.zoom = 0.4f;
     camera.update();
 
     gameModel =

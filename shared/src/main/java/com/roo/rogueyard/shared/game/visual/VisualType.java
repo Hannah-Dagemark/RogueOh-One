@@ -9,6 +9,7 @@ public enum VisualType {
   PLAYER,
   ENEMY,
   BOSS,
+  GOOBER,
   DESCENDPOINT,
   BULLET, // NOTE: Placeholder
 }

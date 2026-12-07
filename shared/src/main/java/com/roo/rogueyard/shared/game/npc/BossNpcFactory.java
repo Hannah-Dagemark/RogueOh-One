@@ -4,11 +4,12 @@ package com.roo.rogueyard.shared.game.npc;
 import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
+import com.roo.rogueyard.shared.game.combat.AllegianceComponent;
 import com.roo.rogueyard.shared.game.combat.AllegianceType;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
 import com.roo.rogueyard.shared.game.combat.damage.DamageTypes;
-import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourComponent;
+import com.roo.rogueyard.shared.game.npc.ecs.SpawnerBehaviourComponent;
 import com.roo.rogueyard.shared.game.physics.BodyBlueprint;
 import com.roo.rogueyard.shared.game.physics.PhysicsBodyComponent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
@@ -16,15 +17,12 @@ import com.roo.rogueyard.shared.game.visual.VisualComponent;
 import com.roo.rogueyard.shared.game.visual.VisualType;
 
 /**
- * Generic enemy Npc factory, which produces an enemy somewhere in the middle of the screen ( when
- * fullscreen ) which chases the player when it gets within range. At the moment, a good baseline
- * and template for expansion. Maybe a good future superclass to unify 'enemy' functionality and
- * structuring.
+ * A class to create boss npcs (right now hardcoded for a specific boss)
  */
 public class BossNpcFactory implements NpcFactory {
-  private static final float radius = 10;
+  private static final float radius = 20;
   private static final float linearDamping = 1;
-  private static final float density = 3f;
+  private static final float density = 1;
   private static final Vector2 scale = new Vector2(1f, 1f);
 
   @Override
@@ -33,9 +31,10 @@ public class BossNpcFactory implements NpcFactory {
     enemy.addComponent(new TransformComponent(position, scale, 0f));
     enemy.addComponent(new PhysicsBodyComponent(bodyBlueprint()));
     enemy.addComponent(new HealthComponent(1000));
-    // enemy.addComponent(new BaseDamageComponent(new DamageTypes(0, 15, 0, 0, 0)));
-    // enemy.addComponent(new TrackingBehaviourComponent(200, AllegianceType.HOSTILE));
+    enemy.addComponent(new BaseDamageComponent(new DamageTypes(0, 50, 0, 0, 0)));
     enemy.addComponent(new VisualComponent(VisualType.BOSS, true));
+    enemy.addComponent(new AllegianceComponent(AllegianceType.HOSTILE));
+    enemy.addComponent(new SpawnerBehaviourComponent(50, 500));
     return enemy;
   }
 
@@ -44,7 +43,7 @@ public class BossNpcFactory implements NpcFactory {
     return BodyBlueprint.builderFromCircle(radius)
         .linearDamping(linearDamping)
         .density(density)
+        .makeStatic() // Immovable object
         .build();
   }
 }
-
