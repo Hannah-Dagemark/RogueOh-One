@@ -1,4 +1,4 @@
-/* (C)2026 */
+/* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
 package com.roo.rogueyard.shared.game.physics;
 
 import com.badlogic.gdx.math.Vector2;
@@ -6,8 +6,8 @@ import com.badlogic.gdx.physics.box2d.ChainShape;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
 import com.roo.rogueyard.shared.engine.utils.LoopUtils;
-import com.roo.rogueyard.shared.engine.utils.MarchingSquares;
 import com.roo.rogueyard.shared.engine.utils.MathUtilities;
+import com.roo.rogueyard.shared.engine.utils.mapgeneration.MarchingSquares;
 import com.roo.rogueyard.shared.game.world.WorldManager;
 import java.util.ArrayList;
 import java.util.List;
