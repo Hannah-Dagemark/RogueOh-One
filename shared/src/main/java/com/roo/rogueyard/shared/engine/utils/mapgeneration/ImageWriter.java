@@ -56,7 +56,8 @@ public class ImageWriter {
     double scaleFactor = 0.14;
 
     int[][] result =
-        LayerGenerator.generateSimplexNoiseMap(seed, scale, scaleFactor, compactFactor, distanceTaper);
+        LayerGenerator.generateSimplexNoiseMap(
+            seed, scale, scaleFactor, compactFactor, distanceTaper);
 
     greyWriteImage(result);
   }
