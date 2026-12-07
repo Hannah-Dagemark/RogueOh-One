@@ -68,16 +68,12 @@ public class HealthBarElement extends GameRenderableElement {
   @Override
   public Vector2 getSize() {
     return new Vector2(
-        sprite.getHeight() * sprite.getScaleX(), sprite.getWidth() * sprite.getScaleY());
+      sprite.getWidth() * sprite.getScaleX(), sprite.getHeight() * sprite.getScaleY());
   }
 
   @Override
   public Shape2D getHitbox() {
-    return new Rectangle(
-        sprite.getX() - sprite.getWidth() / 2,
-        sprite.getY() - sprite.getWidth(),
-        getSize().x / 2,
-        getSize().y);
+    return sprite.getBoundingRectangle();
   }
 
   /**

@@ -31,7 +31,7 @@ import java.util.function.Consumer;
 /** The view part of MVC. */
 public class GameView {
   /** Render debug views. */
-  private static final boolean debug = false;
+  private final boolean debug;
 
   private final SpriteBatch batch;
   private final GameRenderableFactory renderableFactory;
@@ -60,9 +60,10 @@ public class GameView {
   public final Consumer<CreateVisualMapEvent> createVisualMapListener =
       this::onCreateVisualMapEvent;
 
-  public GameView(OrthographicCamera camera, float layerSpriteScale) {
+  public GameView(OrthographicCamera camera, float layerSpriteScale, boolean devMode) {
     this.camera = camera;
     this.layerSpriteScale = layerSpriteScale;
+    this.debug = devMode;
 
     currentMap = new GameRenderableLayer(layerSpriteScale); /* placeholder map*/
     camera.update();

@@ -27,21 +27,22 @@ public class TextInputElement extends GameRenderableElement {
 
   public TextInputElement(Vector2 position) {
     sprite.setPosition(position.x - sprite.getWidth() / 2, position.y - sprite.getHeight() / 2);
-    sprite.setScale(10, 4);
+    sprite.setScale(4);
   }
 
   @Override
   public void draw(SpriteBatch batch) {
     sprite.draw(batch);
-    BitmapFont testFont = Assets.getFont("inter.ttf", Assets.FontSize.BIG);
+    BitmapFont testFont = Assets.getFont("inter.ttf", Assets.FontSize.SMALL);
 
-    testFont.setColor(0, 1, 0, 1);
+    testFont.setColor(0, 0, 0, 1);
     testFont.getData().setScale(1, 1);
+    Rectangle boundingRect = sprite.getBoundingRectangle();
     testFont.draw(
       batch,
       text,
-      sprite.getX() - sprite.getWidth(),
-      sprite.getY());
+      boundingRect.x + boundingRect.width/10,
+    boundingRect.y + boundingRect.height/2);
   }
 
   public void addToString(char keyTyped) {
@@ -70,15 +71,11 @@ public class TextInputElement extends GameRenderableElement {
   @Override
   public Vector2 getSize() {
     return new Vector2(
-        sprite.getHeight() * sprite.getScaleX(), sprite.getWidth() * sprite.getScaleY());
+      sprite.getWidth() * sprite.getScaleX(), sprite.getHeight() * sprite.getScaleY());
   }
 
   @Override
   public Shape2D getHitbox() {
-    return new Rectangle(
-        sprite.getX() - sprite.getWidth() / 2,
-        sprite.getY() - sprite.getWidth(),
-        getSize().x / 2,
-        getSize().y);
+    return sprite.getBoundingRectangle();
   }
 }
