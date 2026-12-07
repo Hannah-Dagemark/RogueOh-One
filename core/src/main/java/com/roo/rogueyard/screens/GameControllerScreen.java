@@ -23,7 +23,7 @@ import java.util.function.Consumer;
 /** The main screen where the game is played. Acts as the controller part of MVC. */
 public class GameControllerScreen extends BaseScreen {
   /** The base amount of zoom on the camera. */
-  private static final float baseCameraZoom = 0.2f;
+  private static final float baseCameraZoom = 0.25f;
 
   private GameModel gameModel;
   private GameView gameView;

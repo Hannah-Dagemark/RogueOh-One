@@ -27,7 +27,7 @@ public class LayerBodyFactory {
   public static final float layerHitboxResolutionFactor = 1 / 4f;
 
   /** The base scale for layer hitbox positions not accounting for the resolution. */
-  public static final float layerHitboxBaseScale = 0.25f;
+  public static final float layerHitboxBaseScale = 0.15f;
 
   /** The scale multiplier for all positions in the layer hitboxes. */
   public static final float layerHitboxScale = layerHitboxBaseScale / layerHitboxResolutionFactor;

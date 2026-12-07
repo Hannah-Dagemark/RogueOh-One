@@ -32,7 +32,7 @@ import java.util.function.Consumer;
 /** The view part of MVC. */
 public class GameView {
   /** The multiplicative factor from hitbox resolution to sprite resolution. */
-  private static final float hitboxToSpriteScaleFactor = 8f;
+  private static final float hitboxToSpriteScaleFactor = 7f;
 
   /** The resolution multiplier for the layer layout used for generating the layer sprite. */
   public static final float layerSpriteResolutionFactor =
