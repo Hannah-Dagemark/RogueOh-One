@@ -10,13 +10,9 @@ import com.roo.rogueyard.shared.game.visual.VisualType;
 /** Creates GameRenderable objects. */
 public final class GameRenderableFactory {
 
-  public GameRenderableFactory() {
-  }
+  public GameRenderableFactory() {}
 
-  /**
-   * Create a GameRenderable to represent a given VisualComponent belonging to the
-   * given entity.
-   */
+  /** Create a GameRenderable to represent a given VisualComponent belonging to the given entity. */
   public GameRenderable fromVisualComponent(VisualComponent visual, Entity entity) {
     return switch (visual.visualType) {
       case VisualType.PLAYER -> createPlayer(visual, entity);

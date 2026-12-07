@@ -16,12 +16,9 @@ import com.roo.rogueyard.shared.game.visual.VisualComponent;
 import com.roo.rogueyard.shared.game.visual.VisualType;
 
 /**
- * Generic enemy Npc factory, which produces an enemy somewhere in the middle of
- * the screen ( when
- * fullscreen ) which chases the player when it gets within range. At the
- * moment, a good baseline
- * and template for expansion. Maybe a good future superclass to unify 'enemy'
- * functionality and
+ * Generic enemy Npc factory, which produces an enemy somewhere in the middle of the screen ( when
+ * fullscreen ) which chases the player when it gets within range. At the moment, a good baseline
+ * and template for expansion. Maybe a good future superclass to unify 'enemy' functionality and
  * structuring.
  */
 public class SpawnerNpcFactory implements NpcFactory {

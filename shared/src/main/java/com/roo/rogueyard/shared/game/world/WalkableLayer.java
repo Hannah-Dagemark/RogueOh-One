@@ -117,7 +117,6 @@ public class WalkableLayer {
     return enemies;
   }
 
-
   /**
    * Private generator function for generating all descend points in a layer
    *

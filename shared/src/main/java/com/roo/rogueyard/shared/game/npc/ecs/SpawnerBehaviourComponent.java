@@ -8,13 +8,10 @@ import com.roo.rogueyard.shared.game.combat.AllegianceComponent;
 import java.util.List;
 
 /**
- * Component which makes the entity spawn a number of sub entities around it.
- * Uses Allegiance to see if (for example) the player is nearby.
+ * Component which makes the entity spawn a number of sub entities around it. Uses Allegiance to see
+ * if (for example) the player is nearby.
  *
- *
- *
- * TODO: add field for which NPC to spawn (default now is tiny goober)
- * see SpawnerNpcFactory
+ * <p>TODO: add field for which NPC to spawn (default now is tiny goober) see SpawnerNpcFactory
  */
 public class SpawnerBehaviourComponent implements ComponentWithRequirements {
   public float triggerDistance;
@@ -37,5 +34,4 @@ public class SpawnerBehaviourComponent implements ComponentWithRequirements {
   public List<Class<? extends Component>> requiredComponents() {
     return new RequiredComponentsBuilder().add(AllegianceComponent.class).build();
   }
-
 }

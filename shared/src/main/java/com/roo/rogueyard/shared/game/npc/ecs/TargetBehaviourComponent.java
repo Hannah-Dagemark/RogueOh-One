@@ -5,7 +5,8 @@ import com.roo.rogueyard.shared.engine.ecs.Component;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 
 /**
- * Behaviour component for 'aggroing' / targeting purposes. Can be used by other systems to have a target to focus.
+ * Behaviour component for 'aggroing' / targeting purposes. Can be used by other systems to have a
+ * target to focus.
  */
 public class TargetBehaviourComponent implements Component {
   public Entity aggroTarget;

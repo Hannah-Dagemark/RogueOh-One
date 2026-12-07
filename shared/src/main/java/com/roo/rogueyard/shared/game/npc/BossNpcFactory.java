@@ -16,9 +16,7 @@ import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.visual.VisualComponent;
 import com.roo.rogueyard.shared.game.visual.VisualType;
 
-/**
- * A class to create boss npcs (right now hardcoded for a specific boss)
- */
+/** A class to create boss npcs (right now hardcoded for a specific boss) */
 public class BossNpcFactory implements NpcFactory {
   private static final float radius = 20;
   private static final float linearDamping = 1;
