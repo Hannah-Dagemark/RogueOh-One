@@ -26,8 +26,11 @@ public class LayerBodyFactory {
   /** The resolution multiplier for the layer layout used for generating the layer hitboxes. */
   public static final float layerHitboxResolutionFactor = 1 / 4f;
 
+  /** The base scale for layer hitbox positions not accounting for the resolution. */
+  public static final float layerHitboxBaseScale = 0.25f;
+
   /** The scale multiplier for all positions in the layer hitboxes. */
-  public static final float layerHitboxScale = 0.25f / layerHitboxResolutionFactor;
+  public static final float layerHitboxScale = layerHitboxBaseScale / layerHitboxResolutionFactor;
 
   /**
    * References the following error creating a loop shape in Box2D: Assertion {@code

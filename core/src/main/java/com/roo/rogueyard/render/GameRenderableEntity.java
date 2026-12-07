@@ -3,7 +3,7 @@ package com.roo.rogueyard.render;
 
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.roo.rogueyard.screens.GameControllerScreen;
+import com.roo.rogueyard.GameView;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.visual.VisualComponent;
@@ -37,12 +37,10 @@ class GameRenderableEntity implements GameRenderable {
 
   /** Update the sprite to conform to the entity. */
   protected void update() {
-    sprite.setScale(
-        transform.scale.x * GameControllerScreen.modelSpriteScaleFactor,
-        transform.scale.y * GameControllerScreen.modelSpriteScaleFactor);
+    sprite.setScale(GameView.modelSpriteScaleFactor);
     sprite.setPosition(
-        transform.position.x * GameControllerScreen.modelToViewScale - sprite.getWidth() / 2,
-        transform.position.y * GameControllerScreen.modelToViewScale - sprite.getHeight() / 2);
+        transform.position.x - sprite.getWidth() / 2,
+        transform.position.y - sprite.getHeight() / 2);
     sprite.setRotation(transform.rotation);
   }
 }

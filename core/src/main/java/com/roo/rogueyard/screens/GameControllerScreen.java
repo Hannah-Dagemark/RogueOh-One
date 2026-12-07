@@ -18,22 +18,12 @@ import com.roo.rogueyard.shared.game.event.DestroyVisualEntityEvent;
 import com.roo.rogueyard.shared.game.event.GameEvent;
 import com.roo.rogueyard.shared.game.event.GameOverEvent;
 import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
-import com.roo.rogueyard.shared.game.physics.LayerBodyFactory;
 import java.util.function.Consumer;
 
 /** The main screen where the game is played. Acts as the controller part of MVC. */
 public class GameControllerScreen extends BaseScreen {
-  /** The resolution multiplier for the layer layout used for generating the layer sprite. */
-  public static final float layerSpriteResolutionFactor = 2f;
-
-  /** The additive scale for the layer sprite. */
-  public static final float layerSpriteScale = LayerBodyFactory.layerHitboxResolutionFactor / layerSpriteResolutionFactor;
-
-  /** The scale multiplier for positions from model when rendered in view. */
-  public static final float modelToViewScale = 1f / LayerBodyFactory.layerHitboxScale;
-
-  /** The scale factor for the sprite of all objects from model. */
-  public static final float modelSpriteScaleFactor = layerSpriteScale;
+  /** The base amount of zoom on the camera. */
+  private static final float baseCameraZoom = 0.2f;
 
   private GameModel gameModel;
   private GameView gameView;
@@ -52,7 +42,7 @@ public class GameControllerScreen extends BaseScreen {
   public void show() {
     var camera = new OrthographicCamera(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
     camera.position.set(camera.viewportWidth / 2f, camera.viewportHeight / 2f, 0);
-    camera.zoom = 0.25f * modelSpriteScaleFactor;
+    camera.zoom = baseCameraZoom * GameView.modelSpriteScaleFactor;
     camera.update();
 
     gameModel = new GameModel();

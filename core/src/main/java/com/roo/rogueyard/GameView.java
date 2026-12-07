@@ -16,12 +16,12 @@ import com.roo.rogueyard.render.GameRenderable;
 import com.roo.rogueyard.render.GameRenderableFactory;
 import com.roo.rogueyard.render.GameRenderableLayer;
 import com.roo.rogueyard.render.element.GameRenderableElement;
-import com.roo.rogueyard.screens.GameControllerScreen;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.game.event.CreateVisualEntityEvent;
 import com.roo.rogueyard.shared.game.event.CreateVisualLayerEvent;
 import com.roo.rogueyard.shared.game.event.DestroyVisualEntityEvent;
 import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
+import com.roo.rogueyard.shared.game.physics.LayerBodyFactory;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -31,6 +31,16 @@ import java.util.function.Consumer;
 
 /** The view part of MVC. */
 public class GameView {
+  /** The multiplicative factor from hitbox resolution to sprite resolution. */
+  private static final float hitboxToSpriteScaleFactor = 8f;
+
+  /** The resolution multiplier for the layer layout used for generating the layer sprite. */
+  public static final float layerSpriteResolutionFactor =
+      hitboxToSpriteScaleFactor * LayerBodyFactory.layerHitboxBaseScale;
+
+  /** The scale factor for the sprite of all objects from model. */
+  public static final float modelSpriteScaleFactor = 1f / hitboxToSpriteScaleFactor;
+
   /** Render debug views. */
   private static final boolean debug = true;
 
@@ -152,8 +162,8 @@ public class GameView {
   private void onCreateVisualMapEvent(CreateVisualLayerEvent event) {
     currentMap =
         new GameRenderableLayer(
-            event.layer().getLayerLayout(GameControllerScreen.layerSpriteResolutionFactor),
-            GameControllerScreen.layerSpriteScale);
+            event.layer().getLayerLayout(GameView.layerSpriteResolutionFactor),
+            GameView.modelSpriteScaleFactor);
   }
 
   /** Handles CreateVisualEntityEvent events. */
@@ -220,7 +230,7 @@ public class GameView {
   /** Update the camera's position to have the player centered */
   public void updateCameraPosition() {
     if (playerTransform != null) {
-      camera.position.set(new Vector2(playerTransform.position).scl(GameControllerScreen.modelToViewScale), 0);
+      camera.position.set(playerTransform.position, 0);
     }
   }
 }

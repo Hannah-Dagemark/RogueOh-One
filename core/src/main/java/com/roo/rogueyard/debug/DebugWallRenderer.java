@@ -6,7 +6,6 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Vector2;
-import com.roo.rogueyard.screens.GameControllerScreen;
 import com.roo.rogueyard.shared.engine.utils.MathUtilities;
 import com.roo.rogueyard.shared.engine.utils.mapgeneration.MarchingSquares;
 import com.roo.rogueyard.shared.game.physics.LayerBodyFactory;
@@ -37,7 +36,7 @@ public class DebugWallRenderer {
         MarchingSquares.march(map, LayerBodyFactory.isovalue, LayerBodyFactory.interpolation);
 
     Vector2 offset = new Vector2(map.length, map[0].length).scl(-0.5f);
-    float scale = LayerBodyFactory.layerHitboxScale * GameControllerScreen.modelToViewScale;
+    float scale = LayerBodyFactory.layerHitboxScale;
     MathUtilities.applyOffsetAndScale(lines, offset, new Vector2(scale, -scale));
 
     for (int i = 0; i < lines.length / 2; i++) {
@@ -60,7 +59,7 @@ public class DebugWallRenderer {
         MarchingSquares.collectToLoops(MarchingSquares.march(map, 0.25f, 1)).get(loopIndex);
 
     Vector2 offset = new Vector2(map.length, map[0].length).scl(-0.5f);
-    float scale = LayerBodyFactory.layerHitboxScale * GameControllerScreen.modelToViewScale;
+    float scale = LayerBodyFactory.layerHitboxScale;
     MathUtilities.applyOffsetAndScale(loop, offset, new Vector2(scale, -scale));
 
     for (int i = 0; i < loop.length - 1; i++) {
