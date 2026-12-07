@@ -1,11 +1,11 @@
-/* (C)2026 */
+/* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
 package com.roo.rogueyard.render;
 
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.roo.rogueyard.Assets;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
-import com.roo.rogueyard.shared.game.VisualComponent;
-import com.roo.rogueyard.shared.game.VisualType;
+import com.roo.rogueyard.shared.game.visual.VisualComponent;
+import com.roo.rogueyard.shared.game.visual.VisualType;
 
 /** Creates GameRenderable objects. */
 public final class GameRenderableFactory {
