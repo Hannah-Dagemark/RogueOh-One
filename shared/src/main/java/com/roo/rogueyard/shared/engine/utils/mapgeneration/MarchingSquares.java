@@ -1,4 +1,4 @@
-/* (C)2023-2026 */
+/* (C)2023-2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
 package com.roo.rogueyard.shared.engine.utils.mapgeneration;
 
 /*
@@ -24,7 +24,6 @@ package com.roo.rogueyard.shared.engine.utils.mapgeneration;
 
 import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.shared.engine.utils.MathUtilities;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
