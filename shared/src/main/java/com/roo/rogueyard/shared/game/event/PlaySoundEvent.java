@@ -8,10 +8,15 @@ import com.roo.rogueyard.shared.game.sound.SoundCue;
 
 /** Represents the event that a sound needs to be played. */
 
-// need to know: position, volume, soundCue, loop, assetSource
-// how do we play a sound nicely and dynamically? We take an angle, distance, volume, soundCue,
-// loop, volume
-
+/**
+ * @param assetSource what is playing the sound?
+ * @param soundCue what kind of sound is it?
+ * @param volume how loud should the sound be?
+ * @param loop should the sound loop?
+ * @param entityID what's the ID of the entity that plays the sound?
+ * @param distance how far away is the entity?
+ * @param angle what angle from the player is the entity?
+ */
 public record PlaySoundEvent(
     AssetSource assetSource,
     SoundCue soundCue,
@@ -21,38 +26,25 @@ public record PlaySoundEvent(
     float distance,
     float angle)
     implements GameEvent {
+
+
+
   public PlaySoundEvent(Entity entity, SoundCue soundCue) {
     this(
-        entity.getComponent(AssetSourceComponent.class).assetSource,
-        soundCue,
-        1L,
-        false,
-        entity.id(),
-        0,
-        0);
+      entity,
+      soundCue,
+      1L
+    );
   }
 
   public PlaySoundEvent(Entity entity, SoundCue soundCue, Long volume) {
     this(
-        entity.getComponent(AssetSourceComponent.class).assetSource,
-        soundCue,
-        volume,
-        false,
-        entity.id(),
-        0,
-        0);
-  }
-
-  public PlaySoundEvent(Entity entity, SoundCue soundCue, Boolean loop) {
-    this(
-        entity.getComponent(AssetSourceComponent.class).assetSource,
-        soundCue,
-        1L,
-        loop,
-        entity.id(),
-        0,
-        0);
-  }
+      entity,
+      soundCue,
+      volume,
+      false
+    );
+    }
 
   public PlaySoundEvent(Entity entity, SoundCue soundCue, Long volume, Boolean loop) {
     this(

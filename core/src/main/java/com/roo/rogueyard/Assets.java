@@ -116,7 +116,16 @@ public final class Assets {
     return get(fullPath, Texture.class);
   }
 
-  // this is probably the prefered method
+  /**
+   * Takes a PlaySoundEvent, finds the appropriate sound and sends it back.
+   * If I dont find a sound I just send back a placeholder sound
+   * I dont send back null values. If I do, something is terribly wrong.
+   * @param event info about the sound, soundcue, source of the sound, distance of the sound...
+   *              at the moment, distance and angle are not implemented as something
+   *              that changes how the sound is played
+   *              .
+   * @return a Sound object that is ready to be played
+   */
   public static Sound getSound(PlaySoundEvent event) {
 
     String audioSource = event.assetSource().name().toLowerCase();
@@ -147,6 +156,11 @@ public final class Assets {
         "found no placeholder sound for " + audioSource + "/" + soundCue);
   }
 
+  /**
+   * gets a music track based on the trackName found in the PlayMusicEvent.
+   * @param event holds the trackname
+   * @return a Music object (gdx library) can be played with musicTrack.play()
+   */
   public static Music getMusic(PlayMusicEvent event) {
     String trackName = event.track().name().toLowerCase();
 
@@ -170,10 +184,12 @@ public final class Assets {
     throw new IllegalStateException("found no placeholder sound for " + trackName);
   }
 
+
   public static BitmapFont getFont(String file, FontSize size) {
     String internalFile = baseNameNoExtension(file) + "_" + size.pxSize + ".ttf";
     return get(internalFile, BitmapFont.class);
   }
+
 
   private static <T> T get(String fullPath, Class<T> type) {
     if (instance == null) {
