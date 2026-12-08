@@ -30,8 +30,6 @@ public abstract class GameRenderableElement implements GameRenderable {
     gameControllerScreen.subscribeToModelEvent(eventType, listener);
   }
 
-  public GameRenderableElement() {}
-
   /**
    * Optional render which is called when the current element is hovered over
    *
@@ -52,8 +50,6 @@ public abstract class GameRenderableElement implements GameRenderable {
 
   /** Update the sprite to conform to the given position. */
   public void updatePosition(Vector2 position) {}
-
-  public void setScale(float scale) {}
 
   /**
    * Get the position of the element
