@@ -15,10 +15,7 @@ import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.visual.VisualComponent;
 import com.roo.rogueyard.shared.game.visual.VisualType;
 
-/**
- * Funny little goobers :D
- * does poison damage
- */
+/** Funny little goobers :D does poison damage */
 public class GooberNpcFactory implements NpcFactory {
   private static final float radius = 5;
   private static final float linearDamping = 1;

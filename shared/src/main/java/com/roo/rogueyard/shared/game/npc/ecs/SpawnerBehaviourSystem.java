@@ -11,12 +11,10 @@ import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import java.util.Map;
 
 /**
- * System which spawns NPCs on the entity keeping a check on if an entity is
- * within spawning
+ * System which spawns NPCs on the entity keeping a check on if an entity is within spawning
  * distance.
  *
- * <p>
- * A SpawnerBehaviourComponent requires an allegiance
+ * <p>A SpawnerBehaviourComponent requires an allegiance
  */
 public class SpawnerBehaviourSystem extends ECSSystemSingle<SpawnerBehaviourComponent> {
 
@@ -46,8 +44,8 @@ public class SpawnerBehaviourSystem extends ECSSystemSingle<SpawnerBehaviourComp
       }
 
     } else {
-      Map<Entity, TransformComponent> eligibleTargets = ComponentManager.getInstance()
-          .getComponentsMap(TransformComponent.class);
+      Map<Entity, TransformComponent> eligibleTargets =
+          ComponentManager.getInstance().getComponentsMap(TransformComponent.class);
 
       for (var target : eligibleTargets.entrySet()) {
         var targetEntity = target.getKey();
