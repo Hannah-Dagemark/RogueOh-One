@@ -7,7 +7,6 @@ import com.roo.rogueyard.shared.engine.ecs.ECSManager;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
 import com.roo.rogueyard.shared.engine.ecs.SystemManager;
-import com.roo.rogueyard.shared.engine.ecs.*;
 import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.combat.HealthSystem;
@@ -20,9 +19,9 @@ import com.roo.rogueyard.shared.game.event.GameEventBus;
 import com.roo.rogueyard.shared.game.event.GameOverEvent;
 import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
 import com.roo.rogueyard.shared.game.item.Equippable;
+import com.roo.rogueyard.shared.game.item.InventoryComponent;
 import com.roo.rogueyard.shared.game.item.Item;
 import com.roo.rogueyard.shared.game.item.Usable;
-import com.roo.rogueyard.shared.game.npc.EnemyNpcFactory;
 import com.roo.rogueyard.shared.game.npc.ecs.HuntBehaviourSystem;
 import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourSystem;
 import com.roo.rogueyard.shared.game.physics.LayerBodyFactory;
@@ -91,7 +90,7 @@ public final class GameModel {
     private void initComponents() {
         ComponentManager.getInstance().registerComponent(TransformComponent.class);
         ComponentManager.getInstance().registerComponent(BaseDamageComponent.class);
-        ComponentManager.getInstance().registerComponent(InventoryComponent.InventoryComponent.class);
+        ComponentManager.getInstance().registerComponent(InventoryComponent.class);
     }
 
   /** Sets up all ECS systems. */

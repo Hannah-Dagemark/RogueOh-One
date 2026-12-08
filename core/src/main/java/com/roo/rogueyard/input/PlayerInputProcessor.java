@@ -23,7 +23,6 @@ public class PlayerInputProcessor extends InputAdapter {
   private static final int upKey = Input.Keys.W;
   private static final int downKey = Input.Keys.S;
   private static final int sprintKey = Input.Keys.SHIFT_LEFT;
-  private static final int hurtKey = Input.Keys.H;
   private static final int descendKey = Input.Keys.E;
 
   private final GameModel gameModel;
@@ -77,10 +76,6 @@ public class PlayerInputProcessor extends InputAdapter {
       }
       case sprintKey -> {
         gameModel.setSprintInput(true);
-        yield true;
-      }
-      case hurtKey -> {
-        gameModel.hurtPlayer();
         yield true;
       }
       case descendKey -> {

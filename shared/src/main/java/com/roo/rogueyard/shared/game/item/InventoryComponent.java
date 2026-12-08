@@ -6,18 +6,17 @@ import java.util.List;
 
 import com.roo.rogueyard.shared.engine.ecs.Component;
 import com.roo.rogueyard.shared.game.combat.weapon.WeaponComponent;
-import java.util.List;
 
 // TODO: Actually implement this
 public class InventoryComponent implements Component {
     public List<Item> stored;
     public List<Usable> held;
-    public List<Class<? extends Equippable>> equipped;
+    public List<Equippable> equipped;
   public List<WeaponComponent> weapons;
 
     public InventoryComponent() {
         this.held = new ArrayList<>();
-        this.equipped = new ArrayList<>();
+        this.equipped = new ArrayList<Equippable>();
         this.stored = new ArrayList<>();
     }
   public InventoryComponent(List<WeaponComponent> weapons) {
