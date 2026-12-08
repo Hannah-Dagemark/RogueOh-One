@@ -21,7 +21,6 @@ import com.roo.rogueyard.shared.game.event.GameOverEvent;
 import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
 import com.roo.rogueyard.shared.game.npc.ecs.HuntBehaviourSystem;
 import com.roo.rogueyard.shared.game.npc.ecs.SpawnerBehaviourSystem;
-import com.roo.rogueyard.shared.game.npc.ecs.TargetBehaviourComponent;
 import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourSystem;
 import com.roo.rogueyard.shared.game.physics.LayerBodyFactory;
 import com.roo.rogueyard.shared.game.physics.PhysicsSystem;
@@ -86,7 +85,6 @@ public final class GameModel {
     ComponentManager.getInstance().registerComponent(TransformComponent.class);
     ComponentManager.getInstance().registerComponent(BaseDamageComponent.class);
     ComponentManager.getInstance().registerComponent(AllegianceComponent.class);
-    ComponentManager.getInstance().registerComponent(TargetBehaviourComponent.class);
   }
 
   /** Sets up all ECS systems. */

@@ -6,7 +6,6 @@ import com.roo.rogueyard.shared.engine.ecs.ComponentManager;
 import com.roo.rogueyard.shared.engine.ecs.ECSSystemSingle;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.game.combat.AllegianceComponent;
-import com.roo.rogueyard.shared.game.npc.GooberNpcFactory;
 import com.roo.rogueyard.shared.game.npc.Spawner;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import java.util.Map;
@@ -28,10 +27,9 @@ public class SpawnerBehaviourSystem extends ECSSystemSingle<SpawnerBehaviourComp
   @Override
   protected void updateSingle(Entity entity, SpawnerBehaviourComponent spawnerBehaviour) {
     var transform = entity.getComponent(TransformComponent.class);
-    var targetBehaviour = entity.getComponent(TargetBehaviourComponent.class);
 
-    if (targetBehaviour != null) {
-      var targetTransform = targetBehaviour.aggroTarget.getComponent(TransformComponent.class);
+    if (spawnerBehaviour.target != null) {
+      var targetTransform = spawnerBehaviour.target.getComponent(TransformComponent.class);
       var delta = new Vector2(transform.position).sub(targetTransform.position);
 
       // TODO: use deltatime here
@@ -66,7 +64,7 @@ public class SpawnerBehaviourSystem extends ECSSystemSingle<SpawnerBehaviourComp
               continue;
             }
           }
-          entity.addComponent(new TargetBehaviourComponent(targetEntity));
+          spawnerBehaviour.target = entity;
           break;
         }
       }
