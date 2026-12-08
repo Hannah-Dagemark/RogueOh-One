@@ -8,6 +8,9 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.math.Vector3;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
@@ -17,10 +20,8 @@ import com.roo.rogueyard.render.GameRenderableFactory;
 import com.roo.rogueyard.render.GameRenderableLayer;
 import com.roo.rogueyard.render.element.GameRenderableElement;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
-import com.roo.rogueyard.shared.game.event.CreateVisualEntityEvent;
-import com.roo.rogueyard.shared.game.event.CreateVisualMapEvent;
-import com.roo.rogueyard.shared.game.event.DestroyVisualEntityEvent;
-import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
+import com.roo.rogueyard.shared.game.event.*;
+import com.roo.rogueyard.shared.game.item.Item;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -51,6 +52,10 @@ public class GameView {
   private TransformComponent playerTransform;
   private GameRenderableLayer currentMap;
 
+  private final Stage gameUIStage;
+  private Table uiTable;
+  private Table inventoryTable;
+
   public final Consumer<TransformPlayerEvent> transformPlayerListener =
       this::onTransformPlayerEvent;
   public final Consumer<CreateVisualEntityEvent> createVisualEntityListener =
@@ -59,10 +64,14 @@ public class GameView {
       this::onDestroyVisualEntityEvent;
   public final Consumer<CreateVisualMapEvent> createVisualMapListener =
       this::onCreateVisualMapEvent;
+  public final Consumer<UpdateInventoryEvent> updateInventoryEventListener = this::onUpdateInventoryEvent;
 
-  public GameView(OrthographicCamera camera, float layerSpriteScale) {
+  public GameView(OrthographicCamera camera, float layerSpriteScale, Stage gameUIStage) {
     this.camera = camera;
     this.layerSpriteScale = layerSpriteScale;
+
+    this.gameUIStage = gameUIStage;
+    gameUIStage.addActor(uiTable);
 
     currentMap = new GameRenderableLayer(layerSpriteScale); /* placeholder map*/
     camera.update();
@@ -75,6 +84,8 @@ public class GameView {
 
     uiViewport = new ScreenViewport();
     uiViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
+
+    setupUIElements();
   }
 
   /**
@@ -135,9 +146,17 @@ public class GameView {
     }
     batch.end();
 
+    gameUIStage.act(deltaTime);
+
+    gameUIStage.draw();
+
     if (debug) {
       renderDebug();
     }
+  }
+
+  private void setupUIElements() {
+    uiTable.add(inventoryTable).expand().bottom().right();
   }
 
   /** Renders all debug visuals. */
@@ -160,6 +179,12 @@ public class GameView {
   /** Handles CreateVisualEntityEvent events. */
   private void onDestroyVisualEntityEvent(DestroyVisualEntityEvent event) {
     renderableEntities.remove(event.entity());
+  }
+
+  private void onUpdateInventoryEvent(UpdateInventoryEvent event) {
+
+
+    Image primaryItemSlot = new Image();
   }
 
   /** Helper function to add UI element */

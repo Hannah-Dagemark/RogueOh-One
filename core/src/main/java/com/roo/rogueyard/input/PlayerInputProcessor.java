@@ -23,7 +23,7 @@ public class PlayerInputProcessor extends InputAdapter {
   private static final int upKey = Input.Keys.W;
   private static final int downKey = Input.Keys.S;
   private static final int sprintKey = Input.Keys.SHIFT_LEFT;
-  private static final int descendKey = Input.Keys.E;
+  private static final int actionKey = Input.Keys.E;
 
   private final GameModel gameModel;
   private final OrthographicCamera camera;
@@ -78,8 +78,8 @@ public class PlayerInputProcessor extends InputAdapter {
         gameModel.setSprintInput(true);
         yield true;
       }
-      case descendKey -> {
-        gameModel.descendInput();
+      case actionKey -> {
+        gameModel.playerAction();
         yield true;
       }
       default -> false;

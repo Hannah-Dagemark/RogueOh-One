@@ -18,10 +18,8 @@ import com.roo.rogueyard.shared.game.event.CreateVisualMapEvent;
 import com.roo.rogueyard.shared.game.event.GameEventBus;
 import com.roo.rogueyard.shared.game.event.GameOverEvent;
 import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
-import com.roo.rogueyard.shared.game.item.Equippable;
 import com.roo.rogueyard.shared.game.item.InventoryComponent;
 import com.roo.rogueyard.shared.game.item.Item;
-import com.roo.rogueyard.shared.game.item.Usable;
 import com.roo.rogueyard.shared.game.npc.ecs.HuntBehaviourSystem;
 import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourSystem;
 import com.roo.rogueyard.shared.game.physics.LayerBodyFactory;
@@ -47,7 +45,7 @@ public final class GameModel {
   private Vector2 pointerPositionInput = new Vector2();
   private boolean pointerDownInput;
   private boolean sprintInput;
-  private boolean descendInput;
+  private boolean playerActionInput;
   private final float layerLayoutResolutionFactor;
 
   /**
@@ -142,18 +140,9 @@ public final class GameModel {
   }
 
   /** Set the input to try to descend the next update. */
-  public void descendInput() {
-    descendInput = true;
+  public void playerAction() {
+    playerActionInput = true;
   }
-
-  public void grantPlayer(Item item) {
-        if (item.getClass().isInstance(Equippable.class)) {
-            player.getComponent(InventoryComponent.class).equipped.add((Equippable) item);
-        }
-        if (item.getClass().isInstance(Usable.class)) {
-            player.getComponent(InventoryComponent.class).held.add((Usable) item);
-        }
-    }
 
   /**
    * Returns the game event bus that can be used to send and receive events from the GameModel to
@@ -193,12 +182,14 @@ public final class GameModel {
       player.stopSprint();
     }
 
-    if (descendInput) {
-      descendInput = false;
+    if (playerActionInput) {
+      playerActionInput = false;
 
       if (player.descendPlayer()) {
         sendCreateVisualEvent();
         player.positionPlayerInDescent(WorldManager.getInstance().getCurrentLayer());
+      } else {
+        player.action(eventBus);
       }
     }
   }

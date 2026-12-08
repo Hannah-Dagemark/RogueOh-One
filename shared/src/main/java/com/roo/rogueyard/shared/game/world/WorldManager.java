@@ -7,6 +7,8 @@ import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
 import com.roo.rogueyard.shared.game.physics.LayerBodyFactory;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointEntity;
 
+import java.util.Set;
+
 /**
  * The Manager which handles the playable world. This is the main interface to use when referencing
  * the current world state, including current layer and enemies.
@@ -163,4 +165,6 @@ public final class WorldManager implements HasStaticState {
   public int getCurrentMapSize() {
     return currentMapSize;
   }
+
+  public Set<Entity> getCurrentDroppedItems() { return currentMap.getCurrentLayer().getItems(); }
 }

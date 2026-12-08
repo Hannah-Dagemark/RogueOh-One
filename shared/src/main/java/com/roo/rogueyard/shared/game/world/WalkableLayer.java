@@ -7,13 +7,13 @@ import com.roo.rogueyard.shared.engine.ecs.EntityManager;
 import com.roo.rogueyard.shared.engine.utils.mapgeneration.ImageWriter;
 import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
 import com.roo.rogueyard.shared.engine.utils.seed.RandomRef;
+import com.roo.rogueyard.shared.game.item.Item;
 import com.roo.rogueyard.shared.game.npc.EnemyNpcFactory;
 import com.roo.rogueyard.shared.game.visual.VisualComponent;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointEntity;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointFactory;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Random;
+
+import java.util.*;
 
 /** Represents the spaces the player navigates in and moves between in the world. */
 public class WalkableLayer {
@@ -23,6 +23,7 @@ public class WalkableLayer {
       0.14; // Scales the image in or out in sharpness. Lower values tends to mean less cohesion.
 
   private final DescendPointEntity[] descendPoints;
+  private Map<Entity, Item> droppedItems = new HashMap<>();
   private final PseudoSeed seed;
   private final int difficultyFactor;
   private final double layoutSeed;
@@ -130,6 +131,18 @@ public class WalkableLayer {
     }
     return descendPoints;
   }
+
+  public void dropItemOntoLayer(Item item, Entity entity) {
+    droppedItems.put(entity, item);
+  }
+
+  public Item pickUpItemEntity(Entity entity) {
+    Item item = droppedItems.get(entity);
+    droppedItems.remove(entity);
+    return item;
+  }
+
+  public
 
   /**
    * Get the standard layout of the Layer given by the layout generation function
@@ -239,4 +252,6 @@ public class WalkableLayer {
   Entity[] getEnemies() {
     return enemies;
   }
+
+  Set<Entity> getItems() { return droppedItems.keySet(); }
 }

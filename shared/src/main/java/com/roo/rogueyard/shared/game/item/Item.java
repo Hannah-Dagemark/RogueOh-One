@@ -1,10 +1,13 @@
 package com.roo.rogueyard.shared.game.item;
 
 import com.badlogic.gdx.graphics.g2d.Sprite;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.roo.rogueyard.shared.game.visual.VisualType;
 
 public abstract class Item {
-    public Sprite sprite;
-    public Item(Sprite sprite) {
-        this.sprite = sprite;
+    public Item() {
     }
+
+    public abstract VisualType getItemEntityVisualType();
+
 }

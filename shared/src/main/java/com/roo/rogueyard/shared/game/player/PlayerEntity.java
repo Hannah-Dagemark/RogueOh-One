@@ -8,6 +8,9 @@ import com.roo.rogueyard.shared.engine.ecs.EntityManager;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
 import com.roo.rogueyard.shared.game.combat.damage.DamageTypes;
+import com.roo.rogueyard.shared.game.event.CompositeEventBus;
+import com.roo.rogueyard.shared.game.item.InventoryComponent;
+import com.roo.rogueyard.shared.game.item.Item;
 import com.roo.rogueyard.shared.game.physics.BodyBlueprint;
 import com.roo.rogueyard.shared.game.physics.PhysicsBodyComponent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
@@ -18,6 +21,7 @@ import com.roo.rogueyard.shared.game.world.WorldManager;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointEntity;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Core Player variant of the Entity class. This class holds the functionality unique to player
@@ -31,6 +35,7 @@ public class PlayerEntity extends Entity {
   private static final float sprintAccelerationFactor = 5;
   private static final float baseMaxVelocity = 0.2f;
   private static final float sprintMaxVelocityFactor = 3;
+  private static final float pickupRange = 50;
 
   // NOTE: Placeholder
   private final List<Entity> bullets = new ArrayList<>();
@@ -77,12 +82,28 @@ public class PlayerEntity extends Entity {
     return false;
   }
 
+  public void action(CompositeEventBus eventBus) {
+    Set<Entity> itemEntities = WorldManager.getInstance().getCurrentDroppedItems();
+    for (Entity itemEntity : itemEntities ) {
+      Vector2 itemPosition = itemEntity.getComponent(TransformComponent.class).position;
+      Vector2 playerPosition = this.getComponent(TransformComponent.class).position;
+      float distance = new Vector2(itemPosition).sub(playerPosition).len();
+      if ( distance < pickupRange ) {
+        Item item = WorldManager.getInstance().getCurrentLayer().pickUpItemEntity(itemEntity);
+        this.getComponent(InventoryComponent.class).addItem(this, item, eventBus);
+        return;
+      }
+    }
+  }
+
   public void positionPlayerInDescent(WalkableLayer layer) {
     Vector2 playerPosition = this.getComponent(PhysicsBodyComponent.class).body.getPosition();
     if (playerPosition != null) {
       Vector2 availablePosition = layer.getPositionWithSpace(50);
       this.getComponent(PhysicsBodyComponent.class).body.setTransform(availablePosition, 0);
     }
+
+
   }
 
   /**
