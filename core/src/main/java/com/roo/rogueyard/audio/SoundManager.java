@@ -1,4 +1,4 @@
-/* (C)2026 */
+/* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
 package com.roo.rogueyard.audio;
 
 import com.badlogic.gdx.audio.Music;
@@ -25,7 +25,7 @@ public class SoundManager {
   }
 
   private void playSound(PlaySoundEvent event) {
-    System.out.println("playing sound" + event.soundCue() + " " +  event.volume());
+    System.out.println("playing sound" + event.soundCue() + " " + event.volume());
 
     Sound sound = Assets.getSound(event);
     if (event.loop()) {

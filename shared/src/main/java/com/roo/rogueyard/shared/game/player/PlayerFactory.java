@@ -1,19 +1,18 @@
+/* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
 package com.roo.rogueyard.shared.game.player;
 
 import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
-import com.roo.rogueyard.shared.game.AssetSource;
-import com.roo.rogueyard.shared.game.AssetSourceComponent;
+import com.roo.rogueyard.shared.game.asset.AssetSource;
+import com.roo.rogueyard.shared.game.asset.AssetSourceComponent;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
-import com.roo.rogueyard.shared.game.event.PlaySoundEvent;
 import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
 import com.roo.rogueyard.shared.game.physics.BodyBlueprint;
 import com.roo.rogueyard.shared.game.physics.PhysicsBodyComponent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
-import com.roo.rogueyard.shared.game.physics.VelocityComponent;
-import com.roo.rogueyard.shared.game.physics.VelocityFactorComponent;
-import com.roo.rogueyard.shared.game.sound.SoundCue;
+import com.roo.rogueyard.shared.game.visual.VisualComponent;
+import com.roo.rogueyard.shared.game.visual.VisualType;
 
 /** Handles creating players. */
 public final class PlayerFactory {
@@ -30,14 +29,10 @@ public final class PlayerFactory {
     player.addComponent(new HealthComponent(maxHealth));
     player.addComponent(new TransformComponent(new Vector2()));
     player.addComponent(new PhysicsBodyComponent(bodyBlueprint()));
-    player.addComponent(new VelocityComponent(new Vector2(0, 0)));
-    player.addComponent(new VelocityFactorComponent());
+    player.addComponent(new VisualComponent(VisualType.PLAYER));
 
     eventBus.external.publish(
         new TransformPlayerEvent(player.getComponent(TransformComponent.class)));
-
-    // TODO: Create body for player
-    /* player.addComponent(new PhysicsBodyComponent(null)); */
 
     return player;
   }

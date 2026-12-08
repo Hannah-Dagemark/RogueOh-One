@@ -1,3 +1,4 @@
+/* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
 package com.roo.rogueyard;
 
 import com.badlogic.gdx.Gdx;
@@ -13,12 +14,9 @@ import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGeneratorLoader;
 import com.badlogic.gdx.graphics.g2d.freetype.FreetypeFontLoader;
 import com.badlogic.gdx.graphics.g2d.freetype.FreetypeFontLoader.FreeTypeFontLoaderParameter;
-import com.roo.rogueyard.shared.game.AssetSourceComponent;
 import com.roo.rogueyard.shared.game.event.PlayMusicEvent;
 import com.roo.rogueyard.shared.game.event.PlaySoundEvent;
 import java.nio.file.Path;
-import java.nio.file.Path;
-import java.util.Locale;
 
 public final class Assets {
   private static Assets instance;
@@ -162,7 +160,7 @@ public final class Assets {
       if (music != null) {
         return music;
       }
-  }
+    }
 
     String placeholderFullPath = MUSIC_DIR + "placeholder.wav";
     Music placeholderMusic = get(placeholderFullPath, Music.class);
