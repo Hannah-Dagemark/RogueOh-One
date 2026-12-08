@@ -43,9 +43,12 @@ public class GameControllerScreen extends BaseScreen {
   private final int seed;
   private boolean setDevMode = false;
 
+  public GameControllerScreen(Game game) {
+    this(game, 1234);
+  }
+
   public GameControllerScreen(Game game, int gameSeed) {
-    super(game);
-    seed = gameSeed;
+    this(game, gameSeed, false);
   }
 
   public GameControllerScreen(Game game, int gameSeed, boolean devMode) {

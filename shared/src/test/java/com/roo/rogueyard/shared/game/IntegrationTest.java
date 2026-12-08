@@ -33,7 +33,7 @@ public abstract class IntegrationTest {
   static void beforeAll() {
     GdxNativesLoader.load();
     gameModel =
-        new GameModel(
+        new GameModel(1234,
             layerHitboxResolutionFactor, layerSpriteResolutionFactor, layerHitboxScale, isovalue);
   }
 
