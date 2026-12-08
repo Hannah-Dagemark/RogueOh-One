@@ -68,8 +68,12 @@ public class GameControllerScreen extends BaseScreen {
     camera.update();
 
     gameModel =
-        new GameModel(seed,
-            layerHitboxResolutionFactor, layerSpriteResolutionFactor, layerHitboxScale, isovalue);
+        new GameModel(
+            seed,
+            layerHitboxResolutionFactor,
+            layerSpriteResolutionFactor,
+            layerHitboxScale,
+            isovalue);
     gameView = new GameView(camera, layerSpriteScale, setDevMode);
 
     initInputProcessors(camera);

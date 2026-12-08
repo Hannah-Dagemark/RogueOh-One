@@ -1,22 +1,15 @@
-/* (C)2026 */
+/* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
 package com.roo.rogueyard.render.element.elements;
 
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Shape2D;
 import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.Assets;
 import com.roo.rogueyard.render.element.GameRenderableElement;
-import com.roo.rogueyard.screens.GameControllerScreen;
-import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
-import com.roo.rogueyard.shared.game.player.PlayerEntity;
-
-import java.awt.geom.Rectangle2D;
 import java.util.Objects;
-import java.util.function.Consumer;
 
 /**
  * Element on the HUD which displays the player's health. Listens to health update events, updating
@@ -45,10 +38,10 @@ public class TextInputElement extends GameRenderableElement {
     testFont.getData().setScale(1, 1);
     Rectangle boundingRect = sprite.getBoundingRectangle();
     testFont.draw(
-      batch,
-      Objects.equals(text, "") ? placeholderText : text,
-      boundingRect.x + boundingRect.width/10,
-    boundingRect.y + boundingRect.height/2);
+        batch,
+        Objects.equals(text, "") ? placeholderText : text,
+        boundingRect.x + boundingRect.width / 10,
+        boundingRect.y + boundingRect.height / 2);
   }
 
   public void addToString(char keyTyped) {
@@ -60,14 +53,14 @@ public class TextInputElement extends GameRenderableElement {
   }
 
   public void removeFromString(int chars) {
-    if (text.length() >= chars ) {
+    if (text.length() >= chars) {
       text = text.substring(0, text.length() - chars);
     }
-    }
+  }
 
-    public String getString() {
+  public String getString() {
     return text;
-    }
+  }
 
   @Override
   public Vector2 getPosition() {
@@ -77,7 +70,7 @@ public class TextInputElement extends GameRenderableElement {
   @Override
   public Vector2 getSize() {
     return new Vector2(
-      sprite.getWidth() * sprite.getScaleX(), sprite.getHeight() * sprite.getScaleY());
+        sprite.getWidth() * sprite.getScaleX(), sprite.getHeight() * sprite.getScaleY());
   }
 
   @Override

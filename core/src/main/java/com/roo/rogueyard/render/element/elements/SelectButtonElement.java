@@ -1,14 +1,12 @@
-/* (C)2026 */
+/* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
 package com.roo.rogueyard.render.element.elements;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.graphics.Camera;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Shape2D;
 import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.input.ButtonInputProcessor;
@@ -25,7 +23,11 @@ public class SelectButtonElement extends GameRenderableElement implements Button
   private final TextureRegion unselectedTexture;
   private final TextureRegion selectedTexture;
 
-  public SelectButtonElement(TextureRegion unselectedTexture, TextureRegion selectedTexture, Vector2 position, Camera elementProjectionCamera) {
+  public SelectButtonElement(
+      TextureRegion unselectedTexture,
+      TextureRegion selectedTexture,
+      Vector2 position,
+      Camera elementProjectionCamera) {
     this.unselectedTexture = unselectedTexture;
     this.selectedTexture = selectedTexture;
     sprite = new Sprite(unselectedTexture);
@@ -42,7 +44,8 @@ public class SelectButtonElement extends GameRenderableElement implements Button
   }
 
   public boolean pressed() {
-    // TODO: Implement 'can be selected' input functionality to limit if the button can be selected or not at any one point
+    // TODO: Implement 'can be selected' input functionality to limit if the button can be selected
+    // or not at any one point
     selected = !selected;
     if (selected) {
       sprite.setRegion(selectedTexture);
@@ -63,8 +66,7 @@ public class SelectButtonElement extends GameRenderableElement implements Button
 
   @Override
   public Vector2 getSize() {
-    return new Vector2(
-      sprite.getWidth(), sprite.getHeight());
+    return new Vector2(sprite.getWidth(), sprite.getHeight());
   }
 
   @Override
@@ -76,6 +78,4 @@ public class SelectButtonElement extends GameRenderableElement implements Button
   public void setScale(float scale) {
     sprite.setScale(scale);
   }
-
 }
-

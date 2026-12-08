@@ -16,15 +16,13 @@ import com.badlogic.gdx.scenes.scene2d.ui.Button;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
-import com.badlogic.gdx.scenes.scene2d.utils.BaseDrawable;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.roo.rogueyard.Assets;
-
-import java.util.*;
+import java.util.Objects;
 
 /** The main menu screen. */
 public class MainMenuScreen extends BaseScreen {
@@ -64,7 +62,7 @@ public class MainMenuScreen extends BaseScreen {
     menuViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
 
     addUiElements();
-    }
+  }
 
   public void resize(int width, int height) {
     menuViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
@@ -87,14 +85,16 @@ public class MainMenuScreen extends BaseScreen {
 
   private void addUiElements() {
     TextField.TextFieldStyle seedInputStyle = new TextField.TextFieldStyle();
-    seedInputStyle.font = Assets.getFont("inter.ttf", Assets.FontSize.MEDIUM);;
+    seedInputStyle.font = Assets.getFont("inter.ttf", Assets.FontSize.MEDIUM);
     seedInputStyle.fontColor = Color.BLACK;
-    seedInputStyle.background = new TextureRegionDrawable(Assets.getTexture("element/text-input.png"));
+    seedInputStyle.background =
+        new TextureRegionDrawable(Assets.getTexture("element/text-input.png"));
 
     Label.LabelStyle labelStyle = new Label.LabelStyle();
     labelStyle.font = testFont;
 
-    TextureRegion[][] devButtonSpriteSheet = TextureRegion.split(Assets.getTexture("element/dev-button.png"), 64, 32);
+    TextureRegion[][] devButtonSpriteSheet =
+        TextureRegion.split(Assets.getTexture("element/dev-button.png"), 64, 32);
     Button.ButtonStyle devButtonStyle = new Button.ButtonStyle();
     devButtonStyle.up = new TextureRegionDrawable(devButtonSpriteSheet[0][0]);
     devButtonStyle.checked = new TextureRegionDrawable(devButtonSpriteSheet[1][0]);
@@ -103,29 +103,28 @@ public class MainMenuScreen extends BaseScreen {
     startButtonStyle.up = new TextureRegionDrawable(Assets.getTexture("element/start-button.png"));
 
     Button devButton = new Button(devButtonStyle);
-    devButton.addListener(new ChangeListener() {
-      @Override
-      public void changed(ChangeEvent event, Actor actor) {
-        changeDebug();
-      }
-    });
+    devButton.addListener(
+        new ChangeListener() {
+          @Override
+          public void changed(ChangeEvent event, Actor actor) {
+            changeDebug();
+          }
+        });
 
     Button startButton = new Button(startButtonStyle);
-    startButton.addListener(new ChangeListener() {
-      @Override
-      public void changed(ChangeEvent event, Actor actor) {
-        startGame();
-      }
-    });
+    startButton.addListener(
+        new ChangeListener() {
+          @Override
+          public void changed(ChangeEvent event, Actor actor) {
+            startGame();
+          }
+        });
 
     TextField seedInputField = new TextField("", seedInputStyle);
     seedInputField.setAlignment(Align.center);
-    seedInputField.setTextFieldListener(new TextField.TextFieldListener() {
-      @Override
-      public void keyTyped(TextField textField, char c) {
-        if (!Objects.equals(textField.getText(), "")){
-          setSeed(Integer.parseInt(textField.getText()));
-        }
+    seedInputField.setTextFieldListener((textField, c) -> {
+      if (!Objects.equals(textField.getText(), "")) {
+        setSeed(Integer.parseInt(textField.getText()));
       }
     });
 
@@ -155,11 +154,11 @@ public class MainMenuScreen extends BaseScreen {
   }
 
   private void startGame() {
-      if (devMode) {
-        game.setScreen(new GameControllerScreen(game, seed, true));
-      } else {
-        game.setScreen(new GameControllerScreen(game, seed));
-      }
+    if (devMode) {
+      game.setScreen(new GameControllerScreen(game, seed, true));
+    } else {
+      game.setScreen(new GameControllerScreen(game, seed));
+    }
 
     System.out.println("STARTED GAME, WOO!");
   }

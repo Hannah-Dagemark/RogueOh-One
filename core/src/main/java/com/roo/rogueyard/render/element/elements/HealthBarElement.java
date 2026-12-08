@@ -5,7 +5,6 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Shape2D;
 import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.Assets;
@@ -68,7 +67,7 @@ public class HealthBarElement extends GameRenderableElement {
   @Override
   public Vector2 getSize() {
     return new Vector2(
-      sprite.getWidth() * sprite.getScaleX(), sprite.getHeight() * sprite.getScaleY());
+        sprite.getWidth() * sprite.getScaleX(), sprite.getHeight() * sprite.getScaleY());
   }
 
   @Override
