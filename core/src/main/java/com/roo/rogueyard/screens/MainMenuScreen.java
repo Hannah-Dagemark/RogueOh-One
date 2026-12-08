@@ -27,7 +27,7 @@ import java.util.Objects;
 /** The main menu screen. */
 public class MainMenuScreen extends BaseScreen {
   private Viewport menuViewport;
-  private Stage menuStage;
+  private final Stage menuStage;
   private Table menuTable;
   private boolean devMode = false;
   private int seed = 0;
@@ -86,7 +86,7 @@ public class MainMenuScreen extends BaseScreen {
   private void addUiElements() {
     TextField.TextFieldStyle seedInputStyle = new TextField.TextFieldStyle();
     seedInputStyle.font = Assets.getFont("inter.ttf", Assets.FontSize.MEDIUM);
-    seedInputStyle.fontColor = Color.BLACK;
+    seedInputStyle.fontColor = Color.WHITE;
     seedInputStyle.background =
         new TextureRegionDrawable(Assets.getTexture("element/text-input.png"));
 
@@ -94,10 +94,12 @@ public class MainMenuScreen extends BaseScreen {
     labelStyle.font = testFont;
 
     TextureRegion[][] devButtonSpriteSheet =
-        TextureRegion.split(Assets.getTexture("element/dev-button.png"), 64, 32);
+        TextureRegion.split(Assets.getTexture("element/button.png"), 64, 64);
     Button.ButtonStyle devButtonStyle = new Button.ButtonStyle();
     devButtonStyle.up = new TextureRegionDrawable(devButtonSpriteSheet[0][0]);
+    devButtonStyle.down = new TextureRegionDrawable(devButtonSpriteSheet[0][1]);
     devButtonStyle.checked = new TextureRegionDrawable(devButtonSpriteSheet[1][0]);
+    devButtonStyle.checkedDown = new TextureRegionDrawable(devButtonSpriteSheet[1][1]);
 
     Button.ButtonStyle startButtonStyle = new Button.ButtonStyle();
     startButtonStyle.up = new TextureRegionDrawable(Assets.getTexture("element/start-button.png"));
@@ -133,17 +135,23 @@ public class MainMenuScreen extends BaseScreen {
     Label seedInputLabel = new Label("Set seed: ", labelStyle);
 
     menuTable.add(logoLabel).expand().top();
+
     menuTable.row();
+
     Table seedInputElement = new Table();
     seedInputElement.add(seedInputLabel);
     seedInputElement.add(seedInputField).minHeight(50);
     menuTable.add(seedInputElement);
+
     menuTable.row();
+
     Table devButtonElement = new Table();
     devButtonElement.add(infoLabel).top();
     devButtonElement.add(devButton).left();
     menuTable.add(devButtonElement);
+
     menuTable.row();
+
     menuTable.add(startButton).minSize(150);
   }
 
@@ -159,8 +167,6 @@ public class MainMenuScreen extends BaseScreen {
     } else {
       game.setScreen(new GameControllerScreen(game, seed));
     }
-
-    System.out.println("STARTED GAME, WOO!");
   }
 
   public void changeDebug() {
