@@ -25,6 +25,8 @@ public class SoundManager {
   }
 
   private void playSound(PlaySoundEvent event) {
+    System.out.println("playing sound" + event.soundCue() + " " +  event.volume());
+
     Sound sound = Assets.getSound(event);
     if (event.loop()) {
       killLoop(event.toKeyString());

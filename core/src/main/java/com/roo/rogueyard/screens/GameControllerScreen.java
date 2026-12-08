@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.roo.rogueyard.GameView;
+import com.roo.rogueyard.audio.SoundManager;
 import com.roo.rogueyard.input.HUDInputProcessor;
 import com.roo.rogueyard.input.PlayerInputProcessor;
 import com.roo.rogueyard.render.element.elements.HealthBarElement;
@@ -62,6 +63,8 @@ public class GameControllerScreen extends BaseScreen {
         new GameModel(
             layerHitboxResolutionFactor, layerSpriteResolutionFactor, layerHitboxScale, isovalue);
     gameView = new GameView(camera, layerSpriteScale);
+
+    SoundManager soundManager = new SoundManager(gameModel);
 
     initInputProcessors(camera);
 

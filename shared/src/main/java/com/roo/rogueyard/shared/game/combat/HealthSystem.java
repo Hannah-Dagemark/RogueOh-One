@@ -6,7 +6,9 @@ import com.roo.rogueyard.shared.engine.ecs.ECSSystemSingle;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
+import com.roo.rogueyard.shared.game.event.PlaySoundEvent;
 import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
+import com.roo.rogueyard.shared.game.sound.SoundCue;
 
 public class HealthSystem extends ECSSystemSingle<HealthComponent> {
   private final CompositeEventBus eventBus;
@@ -28,9 +30,16 @@ public class HealthSystem extends ECSSystemSingle<HealthComponent> {
 
     if (previousHealth != component.health) {
       eventBus.external.publish(new UpdateHealthEvent(entity, component));
+      if (previousHealth > component.health) {
+        eventBus.external.publish(new PlaySoundEvent(entity, SoundCue.HURT));
+      }
+      else{
+        eventBus.external.publish(new PlaySoundEvent(entity, SoundCue.HEAL));
+      }
     }
 
     if (component.health <= 0) {
+      eventBus.external.publish(new PlaySoundEvent(entity, SoundCue.DIE));
       EntityManager.getInstance().destroyEntity(entity);
     }
 

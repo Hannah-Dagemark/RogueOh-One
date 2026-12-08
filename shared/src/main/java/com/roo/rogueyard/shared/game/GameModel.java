@@ -1,6 +1,5 @@
 /* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
 package com.roo.rogueyard.shared.game;
-
 import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.shared.engine.ecs.ComponentManager;
 import com.roo.rogueyard.shared.engine.ecs.ECSManager;
@@ -13,18 +12,12 @@ import com.roo.rogueyard.shared.game.combat.HealthSystem;
 import com.roo.rogueyard.shared.game.combat.ResistanceSystem;
 import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
 import com.roo.rogueyard.shared.game.combat.weapon.WeaponComponent;
-import com.roo.rogueyard.shared.game.event.CompositeEventBus;
-import com.roo.rogueyard.shared.game.event.CreateVisualMapEvent;
-import com.roo.rogueyard.shared.game.event.GameEventBus;
-import com.roo.rogueyard.shared.game.event.PlayMusicEvent;
-import com.roo.rogueyard.shared.game.event.GameOverEvent;
+import com.roo.rogueyard.shared.game.event.*;
 import com.roo.rogueyard.shared.game.npc.ecs.HuntBehaviourSystem;
 import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourSystem;
-import com.roo.rogueyard.shared.game.physics.LayerBodyFactory;
-import com.roo.rogueyard.shared.game.physics.PhysicsSystem;
-import com.roo.rogueyard.shared.game.physics.TransformComponent;
-import com.roo.rogueyard.shared.game.physics.VelocityFactorSystem;
+import com.roo.rogueyard.shared.game.physics.*;
 import com.roo.rogueyard.shared.game.player.PlayerEntity;
+import com.roo.rogueyard.shared.game.player.PlayerFactory;
 import com.roo.rogueyard.shared.game.sound.MusicTrack;
 import com.roo.rogueyard.shared.game.statemachine.GraphBundleManager;
 import com.roo.rogueyard.shared.game.statemachine.StateMachineSystem;
@@ -71,7 +64,7 @@ public final class GameModel {
 
     player = PlayerFactory.createPlayer(eventBus);
     eventBus.external.publish(new PlayMusicEvent(MusicTrack.BANJOES, true));//adds music :D
-  }
+
     player.positionPlayerInDescent(WorldManager.getInstance().getCurrentLayer());
 
     // NOTE: Placeholder
