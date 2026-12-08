@@ -8,6 +8,7 @@ import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
 import com.roo.rogueyard.shared.engine.ecs.SystemManager;
 import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
+import com.roo.rogueyard.shared.game.combat.AllegianceComponent;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.combat.HealthSystem;
 import com.roo.rogueyard.shared.game.combat.ResistanceSystem;
@@ -19,6 +20,7 @@ import com.roo.rogueyard.shared.game.event.GameEventBus;
 import com.roo.rogueyard.shared.game.event.GameOverEvent;
 import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
 import com.roo.rogueyard.shared.game.npc.ecs.HuntBehaviourSystem;
+import com.roo.rogueyard.shared.game.npc.ecs.SpawnerBehaviourSystem;
 import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourSystem;
 import com.roo.rogueyard.shared.game.physics.LayerBodyFactory;
 import com.roo.rogueyard.shared.game.physics.PhysicsSystem;
@@ -82,11 +84,13 @@ public final class GameModel {
   private void initComponents() {
     ComponentManager.getInstance().registerComponent(TransformComponent.class);
     ComponentManager.getInstance().registerComponent(BaseDamageComponent.class);
+    ComponentManager.getInstance().registerComponent(AllegianceComponent.class);
   }
 
   /** Sets up all ECS systems. */
   private void initSystems() {
     // Order here is the order systems are executed in.
+    new SpawnerBehaviourSystem();
     new StateMachineSystem<>(WeaponComponent.class);
     new ResistanceSystem();
     new HealthSystem(eventBus);

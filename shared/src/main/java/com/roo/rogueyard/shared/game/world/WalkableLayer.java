@@ -8,6 +8,7 @@ import com.roo.rogueyard.shared.engine.utils.mapgeneration.ImageWriter;
 import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
 import com.roo.rogueyard.shared.engine.utils.seed.RandomRef;
 import com.roo.rogueyard.shared.game.npc.EnemyNpcFactory;
+import com.roo.rogueyard.shared.game.npc.GoblinBossNpcFactory;
 import com.roo.rogueyard.shared.game.visual.VisualComponent;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointEntity;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointFactory;
@@ -108,6 +109,11 @@ public class WalkableLayer {
       Vector2 position = getPositionWithSpace(5);
       enemies[i] = standardEnemyFactory.createNPC(position);
     }
+
+    // TODO: move this to a better place
+    GoblinBossNpcFactory bossFactory = new GoblinBossNpcFactory();
+    bossFactory.createNPC(getPositionWithSpace(5));
+
     return enemies;
   }
 
