@@ -7,6 +7,8 @@ import com.roo.rogueyard.shared.engine.ecs.EntityManager;
 import com.roo.rogueyard.shared.game.combat.AllegianceType;
 import com.roo.rogueyard.shared.game.AssetSource;
 import com.roo.rogueyard.shared.game.AssetSourceComponent;
+import com.roo.rogueyard.shared.game.AssetSource;
+import com.roo.rogueyard.shared.game.AssetSourceComponent;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
 import com.roo.rogueyard.shared.game.combat.damage.DamageTypes;
