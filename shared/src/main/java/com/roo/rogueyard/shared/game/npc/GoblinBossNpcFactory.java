@@ -18,7 +18,7 @@ import com.roo.rogueyard.shared.game.visual.VisualType;
 
 /** A class to create the goblin Boss */
 public class GoblinBossNpcFactory implements NpcFactory {
-  private static final float radius = 20;
+  private static final float radius = 10;
   private static final float linearDamping = 1;
   private static final float density = 1;
   private static final Vector2 scale = new Vector2(1f, 1f);
@@ -28,7 +28,7 @@ public class GoblinBossNpcFactory implements NpcFactory {
     Entity enemy = EntityManager.getInstance().createEntity();
     enemy.addComponent(new TransformComponent(position, scale, 0f));
     enemy.addComponent(new PhysicsBodyComponent(bodyBlueprint()));
-    enemy.addComponent(new HealthComponent(1000));
+    enemy.addComponent(new HealthComponent(500));
     enemy.addComponent(new BaseDamageComponent(new DamageTypes(0, 50, 0, 0, 0)));
     enemy.addComponent(new VisualComponent(VisualType.BOSS, true));
     enemy.addComponent(new AllegianceComponent(AllegianceType.HOSTILE));
