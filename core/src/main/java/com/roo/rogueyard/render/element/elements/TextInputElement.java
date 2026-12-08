@@ -29,13 +29,11 @@ public class TextInputElement extends GameRenderableElement {
 
   public TextInputElement(Vector2 position) {
     sprite.setPosition(position.x - sprite.getWidth() / 2, position.y - sprite.getHeight() / 2);
-    sprite.setScale(4);
   }
 
   public TextInputElement(Vector2 position, String placeholderText) {
     this.placeholderText = placeholderText;
     sprite.setPosition(position.x - sprite.getWidth() / 2, position.y - sprite.getHeight() / 2);
-    sprite.setScale(4);
   }
 
   @Override
@@ -85,5 +83,10 @@ public class TextInputElement extends GameRenderableElement {
   @Override
   public Shape2D getHitbox() {
     return sprite.getBoundingRectangle();
+  }
+
+  @Override
+  public void setScale(float scale) {
+    sprite.setScale(scale);
   }
 }

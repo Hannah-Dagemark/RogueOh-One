@@ -53,6 +53,8 @@ public abstract class GameRenderableElement implements GameRenderable {
   /** Update the sprite to conform to the given position. */
   public void updatePosition(Vector2 position) {}
 
+  public void setScale(float scale) {}
+
   /**
    * Get the position of the element
    *

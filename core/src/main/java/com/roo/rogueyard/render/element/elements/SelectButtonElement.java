@@ -30,7 +30,6 @@ public class SelectButtonElement extends GameRenderableElement implements Button
     this.selectedTexture = selectedTexture;
     sprite = new Sprite(unselectedTexture);
 
-    sprite.setScale(4);
     sprite.setPosition(position.x - sprite.getWidth() / 2, position.y - sprite.getHeight() / 2);
     InputMultiplexer multiplexer = (InputMultiplexer) Gdx.input.getInputProcessor();
     multiplexer.addProcessor(new ButtonInputProcessor(this, elementProjectionCamera));
@@ -72,4 +71,11 @@ public class SelectButtonElement extends GameRenderableElement implements Button
   public Shape2D getHitbox() {
     return sprite.getBoundingRectangle();
   }
+
+  @Override
+  public void setScale(float scale) {
+    sprite.setScale(scale);
+  }
+
 }
+

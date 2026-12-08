@@ -27,7 +27,6 @@ public class ActionButtonElement extends GameRenderableElement implements Button
   public ActionButtonElement(Texture texture, Vector2 position, Supplier<Boolean> supplier, Camera elementProjectionCamera) {
     sprite = new Sprite(texture);
     sprite.setPosition(position.x - sprite.getWidth() / 2, position.y - sprite.getHeight() / 2);
-    sprite.setScale(5);
     runWhenPressed = supplier;
     InputMultiplexer multiplexer = (InputMultiplexer) Gdx.input.getInputProcessor();
     multiplexer.addProcessor(new ButtonInputProcessor(this, elementProjectionCamera));
@@ -57,5 +56,10 @@ public class ActionButtonElement extends GameRenderableElement implements Button
   @Override
   public Shape2D getHitbox() {
     return sprite.getBoundingRectangle();
+  }
+
+  @Override
+  public void setScale(float scale) {
+    sprite.setScale(scale);
   }
 }
