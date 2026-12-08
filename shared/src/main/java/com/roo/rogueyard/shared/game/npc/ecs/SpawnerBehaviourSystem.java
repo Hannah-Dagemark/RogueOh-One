@@ -6,15 +6,18 @@ import com.roo.rogueyard.shared.engine.ecs.ComponentManager;
 import com.roo.rogueyard.shared.engine.ecs.ECSSystemSingle;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.game.combat.AllegianceComponent;
-import com.roo.rogueyard.shared.game.npc.SpawnerNpcFactory;
+import com.roo.rogueyard.shared.game.npc.GooberNpcFactory;
+import com.roo.rogueyard.shared.game.npc.Spawner;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import java.util.Map;
 
 /**
- * System which spawns NPCs on the entity keeping a check on if an entity is within spawning
+ * System which spawns NPCs on the entity keeping a check on if an entity is
+ * within spawning
  * distance.
  *
- * <p>A SpawnerBehaviourComponent requires an allegiance
+ * <p>
+ * A SpawnerBehaviourComponent requires an allegiance
  */
 public class SpawnerBehaviourSystem extends ECSSystemSingle<SpawnerBehaviourComponent> {
 
@@ -31,12 +34,10 @@ public class SpawnerBehaviourSystem extends ECSSystemSingle<SpawnerBehaviourComp
       var targetTransform = targetBehaviour.aggroTarget.getComponent(TransformComponent.class);
       var delta = new Vector2(transform.position).sub(targetTransform.position);
 
-      // TODO: specify here which npc to spawn
-
       // TODO: use deltatime here
       if (spawnerBehaviour.cooldown <= 0) {
-        SpawnerNpcFactory spawnerNpcFactory = new SpawnerNpcFactory();
-        spawnerNpcFactory.createNPC(transform.position);
+        Spawner spawner = new Spawner(spawnerBehaviour.factory);
+        spawner.spawn(transform.position);
         spawnerBehaviour.cooldown = spawnerBehaviour.spawnrate;
       } else {
         spawnerBehaviour.cooldown--;
@@ -47,8 +48,8 @@ public class SpawnerBehaviourSystem extends ECSSystemSingle<SpawnerBehaviourComp
       }
 
     } else {
-      Map<Entity, TransformComponent> eligibleTargets =
-          ComponentManager.getInstance().getComponentsMap(TransformComponent.class);
+      Map<Entity, TransformComponent> eligibleTargets = ComponentManager.getInstance()
+          .getComponentsMap(TransformComponent.class);
 
       for (var target : eligibleTargets.entrySet()) {
         var targetEntity = target.getKey();

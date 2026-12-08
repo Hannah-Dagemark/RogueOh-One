@@ -16,26 +16,15 @@ import com.roo.rogueyard.shared.game.visual.VisualComponent;
 import com.roo.rogueyard.shared.game.visual.VisualType;
 
 /**
- * Generic enemy Npc factory, which produces an enemy somewhere in the middle of the screen ( when
- * fullscreen ) which chases the player when it gets within range. At the moment, a good baseline
- * and template for expansion. Maybe a good future superclass to unify 'enemy' functionality and
- * structuring.
+ * Funny little goobers :D
+ * does poison damage
  */
-public class SpawnerNpcFactory implements NpcFactory {
-  // TODO: these fields should probably be defined for each type of NPC instead of
-  // being hardcoded into the spawner
+public class GooberNpcFactory implements NpcFactory {
   private static final float radius = 5;
   private static final float linearDamping = 1;
   private static final float density = 3f;
   private static final Vector2 scale = new Vector2(1f, 1f);
 
-  public SpawnerNpcFactory() {
-    // TODO: make this generalized for all NPC types
-    // this would require the enemies to be defined in classes
-    // (or something similar)
-  }
-
-  // TEMP: only spawns small goobers for now, see todo above
   @Override
   public Entity createNPC(Vector2 position) {
     Entity goober = EntityManager.getInstance().createEntity();

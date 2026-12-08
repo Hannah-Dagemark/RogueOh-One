@@ -16,8 +16,8 @@ import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.visual.VisualComponent;
 import com.roo.rogueyard.shared.game.visual.VisualType;
 
-/** A class to create boss npcs (right now hardcoded for a specific boss) */
-public class BossNpcFactory implements NpcFactory {
+/** A class to create the goblin Boss */
+public class GoblinBossNpcFactory implements NpcFactory {
   private static final float radius = 20;
   private static final float linearDamping = 1;
   private static final float density = 1;
@@ -32,7 +32,7 @@ public class BossNpcFactory implements NpcFactory {
     enemy.addComponent(new BaseDamageComponent(new DamageTypes(0, 50, 0, 0, 0)));
     enemy.addComponent(new VisualComponent(VisualType.BOSS, true));
     enemy.addComponent(new AllegianceComponent(AllegianceType.HOSTILE));
-    enemy.addComponent(new SpawnerBehaviourComponent(50, 500));
+    enemy.addComponent(new SpawnerBehaviourComponent(50, 500, new GooberNpcFactory()));
     return enemy;
   }
 
