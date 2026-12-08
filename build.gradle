@@ -77,6 +77,9 @@ configure(subprojects) {
       endWithNewline()
     }
     java {
+
+      targetExclude("src/main/java/com/roo/rogueyard/shared/engine/utils/mapgeneration/SimplexNoise.java")
+
       // Import formatting
       shortenFullyQualifiedTypes()
       importOrder()
@@ -91,7 +94,7 @@ configure(subprojects) {
       // make sure every file has the following copyright header.
       // optionally, Spotless can set copyright years by digging
       // through git history (see "license" section below)
-      licenseHeader '/* (C)$YEAR */'
+      licenseHeader '/* (C)$YEAR Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */'
     }
   }
 }

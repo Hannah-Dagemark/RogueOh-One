@@ -1,13 +1,10 @@
-/* (C)2026 */
 package com.roo.rogueyard.shared.game.player;
 
 import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
 import com.roo.rogueyard.shared.game.AssetSource;
 import com.roo.rogueyard.shared.game.AssetSourceComponent;
-import com.roo.rogueyard.shared.game.HealthComponent;
-import com.roo.rogueyard.shared.game.VisualComponent;
-import com.roo.rogueyard.shared.game.VisualType;
+import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
 import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
 import com.roo.rogueyard.shared.game.physics.BodyBlueprint;
@@ -29,9 +26,8 @@ public final class PlayerFactory {
     PlayerEntity player = new PlayerEntity(EntityManager.getInstance().claimEntityId());
     player.addComponent(new AssetSourceComponent(AssetSource.PLAYER));
     player.addComponent(new HealthComponent(maxHealth));
-    player.addComponent(new TransformComponent(new Vector2(500, 200)));
+    player.addComponent(new TransformComponent(new Vector2()));
     player.addComponent(new PhysicsBodyComponent(bodyBlueprint()));
-    player.addComponent(new VisualComponent(VisualType.PLAYER));
     player.addComponent(new VelocityComponent(new Vector2(0, 0)));
     player.addComponent(new VelocityFactorComponent());
 

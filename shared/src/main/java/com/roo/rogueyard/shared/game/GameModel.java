@@ -1,4 +1,4 @@
-/* (C)2026 */
+/* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
 package com.roo.rogueyard.shared.game;
 
 import com.badlogic.gdx.math.Vector2;
@@ -8,24 +8,27 @@ import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
 import com.roo.rogueyard.shared.engine.ecs.SystemManager;
 import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
-import com.roo.rogueyard.shared.game.combat.BaseDamageComponent;
-import com.roo.rogueyard.shared.game.combat.WeaponComponent;
+import com.roo.rogueyard.shared.game.combat.HealthComponent;
+import com.roo.rogueyard.shared.game.combat.HealthSystem;
+import com.roo.rogueyard.shared.game.combat.ResistanceSystem;
+import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
+import com.roo.rogueyard.shared.game.combat.weapon.WeaponComponent;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
 import com.roo.rogueyard.shared.game.event.CreateVisualMapEvent;
 import com.roo.rogueyard.shared.game.event.GameEventBus;
 import com.roo.rogueyard.shared.game.event.PlayMusicEvent;
-import com.roo.rogueyard.shared.game.npc.EnemyNpcFactory;
+import com.roo.rogueyard.shared.game.event.GameOverEvent;
 import com.roo.rogueyard.shared.game.npc.ecs.HuntBehaviourSystem;
 import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourSystem;
+import com.roo.rogueyard.shared.game.physics.LayerBodyFactory;
 import com.roo.rogueyard.shared.game.physics.PhysicsSystem;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.physics.VelocityFactorSystem;
-import com.roo.rogueyard.shared.game.physics.VelocitySystem;
 import com.roo.rogueyard.shared.game.player.PlayerEntity;
-import com.roo.rogueyard.shared.game.player.PlayerFactory;
 import com.roo.rogueyard.shared.game.sound.MusicTrack;
 import com.roo.rogueyard.shared.game.statemachine.GraphBundleManager;
 import com.roo.rogueyard.shared.game.statemachine.StateMachineSystem;
+import com.roo.rogueyard.shared.game.visual.VisualSystem;
 import com.roo.rogueyard.shared.game.world.WorldManager;
 
 /** Holds the game state. */
@@ -36,31 +39,44 @@ public final class GameModel {
   private final PlayerEntity player;
   private final PseudoSeed seed;
   private Vector2 movementInput = new Vector2();
+  private Vector2 pointerPositionInput = new Vector2();
+  private boolean pointerDownInput;
   private boolean sprintInput;
   private boolean descendInput;
+  private final float layerLayoutResolutionFactor;
 
-  public GameModel() {
+  /**
+   * Creates a new game model.
+   *
+   * @param layerHitboxResolutionFactor The resolution multiplier for the layer layout used for
+   *     generating the layer hitboxes.
+   * @param layerHitboxScale The scale multiplier for all positions in the layer hitboxes.
+   * @param isovalue The isovalue used for marching squares.
+   */
+  public GameModel(
+      float layerHitboxResolutionFactor,
+      float layerLayoutResolutionFactorIn,
+      float layerHitboxScale,
+      float isovalue) {
+    layerLayoutResolutionFactor = layerLayoutResolutionFactorIn;
+    WorldManager.getInstance()
+        .setLayerBodyFactory(
+            new LayerBodyFactory(layerHitboxResolutionFactor, layerHitboxScale, isovalue));
+    WorldManager.getInstance().setIsovalue(isovalue);
+
     seed = new PseudoSeed(12345);
     initComponents();
     initSystems();
-    /* initEntities(); TODO: Remove comment. */
     initWorld();
 
     player = PlayerFactory.createPlayer(eventBus);
     eventBus.external.publish(new PlayMusicEvent(MusicTrack.BANJOES, true));//adds music :D
   }
+    player.positionPlayerInDescent(WorldManager.getInstance().getCurrentLayer());
 
-  /**
-   * Initialise all non-player entities. At the moment used for demo, this will be moved to
-   * layer-specific functionality later on.
-   */
-  /* TODO: Move to Layer's concern once layer is implemented. */
-  private void initEntities() {
-    EnemyNpcFactory enemyFactory = new EnemyNpcFactory();
-    enemies = new Entity[3];
-    for (int i = 0; i <= 2; i++) {
-      enemies[i] = enemyFactory.createNPC();
-    }
+    // NOTE: Placeholder
+    eventBus.external.publish(
+        new UpdateHealthEvent(player, player.getComponent(HealthComponent.class)));
   }
 
   /** Sets up all ECS components that don't have a primary system that initialises them. */
@@ -88,13 +104,29 @@ public final class GameModel {
     WorldManager.getInstance().setSeed(seed);
     WorldManager.getInstance().generateNewMap();
     WorldManager.getInstance().initializeMap();
-    int[][] currMap = WorldManager.getInstance().getCurrentLayer().getLayerLayout(5);
-    eventBus.external.publish(new CreateVisualMapEvent(currMap));
+
+    sendCreateVisualEvent();
+  }
+
+  private void sendCreateVisualEvent() {
+    int[][] mapToSend =
+        WorldManager.getInstance().getCurrentLayer().getLayerLayout(layerLayoutResolutionFactor);
+    eventBus.external.publish(new CreateVisualMapEvent(mapToSend));
   }
 
   /** Set the input vector that controls which direction the player moves. */
   public void setMovementInput(Vector2 movementInput) {
     this.movementInput = new Vector2(movementInput).nor();
+  }
+
+  /** Set the input vector that controls where the pointer is. */
+  public void setPointerPositionInput(Vector2 pointerPositionInput) {
+    this.pointerPositionInput = new Vector2(pointerPositionInput);
+  }
+
+  /** Set the pointer down input. */
+  public void setPointerDownInput(boolean pointerDownInput) {
+    this.pointerDownInput = pointerDownInput;
   }
 
   /** Set the input for sprinting. */
@@ -122,6 +154,12 @@ public final class GameModel {
 
   /** Update the game state. */
   public void update(float deltaTime) {
+    if (player.getComponent(TransformComponent.class) == null) {
+      eventBus.external.publish(new GameOverEvent());
+      eventBus.external.dispatch();
+      return;
+    }
+
     applyInput();
 
     ECSManager.getInstance().update(deltaTime);
@@ -134,6 +172,10 @@ public final class GameModel {
   private void applyInput() {
     player.accelerate(movementInput);
 
+    if (pointerDownInput) {
+      player.shoot(pointerPositionInput);
+    }
+
     if (sprintInput) {
       player.sprint();
     } else {
@@ -143,9 +185,10 @@ public final class GameModel {
     if (descendInput) {
       descendInput = false;
 
-      player.descendPlayer();
-      int[][] currMap = WorldManager.getInstance().getCurrentLayer().getLayerLayout(5);
-      eventBus.external.publish(new CreateVisualMapEvent(currMap));
+      if (player.descendPlayer()) {
+        sendCreateVisualEvent();
+        player.positionPlayerInDescent(WorldManager.getInstance().getCurrentLayer());
+      }
     }
   }
 

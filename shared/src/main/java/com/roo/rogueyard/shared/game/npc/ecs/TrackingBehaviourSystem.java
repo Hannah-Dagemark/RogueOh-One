@@ -1,4 +1,4 @@
-/* (C)2026 */
+/* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
 package com.roo.rogueyard.shared.game.npc.ecs;
 
 import com.badlogic.gdx.math.Vector2;
@@ -18,8 +18,8 @@ import java.util.Map;
  * different responses beyond a simple hunt if a targetable enttiy is located
  */
 public class TrackingBehaviourSystem extends ECSSystemSingle<TrackingBehaviourComponent> {
-  private static final float acceleration = 5000000;
-  private static final float maxVelocity = 1.5f;
+  private static final float acceleration = 500000;
+  private static final float maxVelocity = 0.03f;
 
   public TrackingBehaviourSystem() {
     super(TrackingBehaviourComponent.class);

@@ -1,5 +1,13 @@
 # RogueYard
 
+# Usage
+How to run the game:
+`gradle run` or `./gradlew run`
+
+## Controls
+Space to start the game. WASD or arrow keys to move. Shift to sprint. Left mouse to shoot. E to descend at red points.
+
+## Info
 A [libGDX](https://libgdx.com/) project generated with [gdx-liftoff](https://github.com/libgdx/gdx-liftoff).
 
 This project was generated with a template including simple application launchers and an `ApplicationAdapter` extension that draws libGDX logo.

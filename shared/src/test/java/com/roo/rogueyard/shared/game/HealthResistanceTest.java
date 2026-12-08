@@ -1,9 +1,12 @@
-/* (C)2026 */
 package com.roo.rogueyard.shared.game;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
+import com.roo.rogueyard.shared.game.combat.HealthComponent;
+import com.roo.rogueyard.shared.game.combat.ResistanceComponent;
+import com.roo.rogueyard.shared.game.combat.damage.DamageResistance;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Test;
 
 class HealthResistanceTest extends IntegrationTest {

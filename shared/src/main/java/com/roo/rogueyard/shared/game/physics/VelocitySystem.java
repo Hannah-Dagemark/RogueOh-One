@@ -1,4 +1,3 @@
-/* (C)2026 */
 package com.roo.rogueyard.shared.game.physics;
 
 import com.roo.rogueyard.shared.engine.ecs.ECSSystemSingle;
