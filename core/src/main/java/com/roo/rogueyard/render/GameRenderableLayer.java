@@ -40,7 +40,7 @@ public class GameRenderableLayer implements GameRenderable {
     updateSprites();
   }
 
-  // FIX: this is cpu based, should be GPU
+  // FIX: this is cpu based, should be GPU!
   private void createMapTexture(int[][] mapLayout) {
     int height = mapLayout.length;
     int width = mapLayout[0].length;
