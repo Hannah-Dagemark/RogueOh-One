@@ -1,5 +1,13 @@
 # RogueYard
 
+# Usage
+How to run the game:
+`gradle run` or `./gradlew run`
+
+## Controls
+Space to start the game. WASD or arrow keys to move. Shift to sprint. Left mouse to shoot. E to descend at red points.
+
+## Info
 A [libGDX](https://libgdx.com/) project generated with [gdx-liftoff](https://github.com/libgdx/gdx-liftoff).
 
 This project was generated with a template including simple application launchers and an `ApplicationAdapter` extension that draws libGDX logo.
@@ -34,3 +42,7 @@ Useful Gradle tasks and flags:
 
 Note that most tasks that are not specific to a single project can be run with `name:` prefix, where the `name` should be replaced with the ID of a specific project.
 For example, `core:clean` removes `build` folder only from the `core` project.
+
+## Developer notes
+
+The project uses 'junit' tests and 'spotless' to enforce code formatting. These must both succeed all tests and format checks for pull requests to be valid for merge. It is recommended to run 'gradle test' or './gradlew test' before making a pull request.

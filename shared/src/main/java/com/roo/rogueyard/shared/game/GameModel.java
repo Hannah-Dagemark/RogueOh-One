@@ -1,64 +1,88 @@
+/* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
 package com.roo.rogueyard.shared.game;
 
 import com.badlogic.gdx.math.Vector2;
+import com.roo.rogueyard.shared.engine.ecs.ComponentManager;
+import com.roo.rogueyard.shared.engine.ecs.ECSManager;
+import com.roo.rogueyard.shared.engine.ecs.Entity;
+import com.roo.rogueyard.shared.engine.ecs.EntityManager;
+import com.roo.rogueyard.shared.engine.ecs.SystemManager;
 import com.roo.rogueyard.shared.engine.ecs.*;
-import com.roo.rogueyard.shared.game.combat.BaseDamageComponent;
-import com.roo.rogueyard.shared.game.combat.WeaponComponent;
 import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
+import com.roo.rogueyard.shared.game.combat.HealthComponent;
+import com.roo.rogueyard.shared.game.combat.HealthSystem;
+import com.roo.rogueyard.shared.game.combat.ResistanceSystem;
+import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
+import com.roo.rogueyard.shared.game.combat.weapon.WeaponComponent;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
+import com.roo.rogueyard.shared.game.event.CreateVisualMapEvent;
 import com.roo.rogueyard.shared.game.event.GameEventBus;
+import com.roo.rogueyard.shared.game.event.GameOverEvent;
+import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
 import com.roo.rogueyard.shared.game.item.Equippable;
-import com.roo.rogueyard.shared.game.item.InventoryComponent;
 import com.roo.rogueyard.shared.game.item.Item;
 import com.roo.rogueyard.shared.game.item.Usable;
 import com.roo.rogueyard.shared.game.npc.EnemyNpcFactory;
 import com.roo.rogueyard.shared.game.npc.ecs.HuntBehaviourSystem;
 import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourSystem;
+import com.roo.rogueyard.shared.game.physics.LayerBodyFactory;
 import com.roo.rogueyard.shared.game.physics.PhysicsSystem;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.physics.VelocityFactorSystem;
 import com.roo.rogueyard.shared.game.physics.VelocitySystem;
 import com.roo.rogueyard.shared.game.player.PlayerEntity;
 import com.roo.rogueyard.shared.game.player.PlayerFactory;
-import com.roo.rogueyard.shared.game.world.WorldManager;
 import com.roo.rogueyard.shared.game.statemachine.GraphBundleManager;
 import com.roo.rogueyard.shared.game.statemachine.StateMachineSystem;
+import com.roo.rogueyard.shared.game.visual.VisualSystem;
+import com.roo.rogueyard.shared.game.world.WorldManager;
 
-/**
- * Holds the game state.
- */
+/** Holds the game state. */
 public final class GameModel {
-    private final CompositeEventBus eventBus = new CompositeEventBus();
+  private final CompositeEventBus eventBus = new CompositeEventBus();
 
-    private Entity[] enemies;
-    private final PlayerEntity player;
-    private final PseudoSeed seed;
-    private Vector2 movementInput = new Vector2();
-    private boolean sprintInput;
-    private boolean descendInput;
+  private Entity[] enemies;
+  private final PlayerEntity player;
+  private final PseudoSeed seed;
+  private Vector2 movementInput = new Vector2();
+  private Vector2 pointerPositionInput = new Vector2();
+  private boolean pointerDownInput;
+  private boolean sprintInput;
+  private boolean descendInput;
+  private final float layerLayoutResolutionFactor;
 
-    public GameModel() {
-        seed = new PseudoSeed(12345);
-        initComponents();
-        initSystems();
-        /* initEntities(); TODO: Remove comment. */
-        initWorld();
+  /**
+   * Creates a new game model.
+   *
+   * @param layerHitboxResolutionFactor The resolution multiplier for the layer layout used for
+   *     generating the layer hitboxes.
+   * @param layerHitboxScale The scale multiplier for all positions in the layer hitboxes.
+   * @param isovalue The isovalue used for marching squares.
+   */
+  public GameModel(
+      float layerHitboxResolutionFactor,
+      float layerLayoutResolutionFactorIn,
+      float layerHitboxScale,
+      float isovalue) {
+    layerLayoutResolutionFactor = layerLayoutResolutionFactorIn;
+    WorldManager.getInstance()
+        .setLayerBodyFactory(
+            new LayerBodyFactory(layerHitboxResolutionFactor, layerHitboxScale, isovalue));
+    WorldManager.getInstance().setIsovalue(isovalue);
 
-        player = PlayerFactory.createPlayer(eventBus);
-    }
+    seed = new PseudoSeed(12345);
+    initComponents();
+    initSystems();
+    initWorld();
 
-    /**
-     * Initialise all non-player entities. At the moment used for demo, this
-     * will be moved to layer-specific functionality later on.
-     */
-    /* TODO: Move to Layer's concern once layer is implemented. */
-    private void initEntities() {
-        EnemyNpcFactory enemyFactory = new EnemyNpcFactory();
-        enemies = new Entity[3];
-        for (int i = 0; i <= 2; i++) {
-            enemies[i] = enemyFactory.createNPC();
-        }
-    }
+    player = PlayerFactory.createPlayer(eventBus);
+    player.positionPlayerInDescent(WorldManager.getInstance().getCurrentLayer());
+
+    // NOTE: Placeholder
+    eventBus.external.publish(
+        new UpdateHealthEvent(player, player.getComponent(HealthComponent.class)));
+  }
+
 
     /**
      * Sets up all ECS components that don't have a primary system that
@@ -67,51 +91,63 @@ public final class GameModel {
     private void initComponents() {
         ComponentManager.getInstance().registerComponent(TransformComponent.class);
         ComponentManager.getInstance().registerComponent(BaseDamageComponent.class);
-        ComponentManager.getInstance().registerComponent(InventoryComponent.class);
+        ComponentManager.getInstance().registerComponent(InventoryComponent.InventoryComponent.class);
     }
 
-    /**
-     * Sets up all ECS systems.
-     */
-    private void initSystems() {
-        // Order here is the order systems are executed in.
-        new StateMachineSystem<>(WeaponComponent.class);
-        new ResistanceSystem();
-        new HealthSystem(eventBus);
-        new PhysicsSystem();
-        new TrackingBehaviourSystem();
-        new HuntBehaviourSystem();
-        new VelocitySystem();
-        new VelocityFactorSystem();
-        new VisualSystem(eventBus);
-    }
+  /** Sets up all ECS systems. */
+  private void initSystems() {
+    // Order here is the order systems are executed in.
+    new StateMachineSystem<>(WeaponComponent.class);
+    new ResistanceSystem();
+    new HealthSystem(eventBus);
+    new PhysicsSystem();
+    new TrackingBehaviourSystem();
+    new HuntBehaviourSystem();
+    new VelocitySystem();
+    new VelocityFactorSystem();
+    new VisualSystem(eventBus);
+  }
 
-    private void initWorld() {
-        WorldManager.getInstance().setSeed(seed);
-        WorldManager.getInstance().generateNewMap();
-        WorldManager.getInstance().initializeMap();
-    }
+  private void initWorld() {
+    WorldManager.getInstance().setSeed(seed);
+    WorldManager.getInstance().generateNewMap();
+    WorldManager.getInstance().initializeMap();
 
-    /** Set the input vector that controls which direction the player moves. */
-    public void setMovementInput(Vector2 movementInput) {
-        this.movementInput = new Vector2(movementInput).nor();
-    }
+    sendCreateVisualEvent();
+  }
 
-    /** Set the input for sprinting. */
-    public void setSprintInput(boolean sprintInput) {
-        this.sprintInput = sprintInput;
-    }
+  private void sendCreateVisualEvent() {
+    int[][] mapToSend =
+        WorldManager.getInstance().getCurrentLayer().getLayerLayout(layerLayoutResolutionFactor);
+    eventBus.external.publish(new CreateVisualMapEvent(mapToSend));
+  }
 
-    /** Set the input to try to descend the next update. */
-    public void descendInput() {
-        descendInput = true;
-    }
+  /** Set the input vector that controls which direction the player moves. */
+  public void setMovementInput(Vector2 movementInput) {
+    this.movementInput = new Vector2(movementInput).nor();
+  }
 
-    // TODO: Remove this, was only for testing
-    public void hurtPlayer() {
-        player.hurtPlayer();
-    }
-    public void grantPlayer(Item item) {
+  /** Set the input vector that controls where the pointer is. */
+  public void setPointerPositionInput(Vector2 pointerPositionInput) {
+    this.pointerPositionInput = new Vector2(pointerPositionInput);
+  }
+
+  /** Set the pointer down input. */
+  public void setPointerDownInput(boolean pointerDownInput) {
+    this.pointerDownInput = pointerDownInput;
+  }
+
+  /** Set the input for sprinting. */
+  public void setSprintInput(boolean sprintInput) {
+    this.sprintInput = sprintInput;
+  }
+
+  /** Set the input to try to descend the next update. */
+  public void descendInput() {
+    descendInput = true;
+  }
+
+  public void grantPlayer(Item item) {
         if (item.getClass().isInstance(Equippable.class)) {
             player.getComponent(InventoryComponent.class).equipped.add((Equippable) item);
         }
@@ -120,55 +156,66 @@ public final class GameModel {
         }
     }
 
-    /**
-     * Returns the game event bus that can be used to send and receive events
-     * from the GameModel to the GameView.
-     */
-    public GameEventBus getExternalEventBus() {
-        return eventBus.external;
+  /**
+   * Returns the game event bus that can be used to send and receive events from the GameModel to
+   * the GameView.
+   */
+  public GameEventBus getExternalEventBus() {
+    return eventBus.external;
+  }
+
+  /** Update the game state. */
+  public void update(float deltaTime) {
+    if (player.getComponent(TransformComponent.class) == null) {
+      eventBus.external.publish(new GameOverEvent());
+      eventBus.external.dispatch();
+      return;
     }
 
-    /**
-     * Update the game state.
-     */
-    public void update(float deltaTime) {
-        applyInput();
+    applyInput();
 
-        ECSManager.getInstance().update(deltaTime);
+    ECSManager.getInstance().update(deltaTime);
 
-        eventBus.internal.dispatch();
-        eventBus.external.dispatch();
+    eventBus.internal.dispatch();
+    eventBus.external.dispatch();
+  }
+
+  /** Apply the current input to the game state. */
+  private void applyInput() {
+    player.accelerate(movementInput);
+
+    if (pointerDownInput) {
+      player.shoot(pointerPositionInput);
     }
 
-    /** Apply the current input to the game state. */
-    private void applyInput() {
-        player.setMovementDirection(movementInput);
-
-        if (sprintInput) {
-            player.sprint();
-        } else {
-            player.stopSprint();
-        }
-
-        if (descendInput) {
-            descendInput = false;
-
-            player.descendPlayer();
-        }
+    if (sprintInput) {
+      player.sprint();
+    } else {
+      player.stopSprint();
     }
 
-    /** Clears the state of all managers related to the game model. */
-    public static void resetAllManagers() {
-        EntityManager.getInstance().reset();
-        ComponentManager.getInstance().reset();
-        SystemManager.getInstance().reset();
-        ECSManager.getInstance().reset();
-        GraphBundleManager.getInstance().reset();
-        WorldManager.getInstance().reset();
-    }
+    if (descendInput) {
+      descendInput = false;
 
-    /** Clears everything to do with the game model. Including managers. */
-    public void dispose() {
-        resetAllManagers();
+      if (player.descendPlayer()) {
+        sendCreateVisualEvent();
+        player.positionPlayerInDescent(WorldManager.getInstance().getCurrentLayer());
+      }
     }
+  }
+
+  /** Clears the state of all managers related to the game model. */
+  public static void resetAllManagers() {
+    EntityManager.getInstance().reset();
+    ComponentManager.getInstance().reset();
+    SystemManager.getInstance().reset();
+    ECSManager.getInstance().reset();
+    GraphBundleManager.getInstance().reset();
+    WorldManager.getInstance().reset();
+  }
+
+  /** Clears everything to do with the game model. Including managers. */
+  public void dispose() {
+    resetAllManagers();
+  }
 }
