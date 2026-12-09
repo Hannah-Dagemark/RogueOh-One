@@ -20,9 +20,12 @@ import com.roo.rogueyard.render.GameRenderableFactory;
 import com.roo.rogueyard.render.GameRenderableLayer;
 import com.roo.rogueyard.render.element.GameRenderableElement;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
-import com.roo.rogueyard.shared.game.event.*;
+import com.roo.rogueyard.shared.game.event.CreateVisualEntityEvent;
+import com.roo.rogueyard.shared.game.event.CreateVisualLayerEvent;
+import com.roo.rogueyard.shared.game.event.DestroyVisualEntityEvent;
+import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
+import com.roo.rogueyard.shared.game.event.UpdateInventoryEvent;
 import com.roo.rogueyard.shared.game.physics.LayerBodyFactory;
-import com.roo.rogueyard.shared.game.item.Item;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -72,7 +75,8 @@ public class GameView {
       this::onDestroyVisualEntityEvent;
   public final Consumer<CreateVisualLayerEvent> createVisualMapListener =
       this::onCreateVisualLayerEvent;
-  public final Consumer<UpdateInventoryEvent> updateInventoryEventListener = this::onUpdateInventoryEvent;
+  public final Consumer<UpdateInventoryEvent> updateInventoryEventListener =
+      this::onUpdateInventoryEvent;
 
   public GameView(OrthographicCamera camera, Stage gameUIStage, boolean devMode) {
     this.camera = camera;
@@ -198,7 +202,6 @@ public class GameView {
   }
 
   private void onUpdateInventoryEvent(UpdateInventoryEvent event) {
-
 
     Image primaryItemSlot = new Image();
   }
