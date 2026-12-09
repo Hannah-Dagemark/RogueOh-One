@@ -44,7 +44,11 @@ public final class GameModel {
 
   /** Creates a new game model. */
   public GameModel() {
-    seed = new PseudoSeed(12345);
+    this(12345);
+  }
+
+  public GameModel(int gameSeed) {
+    seed = new PseudoSeed(gameSeed);
     initComponents();
     initSystems();
     initWorld();

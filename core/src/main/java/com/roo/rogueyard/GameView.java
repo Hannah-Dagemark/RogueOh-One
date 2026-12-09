@@ -42,7 +42,7 @@ public class GameView {
   public static final float modelSpriteScaleFactor = 1f / hitboxToSpriteScaleFactor;
 
   /** Render debug views. */
-  private static final boolean debug = false;
+  private final boolean debug;
 
   private final SpriteBatch batch;
   private final GameRenderableFactory renderableFactory;
@@ -68,8 +68,9 @@ public class GameView {
   public final Consumer<CreateVisualLayerEvent> createVisualMapListener =
       this::onCreateVisualLayerEvent;
 
-  public GameView(OrthographicCamera camera) {
+  public GameView(OrthographicCamera camera, boolean devMode) {
     this.camera = camera;
+    this.debug = devMode;
 
     camera.update();
 
