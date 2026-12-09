@@ -126,7 +126,19 @@ public class MainMenuScreen extends BaseScreen {
     seedInputField.setAlignment(Align.center);
     seedInputField.setTextFieldListener((textField, c) -> {
       if (!Objects.equals(textField.getText(), "")) {
-        setSeed(Integer.parseInt(textField.getText()));
+        try {
+          setSeed(Integer.parseInt(textField.getText()));
+        } catch(NumberFormatException e) {
+          if (seed > 1) {
+            int pos = textField.getCursorPosition();
+            textField.setText(String.valueOf(seed));
+            textField.setCursorPosition(pos - 1);
+          } else {
+            textField.setText("");
+          }
+        }
+      } else {
+        setSeed(0);
       }
     });
 
