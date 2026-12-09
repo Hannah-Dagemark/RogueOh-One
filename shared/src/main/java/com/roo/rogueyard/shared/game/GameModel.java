@@ -4,7 +4,6 @@ package com.roo.rogueyard.shared.game;
 import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.shared.engine.ecs.ComponentManager;
 import com.roo.rogueyard.shared.engine.ecs.ECSManager;
-import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
 import com.roo.rogueyard.shared.engine.ecs.SystemManager;
 import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
@@ -14,13 +13,12 @@ import com.roo.rogueyard.shared.game.combat.ResistanceSystem;
 import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
 import com.roo.rogueyard.shared.game.combat.weapon.WeaponComponent;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
-import com.roo.rogueyard.shared.game.event.CreateVisualMapEvent;
+import com.roo.rogueyard.shared.game.event.CreateVisualLayerEvent;
 import com.roo.rogueyard.shared.game.event.GameEventBus;
 import com.roo.rogueyard.shared.game.event.GameOverEvent;
 import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
 import com.roo.rogueyard.shared.game.npc.ecs.HuntBehaviourSystem;
 import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourSystem;
-import com.roo.rogueyard.shared.game.physics.LayerBodyFactory;
 import com.roo.rogueyard.shared.game.physics.PhysicsSystem;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.physics.VelocityFactorSystem;
@@ -36,7 +34,6 @@ import com.roo.rogueyard.shared.game.world.WorldManager;
 public final class GameModel {
   private final CompositeEventBus eventBus = new CompositeEventBus();
 
-  private Entity[] enemies;
   private final PlayerEntity player;
   private final PseudoSeed seed;
   private Vector2 movementInput = new Vector2();
@@ -44,27 +41,9 @@ public final class GameModel {
   private boolean pointerDownInput;
   private boolean sprintInput;
   private boolean descendInput;
-  private final float layerLayoutResolutionFactor;
 
-  /**
-   * Creates a new game model.
-   *
-   * @param layerHitboxResolutionFactor The resolution multiplier for the layer layout used for
-   *     generating the layer hitboxes.
-   * @param layerHitboxScale The scale multiplier for all positions in the layer hitboxes.
-   * @param isovalue The isovalue used for marching squares.
-   */
-  public GameModel(
-      float layerHitboxResolutionFactor,
-      float layerLayoutResolutionFactorIn,
-      float layerHitboxScale,
-      float isovalue) {
-    layerLayoutResolutionFactor = layerLayoutResolutionFactorIn;
-    WorldManager.getInstance()
-        .setLayerBodyFactory(
-            new LayerBodyFactory(layerHitboxResolutionFactor, layerHitboxScale, isovalue));
-    WorldManager.getInstance().setIsovalue(isovalue);
-
+  /** Creates a new game model. */
+  public GameModel() {
     seed = new PseudoSeed(12345);
     initComponents();
     initSystems();
@@ -107,9 +86,8 @@ public final class GameModel {
   }
 
   private void sendCreateVisualEvent() {
-    int[][] mapToSend =
-        WorldManager.getInstance().getCurrentLayer().getLayerLayout(layerLayoutResolutionFactor);
-    eventBus.external.publish(new CreateVisualMapEvent(mapToSend));
+    eventBus.external.publish(
+        new CreateVisualLayerEvent(WorldManager.getInstance().getCurrentLayer()));
   }
 
   /** Set the input vector that controls which direction the player moves. */
