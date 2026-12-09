@@ -31,6 +31,7 @@ public class HealthSystem extends ECSSystemSingle<HealthComponent> {
     if (previousHealth != component.health) {
       eventBus.external.publish(new UpdateHealthEvent(entity, component));
       if (previousHealth > component.health) {
+        System.out.println(previousHealth + " " + component.health);
         eventBus.external.publish(new PlaySoundEvent(entity, SoundCue.HURT));
       } else {
         eventBus.external.publish(new PlaySoundEvent(entity, SoundCue.HEAL));
