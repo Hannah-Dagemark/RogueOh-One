@@ -66,7 +66,7 @@ public class GameView {
   public final Consumer<DestroyVisualEntityEvent> destroyVisualEntityListener =
       this::onDestroyVisualEntityEvent;
   public final Consumer<CreateVisualLayerEvent> createVisualMapListener =
-      this::onCreateVisualMapEvent;
+      this::onCreateVisualLayerEvent;
 
   public GameView(OrthographicCamera camera) {
     this.camera = camera;
@@ -162,8 +162,8 @@ public class GameView {
         renderableFactory.fromVisualComponent(event.visualComponent(), event.entity()));
   }
 
-  /** Handles CreateVisualEvent events. */
-  private void onCreateVisualMapEvent(CreateVisualLayerEvent event) {
+  /** Handles CreateVisualLayerEvent events. */
+  private void onCreateVisualLayerEvent(CreateVisualLayerEvent event) {
     currentMap =
         new GameRenderableLayer(
             event.layer().getLayerLayout(GameView.layerSpriteResolutionFactor),
