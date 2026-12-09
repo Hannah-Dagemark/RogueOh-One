@@ -153,8 +153,6 @@ public class WalkableLayer {
     return item;
   }
 
-  public
-
   /**
    * Get the standard layout of the Layer given by the layout generation function
    *

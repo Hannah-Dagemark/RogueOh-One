@@ -13,12 +13,8 @@ import com.roo.rogueyard.input.HUDInputProcessor;
 import com.roo.rogueyard.input.PlayerInputProcessor;
 import com.roo.rogueyard.render.element.elements.HealthBarElement;
 import com.roo.rogueyard.shared.game.GameModel;
-import com.roo.rogueyard.shared.game.event.CreateVisualEntityEvent;
-import com.roo.rogueyard.shared.game.event.CreateVisualLayerEvent;
-import com.roo.rogueyard.shared.game.event.DestroyVisualEntityEvent;
-import com.roo.rogueyard.shared.game.event.GameEvent;
-import com.roo.rogueyard.shared.game.event.GameOverEvent;
-import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
+import com.roo.rogueyard.shared.game.event.*;
+
 import java.util.function.Consumer;
 
 /** The main screen where the game is played. Acts as the controller part of MVC. */
@@ -59,6 +55,8 @@ public class GameControllerScreen extends BaseScreen {
     camera.position.set(camera.viewportWidth / 2f, camera.viewportHeight / 2f, 0);
     camera.zoom = baseCameraZoom * GameView.modelSpriteScaleFactor;
     camera.update();
+
+    gameUIStage = new Stage();
 
     gameModel = new GameModel(seed);
     gameView = new GameView(camera, gameUIStage, setDevMode);

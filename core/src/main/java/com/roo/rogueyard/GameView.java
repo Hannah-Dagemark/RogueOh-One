@@ -79,9 +79,10 @@ public class GameView {
     this.debug = devMode;
 
     this.gameUIStage = gameUIStage;
+    this.uiTable = new Table();
+    this.inventoryTable = new Table();
     gameUIStage.addActor(uiTable);
 
-    currentMap = new GameRenderableLayer(layerSpriteScale); /* placeholder map*/
     camera.update();
 
     batch = new SpriteBatch();
