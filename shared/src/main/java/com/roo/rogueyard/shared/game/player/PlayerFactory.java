@@ -11,6 +11,7 @@ import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
 import com.roo.rogueyard.shared.game.physics.BodyBlueprint;
 import com.roo.rogueyard.shared.game.physics.PhysicsBodyComponent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
+import com.roo.rogueyard.shared.game.physics.VelocityFactorSystem;
 import com.roo.rogueyard.shared.game.visual.VisualComponent;
 import com.roo.rogueyard.shared.game.visual.VisualType;
 
@@ -19,6 +20,7 @@ public final class PlayerFactory {
   private static final float maxHealth = 100;
   private static final float radius = 10;
   private static final float linearDamping = 10;
+  private static final int xpRequiredToLevelUp = 50;
 
   private PlayerFactory() {}
 
@@ -30,6 +32,7 @@ public final class PlayerFactory {
     player.addComponent(new TransformComponent(new Vector2()));
     player.addComponent(new PhysicsBodyComponent(bodyBlueprint()));
     player.addComponent(new VisualComponent(VisualType.PLAYER));
+    player.addComponent(new LevelComponent(xpRequiredToLevelUp));
 
     eventBus.external.publish(
         new TransformPlayerEvent(player.getComponent(TransformComponent.class)));

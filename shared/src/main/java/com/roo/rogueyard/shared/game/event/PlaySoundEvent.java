@@ -13,21 +13,49 @@ import com.roo.rogueyard.shared.game.sound.SoundCue;
  * @param soundCue what kind of sound is it?
  * @param volume how loud should the sound be?
  * @param loop should the sound loop?
- * @param entityID what's the ID of the entity that plays the sound?
+ * @param loopID what's the ID of the loop so we can end the loop?
  * @param distance how far away is the entity?
  * @param angle what angle from the player is the entity?
  */
 public record PlaySoundEvent(
     AssetSource assetSource,
     SoundCue soundCue,
-    Long volume,
+    float volume,
     Boolean loop,
-    int entityID,
+    String loopID,
     float distance,
     float angle)
     implements GameEvent {
 
 
+public PlaySoundEvent(AssetSource assetSource, SoundCue soundCue){
+  this(
+    assetSource,
+    soundCue,
+    1L
+  );
+}
+
+  public PlaySoundEvent(AssetSource assetSource, SoundCue soundCue, Long volume){
+    this(
+      assetSource,
+      soundCue,
+      1L,
+      false
+    );
+  }
+
+  public PlaySoundEvent(AssetSource assetSource, SoundCue soundCue, Long volume, Boolean loop){
+    this(
+      assetSource,
+      soundCue,
+      volume,
+      loop,
+      (assetSource.name()+soundCue.name()),
+      0,
+      0
+    );
+  }
 
   public PlaySoundEvent(Entity entity, SoundCue soundCue) {
     this(
@@ -52,12 +80,8 @@ public record PlaySoundEvent(
         soundCue,
         volume,
         loop,
-        entity.id(),
+        entity.id() + soundCue.name(),
         0,
         0);
+    }
   }
-
-  public String toKeyString() {
-    return entityID + " " + soundCue.name();
-  }
-}

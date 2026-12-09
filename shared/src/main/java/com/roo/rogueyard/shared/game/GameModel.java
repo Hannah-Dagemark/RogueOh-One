@@ -8,18 +8,14 @@ import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
 import com.roo.rogueyard.shared.engine.ecs.SystemManager;
 import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
+import com.roo.rogueyard.shared.game.asset.AssetSource;
 import com.roo.rogueyard.shared.game.asset.AssetSourceComponent;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.combat.HealthSystem;
 import com.roo.rogueyard.shared.game.combat.ResistanceSystem;
 import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
 import com.roo.rogueyard.shared.game.combat.weapon.WeaponComponent;
-import com.roo.rogueyard.shared.game.event.CompositeEventBus;
-import com.roo.rogueyard.shared.game.event.CreateVisualMapEvent;
-import com.roo.rogueyard.shared.game.event.GameEventBus;
-import com.roo.rogueyard.shared.game.event.GameOverEvent;
-import com.roo.rogueyard.shared.game.event.PlayMusicEvent;
-import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
+import com.roo.rogueyard.shared.game.event.*;
 import com.roo.rogueyard.shared.game.npc.ecs.HuntBehaviourSystem;
 import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourSystem;
 import com.roo.rogueyard.shared.game.physics.LayerBodyFactory;
@@ -27,9 +23,11 @@ import com.roo.rogueyard.shared.game.physics.PhysicsSystem;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.physics.VelocityFactorSystem;
 import com.roo.rogueyard.shared.game.physics.VelocitySystem;
+import com.roo.rogueyard.shared.game.player.LevelSystem;
 import com.roo.rogueyard.shared.game.player.PlayerEntity;
 import com.roo.rogueyard.shared.game.player.PlayerFactory;
 import com.roo.rogueyard.shared.game.sound.MusicTrack;
+import com.roo.rogueyard.shared.game.sound.SoundCue;
 import com.roo.rogueyard.shared.game.statemachine.GraphBundleManager;
 import com.roo.rogueyard.shared.game.statemachine.StateMachineSystem;
 import com.roo.rogueyard.shared.game.visual.VisualSystem;
@@ -74,7 +72,7 @@ public final class GameModel {
     initWorld();
 
     player = PlayerFactory.createPlayer(eventBus);
-    eventBus.external.publish(new PlayMusicEvent(MusicTrack.BANJOES, true)); // adds music :D
+    eventBus.external.publish(new PlayMusicEvent(MusicTrack.BANJOES, 0.2f, true)); // adds music :D
 
     player.positionPlayerInDescent(WorldManager.getInstance().getCurrentLayer());
 
@@ -102,6 +100,7 @@ public final class GameModel {
     new VelocitySystem();
     new VelocityFactorSystem();
     new VisualSystem(eventBus);
+    new LevelSystem(eventBus);
   }
 
   private void initWorld() {
@@ -191,6 +190,7 @@ public final class GameModel {
 
       if (player.descendPlayer()) {
         sendCreateVisualEvent();
+        eventBus.external.publish(new PlaySoundEvent(AssetSource.DESCEND_POINT, SoundCue.DESCEND));
         player.positionPlayerInDescent(WorldManager.getInstance().getCurrentLayer());
       }
     }
