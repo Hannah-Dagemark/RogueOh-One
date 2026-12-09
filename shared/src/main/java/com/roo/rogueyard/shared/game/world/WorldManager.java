@@ -4,7 +4,6 @@ package com.roo.rogueyard.shared.game.world;
 import com.roo.rogueyard.shared.engine.HasStaticState;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
-import com.roo.rogueyard.shared.game.physics.LayerBodyFactory;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointEntity;
 
 import java.util.Set;
@@ -19,10 +18,6 @@ public final class WorldManager implements HasStaticState {
   private PseudoSeed seed;
   private LayeredMap currentMap;
   private int currentMapSize = 30;
-  private float isovalue;
-
-  /** The layer body factory used to create layer hitboxes. */
-  private LayerBodyFactory layerBodyFactory;
 
   private WorldManager() {}
 
@@ -44,54 +39,6 @@ public final class WorldManager implements HasStaticState {
    */
   public void setSeed(PseudoSeed newSeed) {
     seed = newSeed;
-  }
-
-  /**
-   * Set the layer body factory used to create layer hitboxes.
-   *
-   * @param layerBodyFactory The factory.
-   */
-  public void setLayerBodyFactory(LayerBodyFactory layerBodyFactory) {
-    if (layerBodyFactory == null) {
-      throw new RuntimeException("Cannot set layerBodyFactory to null.");
-    }
-    if (this.layerBodyFactory != null) {
-      throw new RuntimeException("layerBodyFactory already set.");
-    }
-    this.layerBodyFactory = layerBodyFactory;
-  }
-
-  /**
-   * Get the layer body factory used to create layer hitboxes.
-   *
-   * @return The layer body factory
-   */
-  public LayerBodyFactory getLayerBodyFactory() {
-    return layerBodyFactory;
-  }
-
-  /**
-   * Set the isovalue used for marching squares and layer clipping.
-   *
-   * @param isovalue The isovalue.
-   */
-  public void setIsovalue(float isovalue) {
-    if (isovalue == 0) {
-      throw new RuntimeException("Cannot set isovalue to 0.");
-    }
-    if (this.isovalue != 0) {
-      throw new RuntimeException("isovalue already set.");
-    }
-    this.isovalue = isovalue;
-  }
-
-  /**
-   * Returns the isovalue used for marching squares and layer clipping.
-   *
-   * @return The isovalue.
-   */
-  public float getIsovalue() {
-    return isovalue;
   }
 
   /** Generate a new map based on the current seed */

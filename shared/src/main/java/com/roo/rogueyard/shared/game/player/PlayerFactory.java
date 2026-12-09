@@ -17,7 +17,7 @@ import com.roo.rogueyard.shared.game.visual.VisualType;
 /** Handles creating players. */
 public final class PlayerFactory {
   private static final float maxHealth = 100;
-  private static final float radius = 10;
+  private static final float radius = 1.2f;
   private static final float linearDamping = 10;
 
   private PlayerFactory() {}

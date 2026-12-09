@@ -16,11 +16,15 @@ public class LoopUtils {
    * @return The merged loop.
    */
   public static Vector2[] mergeByDistance(Vector2[] loop, float maximumDistanceSquared) {
+    if (loop.length <= 2) {
+      return loop;
+    }
+
     List<Vector2> result = new ArrayList<>(loop.length); // Guaranteed smaller than the original
     int i = 0;
     while (i < loop.length - 1) {
       Vector2 a = loop[i];
-      Vector2 b = loop[i + 1];
+      Vector2 b = loop[(i + 1) % loop.length];
       if (MathUtilities.distanceSquared(a, b) <= maximumDistanceSquared) {
         result.add(new Vector2(a).add(b).scl(0.5f));
         i += 2; // Skip b after it was merged with a
@@ -28,15 +32,6 @@ public class LoopUtils {
         result.add(new Vector2(a));
         i++;
       }
-    }
-
-    // Wrap around
-    Vector2 a = loop[loop.length - 1];
-    Vector2 b = loop[0];
-    if (MathUtilities.distanceSquared(a, b) <= maximumDistanceSquared) {
-      result.add(new Vector2(a).add(b).scl(0.5f));
-    } else {
-      result.add(new Vector2(a));
     }
 
     Vector2[] resultArr = new Vector2[result.size()];

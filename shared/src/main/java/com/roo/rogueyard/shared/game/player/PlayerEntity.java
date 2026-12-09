@@ -31,10 +31,10 @@ import java.util.Set;
  * factory / wrapper.
  */
 public class PlayerEntity extends Entity {
-  private static final float baseAcceleration = 1000000;
-  private static final float sprintAccelerationFactor = 5;
-  private static final float baseMaxVelocity = 0.2f;
-  private static final float sprintMaxVelocityFactor = 3;
+  private static final float baseAcceleration = 1500f;
+  private static final float sprintAccelerationFactor = 5f;
+  private static final float baseMaxVelocity = 0.001f;
+  private static final float sprintMaxVelocityFactor = 3f;
   private static final float pickupRange = 50;
 
   // NOTE: Placeholder
@@ -137,14 +137,14 @@ public class PlayerEntity extends Entity {
     Entity bullet = EntityManager.getInstance().createEntity();
     bullet.addComponent(
         new TransformComponent(
-            new Vector2(position).add(direction.scl(20)),
+            new Vector2(position).add(direction.scl(2f)),
             new Vector2(1f, 1f),
             direction.angleDeg()));
     bullet.addComponent(
         new PhysicsBodyComponent(
-            BodyBlueprint.builderFromCircle(5)
+            BodyBlueprint.builderFromCircle(0.3f)
                 .bullet()
-                .initialVelocity(new Vector2(direction).scl(10f))
+                .initialVelocity(new Vector2(direction).scl(100f))
                 .categoryBits((short) 0b000000000000010)
                 .maskBits((short) 0b111111111111101)
                 .build()));

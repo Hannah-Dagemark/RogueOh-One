@@ -4,11 +4,12 @@ package com.roo.rogueyard.shared.game.world;
 import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
-import com.roo.rogueyard.shared.engine.utils.mapgeneration.ImageWriter;
+import com.roo.rogueyard.shared.engine.utils.mapgeneration.LayerGenerator;
 import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
 import com.roo.rogueyard.shared.engine.utils.seed.RandomRef;
 import com.roo.rogueyard.shared.game.item.Item;
 import com.roo.rogueyard.shared.game.npc.EnemyNpcFactory;
+import com.roo.rogueyard.shared.game.physics.LayerBodyFactory;
 import com.roo.rogueyard.shared.game.visual.VisualComponent;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointEntity;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointFactory;
@@ -17,10 +18,20 @@ import java.util.*;
 
 /** Represents the spaces the player navigates in and moves between in the world. */
 public class WalkableLayer {
-  private static final double distanceTaper =
-      7; // increase for more aggressive generation of walls around the edges
-  private static final double scaleFactor =
-      0.14; // Scales the image in or out in sharpness. Lower values tends to mean less cohesion.
+  /** The clipping point between 0 and 1. Under this value is ground and over it is wall. */
+  public static final float clippingValue = 0.25f;
+
+  /**
+   * Increase for more aggressive generation of walls around the edges, creating a larger buffer
+   * between map edge and playable area.
+   */
+  private static final double distanceTaper = 7;
+
+  /**
+   * Scales the map in or out in sharpness. Lower values tends to mean less cohesion. Behaves
+   * similar to zooming in or out.
+   */
+  private static final double scaleFactor = 0.14;
 
   private final DescendPointEntity[] descendPoints;
   private Map<Entity, Item> droppedItems = new HashMap<>();
@@ -65,13 +76,13 @@ public class WalkableLayer {
 
   /** Activates the current layer, making objects visible and spawns enemies. */
   void activateLayer() {
-    enemies = generateEnemies(this.seed.getRandom(enemyRandomizer), this.difficultyFactor);
+    enemies = generateEnemies(seed.getRandom(enemyRandomizer), difficultyFactor);
 
     for (DescendPointEntity descendPoint : descendPoints) {
       descendPoint.getComponent(VisualComponent.class).visible = true;
     }
 
-    layerBodyEntities = WorldManager.getInstance().getLayerBodyFactory().createLayerBodyEntities();
+    layerBodyEntities = LayerBodyFactory.createLayerBodyEntities(this);
   }
 
   /**
@@ -156,21 +167,18 @@ public class WalkableLayer {
   /**
    * Generate a scaled representation of the layer layout.
    *
-   * @param scale A floating point scalar multiplier of the resolution of the layer layout plane.
+   * @param resolutionFactor A floating point scalar multiplier of the resolution of the layer
+   *     layout plane.
    * @return A 2-dimensional array of 0 or 1 integers, representing walls or walkable terrain.
    */
-  public int[][] getLayerLayout(float scale) {
-    if (layerLayoutAtScaleMap.containsKey(scale)) {
-      return layerLayoutAtScaleMap.get(scale);
+  public int[][] getLayerLayout(float resolutionFactor) {
+    if (layerLayoutAtScaleMap.containsKey(resolutionFactor)) {
+      return layerLayoutAtScaleMap.get(resolutionFactor);
     } else {
       int[][] map =
-          ImageWriter.generateSimplexNoiseMap(
-              this.layoutSeed,
-              scale,
-              scaleFactor,
-              WorldManager.getInstance().getIsovalue(),
-              distanceTaper);
-      layerLayoutAtScaleMap.put(scale, map);
+          LayerGenerator.generateSimplexNoiseMap(
+              layoutSeed, resolutionFactor, scaleFactor, clippingValue, distanceTaper);
+      layerLayoutAtScaleMap.put(resolutionFactor, map);
       return map;
     }
   }
@@ -178,13 +186,14 @@ public class WalkableLayer {
   /**
    * Generate a float scaled representation of the layer layout.
    *
-   * @param scale A floating point scalar multiplier of the resolution of the layer layout plane.
+   * @param resolutionFactor A floating point scalar multiplier of the resolution of the layer
+   *     layout plane.
    * @return A 2-dimensional array of values between 0 and 1, representing walls or walkable
    *     terrain.
    */
-  public float[][] getLayerLayoutFloat(float scale) {
-    return ImageWriter.generateSimplexNoiseMapFloat(
-        this.layoutSeed, scale, scaleFactor, distanceTaper);
+  public float[][] getLayerLayoutFloat(float resolutionFactor) {
+    return LayerGenerator.generateSimplexNoiseMapFloat(
+        layoutSeed, resolutionFactor, scaleFactor, distanceTaper);
   }
 
   public Vector2 getPositionWithSpace(int zoneDiameter) {
@@ -210,10 +219,11 @@ public class WalkableLayer {
       }
     }
 
-    position.sub(halfLayerSize);
-    position.scl(new Vector2(2f, -2f));
-
-    return position;
+    return ijToWorldCoordinates(
+        Math.round(position.x),
+        Math.round(position.y),
+        Math.round(halfLayerSize.x * 2),
+        Math.round(halfLayerSize.y * 2));
   }
 
   public boolean isOutOfBounds(Vector2 position, int zoneDiameter) {
@@ -223,7 +233,7 @@ public class WalkableLayer {
       for (int j = (int) position.y - Math.floorDiv(zoneDiameter, 2);
           j <= (int) position.y + Math.floorDiv(zoneDiameter, 2);
           j++) {
-        if (i > 0 && i < 1000 && j > 0 && j < 1000) {
+        if (i > 0 && i < getLayerLayout().length && j > 0 && j < getLayerLayout()[0].length) {
           if (getLayerLayout()[i][j] == 1) {
             return true;
           }
@@ -231,6 +241,22 @@ public class WalkableLayer {
       }
     }
     return false;
+  }
+
+  /**
+   * Converts i and j indices in the given layer map with the given width and height to the world
+   * coordinate that entry represents.
+   *
+   * @param i The column.
+   * @param j The row.
+   * @param width The layer map width.
+   * @param height The layer map height.
+   * @return The world position.
+   */
+  public static Vector2 ijToWorldCoordinates(int i, int j, int width, int height) {
+    return new Vector2(i, j)
+        .sub(width / 2f, height / 2f)
+        .scl(LayerBodyFactory.layerHitboxBaseScale, -LayerBodyFactory.layerHitboxBaseScale);
   }
 
   /* The functions below are marked as package-local since they should only be referenced to the current layer through the world manager */
