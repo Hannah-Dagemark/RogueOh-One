@@ -22,8 +22,8 @@ import com.roo.rogueyard.shared.game.visual.VisualType;
  * structuring.
  */
 public class EnemyNpcFactory implements NpcFactory {
-  private static final float radius = 10;
-  private static final float linearDamping = 1;
+  private static final float radius = 3f;
+  private static final float linearDamping = 1f;
   private static final float density = 3f;
   private static final Vector2 scale = new Vector2(1f, 1f);
 

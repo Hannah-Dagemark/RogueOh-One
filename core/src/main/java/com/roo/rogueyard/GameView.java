@@ -18,9 +18,10 @@ import com.roo.rogueyard.render.GameRenderableLayer;
 import com.roo.rogueyard.render.element.GameRenderableElement;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.game.event.CreateVisualEntityEvent;
-import com.roo.rogueyard.shared.game.event.CreateVisualMapEvent;
+import com.roo.rogueyard.shared.game.event.CreateVisualLayerEvent;
 import com.roo.rogueyard.shared.game.event.DestroyVisualEntityEvent;
 import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
+import com.roo.rogueyard.shared.game.physics.LayerBodyFactory;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -30,6 +31,16 @@ import java.util.function.Consumer;
 
 /** The view part of MVC. */
 public class GameView {
+  /** The multiplicative factor from hitbox resolution to sprite resolution. */
+  private static final float hitboxToSpriteScaleFactor = 7f;
+
+  /** The resolution multiplier for the layer layout used for generating the layer sprite. */
+  public static final float layerSpriteResolutionFactor =
+      hitboxToSpriteScaleFactor * LayerBodyFactory.layerHitboxBaseScale;
+
+  /** The scale factor for the sprite of all objects from model. */
+  public static final float modelSpriteScaleFactor = 1f / hitboxToSpriteScaleFactor;
+
   /** Render debug views. */
   private final boolean debug;
 
@@ -39,9 +50,6 @@ public class GameView {
   private final Map<Entity, GameRenderable> renderableEntities = new HashMap<>();
   private final List<GameRenderableElement> renderableElements = new ArrayList<>();
   private final List<GameRenderableElement> renderableElementsHover = new ArrayList<>();
-
-  /** The additive scale for the layer sprite. */
-  private final float layerSpriteScale;
 
   private final Viewport gameViewport;
   private final Viewport uiViewport;
@@ -57,15 +65,13 @@ public class GameView {
       this::onCreateVisualEntityEvent;
   public final Consumer<DestroyVisualEntityEvent> destroyVisualEntityListener =
       this::onDestroyVisualEntityEvent;
-  public final Consumer<CreateVisualMapEvent> createVisualMapListener =
-      this::onCreateVisualMapEvent;
+  public final Consumer<CreateVisualLayerEvent> createVisualMapListener =
+      this::onCreateVisualLayerEvent;
 
-  public GameView(OrthographicCamera camera, float layerSpriteScale, boolean devMode) {
+  public GameView(OrthographicCamera camera, boolean devMode) {
     this.camera = camera;
-    this.layerSpriteScale = layerSpriteScale;
     this.debug = devMode;
 
-    currentMap = new GameRenderableLayer(layerSpriteScale); /* placeholder map*/
     camera.update();
 
     batch = new SpriteBatch();
@@ -95,6 +101,10 @@ public class GameView {
 
   /** Renders everything in the GameView. */
   public void render(float deltaTime) {
+    if (currentMap == null) {
+      return;
+    }
+
     /* Handle rendering game world entities */
     gameViewport.apply();
     updateCameraPosition();
@@ -153,9 +163,12 @@ public class GameView {
         renderableFactory.fromVisualComponent(event.visualComponent(), event.entity()));
   }
 
-  /** Handles CreateVisualEvent events. */
-  private void onCreateVisualMapEvent(CreateVisualMapEvent event) {
-    currentMap = new GameRenderableLayer(event.mapLayout(), layerSpriteScale);
+  /** Handles CreateVisualLayerEvent events. */
+  private void onCreateVisualLayerEvent(CreateVisualLayerEvent event) {
+    currentMap =
+        new GameRenderableLayer(
+            event.layer().getLayerLayout(GameView.layerSpriteResolutionFactor),
+            GameView.modelSpriteScaleFactor);
   }
 
   /** Handles CreateVisualEntityEvent events. */
