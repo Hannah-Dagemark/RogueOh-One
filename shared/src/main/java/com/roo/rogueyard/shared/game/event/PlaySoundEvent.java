@@ -27,52 +27,25 @@ public record PlaySoundEvent(
     float angle)
     implements GameEvent {
 
-
-public PlaySoundEvent(AssetSource assetSource, SoundCue soundCue){
-  this(
-    assetSource,
-    soundCue,
-    1L
-  );
-}
-
-  public PlaySoundEvent(AssetSource assetSource, SoundCue soundCue, Long volume){
-    this(
-      assetSource,
-      soundCue,
-      1L,
-      false
-    );
+  public PlaySoundEvent(AssetSource assetSource, SoundCue soundCue) {
+    this(assetSource, soundCue, 1L);
   }
 
-  public PlaySoundEvent(AssetSource assetSource, SoundCue soundCue, Long volume, Boolean loop){
-    this(
-      assetSource,
-      soundCue,
-      volume,
-      loop,
-      (assetSource.name()+soundCue.name()),
-      0,
-      0
-    );
+  public PlaySoundEvent(AssetSource assetSource, SoundCue soundCue, Long volume) {
+    this(assetSource, soundCue, 1L, false);
+  }
+
+  public PlaySoundEvent(AssetSource assetSource, SoundCue soundCue, Long volume, Boolean loop) {
+    this(assetSource, soundCue, volume, loop, (assetSource.name() + soundCue.name()), 0, 0);
   }
 
   public PlaySoundEvent(Entity entity, SoundCue soundCue) {
-    this(
-      entity,
-      soundCue,
-      1L
-    );
+    this(entity, soundCue, 1L);
   }
 
   public PlaySoundEvent(Entity entity, SoundCue soundCue, Long volume) {
-    this(
-      entity,
-      soundCue,
-      volume,
-      false
-    );
-    }
+    this(entity, soundCue, volume, false);
+  }
 
   public PlaySoundEvent(Entity entity, SoundCue soundCue, Long volume, Boolean loop) {
     this(
@@ -83,5 +56,5 @@ public PlaySoundEvent(AssetSource assetSource, SoundCue soundCue){
         entity.id() + soundCue.name(),
         0,
         0);
-    }
   }
+}
