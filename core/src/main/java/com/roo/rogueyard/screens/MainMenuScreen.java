@@ -68,6 +68,7 @@ public class MainMenuScreen extends BaseScreen {
     menuViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
     menuViewport.getCamera().update();
     batch.setProjectionMatrix(menuViewport.getCamera().combined);
+    menuStage.getViewport().update(width, height, true);
   }
 
   @Override
