@@ -233,9 +233,9 @@ public class GameView {
   }
 
   /**
-   * Handles PlayerCreatedEvent events
+   * Handles PlayerCreatedEvent events.
    *
-   * @param event The dispatched from the event bus
+   * @param event The event dispatched from the event bus.
    */
   private void onPlayerCreatedEvent(PlayerCreatedEvent event) {
     playerTransform = event.player().getComponent(TransformComponent.class);
