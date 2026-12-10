@@ -2,11 +2,8 @@
 package com.roo.rogueyard.shared.game.player;
 
 import com.badlogic.gdx.math.Vector2;
-import com.badlogic.gdx.physics.box2d.Body;
-import com.roo.rogueyard.shared.engine.ecs.ECSManager;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
-import com.roo.rogueyard.shared.engine.utils.MathUtilities;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
 import com.roo.rogueyard.shared.game.combat.damage.DamageTypes;
@@ -29,44 +26,37 @@ import java.util.List;
  * factory / wrapper.
  */
 public class PlayerEntity extends Entity {
-  private static final float baseAcceleration = 1000f;
-  private static final float dashAcceleration = baseAcceleration * 2f;
-  private static final float dashInstantAcceleration = 20000f;
-
-  private static final float baseMaxVelocity = 10f;
-  private static final float dashMaxVelocity = baseMaxVelocity * 3f;
-
-  private static final float dashCooldownLength = 1.5f;
-  private static final float dashDuration = 0.3f;
+  private PlayerMovement movement;
 
   // NOTE: Placeholder
   private final List<Entity> bullets = new ArrayList<>();
-
-  private float dashStartTime = -dashCooldownLength;
-  private Vector2 dashMovementInput;
 
   public PlayerEntity(int id) {
     super(id);
   }
 
+  /** Call when all starting components have been added to the player. */
+  public void setup() {
+    movement = new PlayerMovement(getComponent(PhysicsBodyComponent.class).body);
+  }
+
+  /**
+   * Update the player.
+   *
+   * @param movementInput The normalized input vector to accelerate according to.
+   * @param deltaTime The time since last update.
+   */
+  public void update(Vector2 movementInput, float deltaTime) {
+    movement.update(movementInput, deltaTime);
+  }
+
   /**
    * Makes the player dash if cooldown elapsed.
    *
-   * @param movementInput The normalized input vector to accelerate according to.
+   * @param movementInput The normalized input vector to dash according to.
    */
   public void dash(Vector2 movementInput) {
-    float elapsedTime = ECSManager.getInstance().getElapsedTime();
-    if (elapsedTime - dashStartTime < dashCooldownLength) {
-      return;
-    }
-
-    dashStartTime = elapsedTime;
-    dashMovementInput = new Vector2(movementInput);
-
-    Body body = getComponent(PhysicsBodyComponent.class).body;
-
-    var force = new Vector2(movementInput).nor().scl(dashInstantAcceleration);
-    body.applyForceToCenter(force, true);
+    movement.dash(movementInput);
   }
 
   // TODO: Remove was only used for testing
@@ -101,33 +91,6 @@ public class PlayerEntity extends Entity {
       Vector2 availablePosition = layer.getPositionWithSpace(50);
       this.getComponent(PhysicsBodyComponent.class).body.setTransform(availablePosition, 0);
     }
-  }
-
-  /**
-   * Accelerate the player.
-   *
-   * @param movementInput The normalized input vector to accelerate according to.
-   */
-  public void accelerate(Vector2 movementInput) {
-    Body body = getComponent(PhysicsBodyComponent.class).body;
-
-    Vector2 velocity = body.getLinearVelocity();
-
-    float elapsedTime = ECSManager.getInstance().getElapsedTime();
-    boolean dashing = elapsedTime - dashStartTime < dashDuration;
-    float dashT = 1 - Math.clamp((elapsedTime - dashStartTime) / dashDuration, 0, 1);
-
-    float maxVelocity = MathUtilities.lerp(baseMaxVelocity, dashMaxVelocity, dashT);
-    if (velocity.len() > maxVelocity) {
-      velocity.nor().scl(maxVelocity);
-      body.setLinearVelocity(velocity);
-    }
-
-    Vector2 input = dashing ? dashMovementInput : movementInput;
-    float acceleration = MathUtilities.lerp(baseAcceleration, dashAcceleration, dashT);
-    var force = new Vector2(input).nor().scl(acceleration);
-
-    body.applyForceToCenter(force, true);
   }
 
   // TODO: Remove this just placeholder for MVP!

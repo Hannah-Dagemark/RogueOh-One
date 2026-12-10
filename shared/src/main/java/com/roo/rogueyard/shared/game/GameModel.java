@@ -146,7 +146,7 @@ public final class GameModel {
       return;
     }
 
-    applyInput();
+    applyInput(deltaTime);
 
     ECSManager.getInstance().update(deltaTime);
 
@@ -155,8 +155,8 @@ public final class GameModel {
   }
 
   /** Apply the current input to the game state. */
-  private void applyInput() {
-    player.accelerate(movementInput);
+  private void applyInput(float deltaTime) {
+    player.update(movementInput, deltaTime);
 
     if (pointerDownInput) {
       player.shoot(pointerPositionInput);

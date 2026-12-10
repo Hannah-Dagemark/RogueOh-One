@@ -10,7 +10,7 @@ import com.roo.rogueyard.shared.engine.utils.MathUtilities;
 /** A dynamic camera controller that smoothly moves and zooms. */
 public class CameraController extends InputAdapter {
   /** The camera lerp easing when moving toward target. */
-  private static final float movementEasing = 0.995f;
+  private static final float movementEasing = 10f;
 
   /** The lerp t value from the pointer to the target. */
   private static final float tValueCameraPrediction = 0.05f;
@@ -19,7 +19,7 @@ public class CameraController extends InputAdapter {
   private static final float maxPointerDistance = 40f;
 
   /** The camera lerp easing when zooming. */
-  private static final float zoomEasing = 0.98f;
+  private static final float zoomEasing = 1f;
 
   /** The factor from the base to the max amount of zoom on the camera. */
   private final float maxZoomFactor = 1.03f;
@@ -64,10 +64,10 @@ public class CameraController extends InputAdapter {
         new Vector2(pointerWorldPosition).sub(target).clamp(0f, maxPointerDistance);
     pointerWorldPosition = new Vector2(target).add(pointerDelta);
     Vector2 effectiveTarget =
-        MathUtilities.lerpVector2(target, pointerWorldPosition, tValueCameraPrediction);
+        MathUtilities.lerp(target, pointerWorldPosition, tValueCameraPrediction);
 
     Vector2 pos = new Vector2(camera.position.x, camera.position.y);
-    pos = MathUtilities.lerpVector2DTAdjusted(pos, effectiveTarget, movementEasing, deltaTime);
+    pos = MathUtilities.lerpDTAdjusted(pos, effectiveTarget, movementEasing, deltaTime);
     camera.position.set(new Vector3(pos.x, pos.y, camera.position.z));
 
     float zoomTarget = MathUtilities.lerp(baseZoom, baseZoom * maxZoomFactor, zoomTargetFactor);

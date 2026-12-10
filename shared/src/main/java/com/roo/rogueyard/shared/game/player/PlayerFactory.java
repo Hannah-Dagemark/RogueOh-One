@@ -18,7 +18,6 @@ import com.roo.rogueyard.shared.game.visual.VisualType;
 public final class PlayerFactory {
   private static final float maxHealth = 100;
   private static final float radius = 1.2f;
-  private static final float linearDamping = 10;
 
   private PlayerFactory() {}
 
@@ -31,6 +30,8 @@ public final class PlayerFactory {
     player.addComponent(new PhysicsBodyComponent(bodyBlueprint()));
     player.addComponent(new VisualComponent(VisualType.PLAYER));
 
+    player.setup();
+
     eventBus.external.publish(new PlayerCreatedEvent(player));
 
     return player;
@@ -38,10 +39,6 @@ public final class PlayerFactory {
 
   /** Returns the player body blueprint. */
   private static BodyBlueprint bodyBlueprint() {
-    return BodyBlueprint.builderFromCircle(radius)
-        .bullet()
-        .disableSleep()
-        .linearDamping(linearDamping)
-        .build();
+    return BodyBlueprint.builderFromCircle(radius).bullet().disableSleep().build();
   }
 }
