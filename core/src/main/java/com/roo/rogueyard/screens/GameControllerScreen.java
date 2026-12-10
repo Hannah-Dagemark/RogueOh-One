@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.roo.rogueyard.GameView;
+import com.roo.rogueyard.audio.SoundManager;
 import com.roo.rogueyard.input.HUDInputProcessor;
 import com.roo.rogueyard.input.PlayerInputProcessor;
 import com.roo.rogueyard.render.element.elements.HealthBarElement;
@@ -27,9 +28,21 @@ public class GameControllerScreen extends BaseScreen {
 
   private GameModel gameModel;
   private GameView gameView;
+  private final int seed;
+  private boolean setDevMode = false;
 
   public GameControllerScreen(Game game) {
+    this(game, 1234);
+  }
+
+  public GameControllerScreen(Game game, int gameSeed) {
+    this(game, gameSeed, false);
+  }
+
+  public GameControllerScreen(Game game, int gameSeed, boolean devMode) {
     super(game);
+    seed = gameSeed;
+    setDevMode = devMode;
   }
 
   @Override
@@ -45,8 +58,10 @@ public class GameControllerScreen extends BaseScreen {
     camera.zoom = baseCameraZoom * GameView.modelSpriteScaleFactor;
     camera.update();
 
-    gameModel = new GameModel();
-    gameView = new GameView(camera);
+    gameModel = new GameModel(seed);
+    gameView = new GameView(camera, setDevMode);
+
+    SoundManager soundManager = new SoundManager(gameModel);
 
     initInputProcessors(camera);
 

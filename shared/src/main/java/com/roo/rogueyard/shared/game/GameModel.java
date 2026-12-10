@@ -9,6 +9,7 @@ import com.roo.rogueyard.shared.engine.ecs.SystemManager;
 import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
 import com.roo.rogueyard.shared.game.combat.AllegianceComponent;
 import com.roo.rogueyard.shared.game.combat.AllegianceType;
+import com.roo.rogueyard.shared.game.asset.AssetSourceComponent;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.combat.HealthSystem;
 import com.roo.rogueyard.shared.game.combat.ResistanceSystem;
@@ -18,6 +19,7 @@ import com.roo.rogueyard.shared.game.event.CompositeEventBus;
 import com.roo.rogueyard.shared.game.event.CreateVisualLayerEvent;
 import com.roo.rogueyard.shared.game.event.GameEventBus;
 import com.roo.rogueyard.shared.game.event.GameOverEvent;
+import com.roo.rogueyard.shared.game.event.PlayMusicEvent;
 import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
 import com.roo.rogueyard.shared.game.npc.ecs.HuntBehaviourSystem;
 import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourSystem;
@@ -27,6 +29,7 @@ import com.roo.rogueyard.shared.game.physics.VelocityFactorSystem;
 import com.roo.rogueyard.shared.game.physics.VelocitySystem;
 import com.roo.rogueyard.shared.game.player.PlayerEntity;
 import com.roo.rogueyard.shared.game.player.PlayerFactory;
+import com.roo.rogueyard.shared.game.sound.MusicTrack;
 import com.roo.rogueyard.shared.game.statemachine.GraphBundleManager;
 import com.roo.rogueyard.shared.game.statemachine.StateMachineSystem;
 import com.roo.rogueyard.shared.game.visual.VisualSystem;
@@ -46,12 +49,18 @@ public final class GameModel {
 
   /** Creates a new game model. */
   public GameModel() {
-    seed = new PseudoSeed(12345);
+    this(12345);
+  }
+
+  public GameModel(int gameSeed) {
+    seed = new PseudoSeed(gameSeed);
     initComponents();
     initSystems();
     initWorld();
 
     player = PlayerFactory.createPlayer(eventBus);
+    eventBus.external.publish(new PlayMusicEvent(MusicTrack.BANJOES, true)); // adds music :D
+
     player.positionPlayerInDescent(WorldManager.getInstance().getCurrentLayer());
 
     // NOTE: Placeholder
@@ -64,6 +73,7 @@ public final class GameModel {
     ComponentManager.getInstance().registerComponent(TransformComponent.class);
     ComponentManager.getInstance().registerComponent(BaseDamageComponent.class);
     ComponentManager.getInstance().registerComponent(AllegianceComponent.class);
+    ComponentManager.getInstance().registerComponent(AssetSourceComponent.class);
   }
 
   /** Sets up all ECS systems. */
