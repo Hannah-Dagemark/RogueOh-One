@@ -1,11 +1,16 @@
 package com.roo.rogueyard.render.element.elements;
 
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextTooltip;
+import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.FocusListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.roo.rogueyard.Assets;
@@ -19,6 +24,7 @@ public class HealthBarTable extends Table {
   private static final TextureRegion[][] textureSheet =
     TextureRegion.split(Assets.getTexture("player/healthbar-spritesheet.png"), 32, 32);
   private static Image healthBarImage;
+  private static Label hitpointLabel;
   private static float health;
   private static float maxHealth;
 
@@ -27,9 +33,16 @@ public class HealthBarTable extends Table {
 
   public HealthBarTable() {
     healthBarImage = new Image(new TextureRegionDrawable(textureSheet[0][0]));
+    Label.LabelStyle labelStyle = new Label.LabelStyle();
+    labelStyle.font = Assets.getFont("inter.ttf", Assets.FontSize.MEDIUM);
+    labelStyle.fontColor = Color.BLACK;
+
+    hitpointLabel = new Label("Health currently at %s out of %s".formatted(health, maxHealth), labelStyle);
+
     this.add(healthBarImage).minSize(64, 64).prefSize(128, 128);
-    // this.addListener(new TextTooltip("Health currently at %s out of %s".formatted(health, maxHealth), ) {}) -- WIP
-  }
+    this.row();
+    this.add(hitpointLabel);
+    }
 
   public void addSubscribers(GameControllerScreen gameControllerScreen) {
     gameControllerScreen.subscribeToModelEvent(UpdateHealthEvent.class, updateHealthListener);
@@ -39,6 +52,7 @@ public class HealthBarTable extends Table {
     if (event.entity().getClass() == PlayerEntity.class) {
       health = event.healthComponent().health;
       maxHealth = event.healthComponent().maxHealth;
+      hitpointLabel.setText("Health currently at %s out of %s".formatted(health, maxHealth));
       float healthFactor = health / maxHealth;
       Vector2 spriteRegion;
       if (healthFactor > 0.9) {
