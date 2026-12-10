@@ -12,10 +12,12 @@ public class InventoryComponent implements Component {
 
   public InventoryComponent() {}
 
-  public void swapSlots() {
+  public void swapSlots(Entity entity, CompositeEventBus eventBus) {
     Item temp = this.primary;
     this.primary = this.secondary;
     this.secondary = temp;
+    System.out.println("Swapped " + primary + " with " + secondary);
+    eventBus.external.publish(new UpdateInventoryEvent(entity, this));
   }
 
   public void addItem(Entity entity, Item item, CompositeEventBus eventBus) {

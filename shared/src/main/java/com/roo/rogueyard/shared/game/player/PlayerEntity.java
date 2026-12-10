@@ -35,7 +35,8 @@ public class PlayerEntity extends Entity {
   private static final float sprintAccelerationFactor = 5f;
   private static final float baseMaxVelocity = 0.001f;
   private static final float sprintMaxVelocityFactor = 3f;
-  private static final float pickupRange = 50;
+  private static final float pickupRange = 25;
+  private static final float descendRange = 25;
 
   // NOTE: Placeholder
   private final List<Entity> bullets = new ArrayList<>();
@@ -56,18 +57,13 @@ public class PlayerEntity extends Entity {
     sprint = false;
   }
 
-  // TODO: Remove was only used for testing
-  public void hurtPlayer() {
-    this.getComponent(HealthComponent.class).accumulatedDamage.basic = 8;
-  }
-
   public boolean descendPlayer() {
     DescendPointEntity[] descendPoints = WorldManager.getInstance().getCurrentLayerDescendPoints();
     for (DescendPointEntity descendPoint : descendPoints) {
       Vector2 playerPosition = this.getComponent(TransformComponent.class).position;
       Vector2 descendPointPosition = descendPoint.getComponent(TransformComponent.class).position;
       float distance = new Vector2(descendPointPosition).sub(playerPosition).len();
-      if (distance < 50) {
+      if (distance < descendRange) {
         descendPoint.map.descendLayer();
 
         // NOTE: Placeholder
@@ -97,6 +93,7 @@ public class PlayerEntity extends Entity {
   }
 
   public void positionPlayerInDescent(WalkableLayer layer) {
+    System.out.println("Generating player in descend");
     Vector2 playerPosition = this.getComponent(PhysicsBodyComponent.class).body.getPosition();
     if (playerPosition != null) {
       Vector2 availablePosition = layer.getPositionWithSpace(50);

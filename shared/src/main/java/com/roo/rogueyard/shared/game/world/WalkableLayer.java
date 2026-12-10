@@ -8,9 +8,12 @@ import com.roo.rogueyard.shared.engine.utils.mapgeneration.LayerGenerator;
 import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
 import com.roo.rogueyard.shared.engine.utils.seed.RandomRef;
 import com.roo.rogueyard.shared.game.item.Item;
+import com.roo.rogueyard.shared.game.item.items.Rock;
 import com.roo.rogueyard.shared.game.npc.EnemyNpcFactory;
 import com.roo.rogueyard.shared.game.physics.LayerBodyFactory;
+import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.visual.VisualComponent;
+import com.roo.rogueyard.shared.game.visual.VisualType;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointEntity;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointFactory;
 import java.util.HashMap;
@@ -43,7 +46,7 @@ public class WalkableLayer {
   private final int[][] standardScaleLayerLayout;
   private final Map<Float, int[][]> layerLayoutAtScaleMap = new HashMap<>();
   private final RandomRef enemyRandomizer;
-  private final Random positionRandom = new Random(); // TODO: Make deterministic
+  private final RandomRef generationRandomizer;
 
   private Entity[] layerBodyEntities;
   private Entity[] enemies;
@@ -69,11 +72,12 @@ public class WalkableLayer {
       RandomRef generationRandomizer,
       RandomRef enemyRandomizer) {
     this.seed = seed;
+    this.generationRandomizer = generationRandomizer;
+    this.enemyRandomizer = enemyRandomizer;
     this.layoutSeed = seed.getRandom(generationRandomizer).nextDouble();
     this.standardScaleLayerLayout = getLayerLayout(1);
     this.difficultyFactor = difficultyFactor;
     this.descendPoints = generateDescentPoints(seed.getRandom(generationRandomizer), map);
-    this.enemyRandomizer = enemyRandomizer;
   }
 
   /** Activates the current layer, making objects visible and spawns enemies. */
@@ -85,6 +89,8 @@ public class WalkableLayer {
     }
 
     layerBodyEntities = LayerBodyFactory.createLayerBodyEntities(this);
+
+    generateStones(seed.getRandom(generationRandomizer));
   }
 
   /**
@@ -145,12 +151,26 @@ public class WalkableLayer {
     return descendPoints;
   }
 
-  public void dropItemOntoLayer(Item item, Entity entity) {
-    droppedItems.put(entity, item);
+
+  private void generateStones(Random randomNumberGenerator) {
+    int amountOfStones = randomNumberGenerator.nextInt(5, 10);
+    for (int i = 0; i < amountOfStones; i++) {
+      Vector2 stonePosition = getPositionWithSpace(20);
+      Rock rock = new Rock();
+      dropItemOntoLayer(rock, stonePosition);
+    }
+  }
+
+  public void dropItemOntoLayer(Item item, Vector2 position) {
+    Entity stone = EntityManager.getInstance().createEntity();
+    stone.addComponent(new TransformComponent(position));
+    stone.addComponent(new VisualComponent(VisualType.ROCK));
+    droppedItems.put(stone, item);
   }
 
   public Item pickUpItemEntity(Entity entity) {
     Item item = droppedItems.get(entity);
+    EntityManager.getInstance().destroyEntity(entity);
     droppedItems.remove(entity);
     return item;
   }
@@ -197,6 +217,7 @@ public class WalkableLayer {
   }
 
   public Vector2 getPositionWithSpace(int zoneDiameter) {
+    Random positionRandom = seed.getRandom(generationRandomizer);
     Vector2 halfLayerSize =
         new Vector2(getLayerLayout().length, getLayerLayout()[0].length).scl(0.5f);
 

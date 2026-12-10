@@ -122,7 +122,7 @@ public final class GameModel {
   }
 
   public void playerSwapHotbar() {
-    player.getComponent(InventoryComponent.class).swapSlots();
+    player.getComponent(InventoryComponent.class).swapSlots(player, eventBus);
   }
 
   /**
