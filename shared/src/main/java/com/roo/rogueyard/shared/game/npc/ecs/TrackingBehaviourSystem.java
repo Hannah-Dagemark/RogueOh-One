@@ -5,12 +5,15 @@ import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.shared.engine.ecs.ComponentManager;
 import com.roo.rogueyard.shared.engine.ecs.ECSSystemSingle;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
+import com.roo.rogueyard.shared.game.combat.AllegianceComponent;
+import com.roo.rogueyard.shared.game.combat.AllegianceType;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.player.PlayerEntity;
 import java.util.Map;
 
 /**
- * System which scans for nearby enemies to hunt, tracking them if they're within distance and
+ * System which scans for nearby enemies to hunt, tracking them if they're
+ * within distance and
  * keeping a check on if they are within tracking distance.
  */
 /*
@@ -42,8 +45,8 @@ public class TrackingBehaviourSystem extends ECSSystemSingle<TrackingBehaviourCo
         entity.removeComponent(HuntBehaviourComponent.class);
       }
     } else {
-      Map<Entity, TransformComponent> eligibleTargets =
-          ComponentManager.getInstance().getComponentsMap(TransformComponent.class);
+      Map<Entity, TransformComponent> eligibleTargets = ComponentManager.getInstance()
+          .getComponentsMap(TransformComponent.class);
 
       for (var target : eligibleTargets.entrySet()) {
         var targetEntity = target.getKey();
@@ -56,11 +59,22 @@ public class TrackingBehaviourSystem extends ECSSystemSingle<TrackingBehaviourCo
            * combat-ish component change here when that's done
            */
           if (targetEntity.getComponent(TrackingBehaviourComponent.class) != null) {
-            var targetTrackingBehaviour =
-                targetEntity.getComponent(TrackingBehaviourComponent.class);
-            if (targetTrackingBehaviour.allegiance == trackingBehaviour.allegiance) {
+            var targetTrackingBehaviour = targetEntity.getComponent(TrackingBehaviourComponent.class);
+
+            AllegianceType allegianceA = null;
+            AllegianceType allegianceB = null;
+
+            if (targetEntity.getComponent(AllegianceComponent.class) != null) {
+              allegianceB = targetEntity.getComponent(AllegianceComponent.class).allegiance;
+            }
+            if (entity.getComponent(AllegianceComponent.class) != null) {
+              allegianceA = entity.getComponent(AllegianceComponent.class).allegiance;
+            }
+
+            if(allegianceA == allegianceB) {
               continue;
             }
+
           } else if (targetEntity.getClass() != PlayerEntity.class) {
             continue;
           }

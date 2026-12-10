@@ -8,6 +8,7 @@ import com.roo.rogueyard.shared.engine.ecs.EntityManager;
 import com.roo.rogueyard.shared.engine.utils.LoopUtils;
 import com.roo.rogueyard.shared.engine.utils.MathUtilities;
 import com.roo.rogueyard.shared.engine.utils.mapgeneration.MarchingSquares;
+import com.roo.rogueyard.shared.game.combat.CollisionCategoryBits;
 import com.roo.rogueyard.shared.game.world.WalkableLayer;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,22 +19,29 @@ public class LayerBodyFactory {
   public static final float isovalue = WalkableLayer.clippingValue;
 
   /**
-   * The factor of linear interpolation for marching squares. A value of 0 is no interpolation and 1
+   * The factor of linear interpolation for marching squares. A value of 0 is no
+   * interpolation and 1
    * is maximum interpolation.
    */
   public static final float interpolation = 1;
 
-  /** The resolution multiplier for the layer layout used for generating the layer hitboxes. */
+  /**
+   * The resolution multiplier for the layer layout used for generating the layer
+   * hitboxes.
+   */
   public static final float layerHitboxResolutionFactor = 1 / 4f;
 
-  /** The base scale for layer hitbox positions not accounting for the resolution. */
+  /**
+   * The base scale for layer hitbox positions not accounting for the resolution.
+   */
   public static final float layerHitboxBaseScale = 0.3f;
 
   /** The scale multiplier for all positions in the layer hitboxes. */
   public static final float layerHitboxScale = layerHitboxBaseScale / layerHitboxResolutionFactor;
 
   /**
-   * References the following error creating a loop shape in Box2D: Assertion {@code
+   * References the following error creating a loop shape in Box2D: Assertion
+   * {@code
    * b2DistanceSquared(vertices[i-1], vertices[i]) > 0.005f * 0.005f} failed.
    */
   private static float mergeMaximumSquaredDistance = 0.005f * 0.005f;
@@ -53,8 +61,7 @@ public class LayerBodyFactory {
     Vector2 offset = new Vector2(layerLayout.length, layerLayout[0].length).scl(-0.5f);
     Vector2 scale = new Vector2(layerHitboxScale, -layerHitboxScale);
 
-    List<Vector2[]> loops =
-        MarchingSquares.collectToLoops(MarchingSquares.march(layerLayout, isovalue, interpolation));
+    List<Vector2[]> loops = MarchingSquares.collectToLoops(MarchingSquares.march(layerLayout, isovalue, interpolation));
 
     for (Vector2[] loop : loops) {
       MathUtilities.applyOffsetAndScale(loop, offset, scale);
@@ -74,7 +81,8 @@ public class LayerBodyFactory {
       var shape = new ChainShape();
       shape.createChain(loop);
 
-      bodies.add(BodyBlueprint.builderFromShape(shape).makeStatic().build());
+      bodies.add(BodyBlueprint.builderFromShape(shape).makeStatic().categoryBits(CollisionCategoryBits.STATIC.mask)
+          .maskBits((short)~(CollisionCategoryBits.STATIC.mask)).build());
     }
 
     return bodies;
