@@ -37,6 +37,12 @@ public class PlayerInputProcessor extends InputAdapter {
   private Vector3 touchPoint = new Vector3();
   private boolean dragging;
 
+  /**
+   * Creates a player input processor.
+   *
+   * @param gameModel The game model.
+   * @param camera The game camera.
+   */
   public PlayerInputProcessor(GameModel gameModel, OrthographicCamera camera) {
     this.gameModel = gameModel;
     this.camera = camera;
@@ -120,7 +126,6 @@ public class PlayerInputProcessor extends InputAdapter {
 
   @Override
   public boolean mouseMoved(int screenX, int screenY) {
-    camera.unproject(touchPoint.set(screenX, screenY, 0));
     updatePointerPositionInput(screenX, screenY);
     return false;
   }
@@ -152,7 +157,8 @@ public class PlayerInputProcessor extends InputAdapter {
   }
 
   private void updatePointerPositionInput(int screenX, int screenY) {
-    camera.unproject(touchPoint.set(screenX, screenY, 0));
+    touchPoint.set(screenX, screenY, 0);
+    camera.unproject(touchPoint);
     gameModel.setPointerPositionInput(new Vector2(touchPoint.x, touchPoint.y));
   }
 
