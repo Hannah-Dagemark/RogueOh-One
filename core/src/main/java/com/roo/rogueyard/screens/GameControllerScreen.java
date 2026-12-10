@@ -66,7 +66,7 @@ public class GameControllerScreen extends BaseScreen {
 
     gameModel = new GameModel(seed);
     gameView = new GameView(camera, setDevMode);
-    uiView = new UIView(gameUIStage);
+    uiView = new UIView(gameUIStage, setDevMode);
 
     initInputProcessors(camera);
 

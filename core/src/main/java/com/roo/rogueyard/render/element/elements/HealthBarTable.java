@@ -1,35 +1,29 @@
+/* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
 package com.roo.rogueyard.render.element.elements;
 
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
-import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.ui.TextTooltip;
-import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
-import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
-import com.badlogic.gdx.scenes.scene2d.utils.FocusListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.roo.rogueyard.Assets;
 import com.roo.rogueyard.screens.GameControllerScreen;
 import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
 import com.roo.rogueyard.shared.game.player.PlayerEntity;
-
 import java.util.function.Consumer;
 
 public class HealthBarTable extends Table {
   private static final TextureRegion[][] textureSheet =
-    TextureRegion.split(Assets.getTexture("player/healthbar-spritesheet.png"), 32, 32);
+      TextureRegion.split(Assets.getTexture("player/healthbar-spritesheet.png"), 32, 32);
   private static Image healthBarImage;
   private static Label hitpointLabel;
   private static float health;
   private static float maxHealth;
 
   private static final Consumer<UpdateHealthEvent> updateHealthListener =
-    HealthBarTable::onUpdateHealthEvent;
+      HealthBarTable::onUpdateHealthEvent;
 
   public HealthBarTable() {
     healthBarImage = new Image(new TextureRegionDrawable(textureSheet[0][0]));
@@ -37,12 +31,13 @@ public class HealthBarTable extends Table {
     labelStyle.font = Assets.getFont("inter.ttf", Assets.FontSize.MEDIUM);
     labelStyle.fontColor = Color.BLACK;
 
-    hitpointLabel = new Label("Health currently at %s out of %s".formatted(health, maxHealth), labelStyle);
+    hitpointLabel =
+        new Label("Health currently at %s out of %s".formatted(health, maxHealth), labelStyle);
 
     this.add(healthBarImage).minSize(64, 64).prefSize(128, 128);
     this.row();
     this.add(hitpointLabel);
-    }
+  }
 
   public void addSubscribers(GameControllerScreen gameControllerScreen) {
     gameControllerScreen.subscribeToModelEvent(UpdateHealthEvent.class, updateHealthListener);
@@ -88,6 +83,7 @@ public class HealthBarTable extends Table {
    *     the element
    */
   private static void selectHealthBarTextureRegion(Vector2 spriteRegion) {
-    healthBarImage.setDrawable(new TextureRegionDrawable(textureSheet[(int) spriteRegion.x][(int) spriteRegion.y]));
+    healthBarImage.setDrawable(
+        new TextureRegionDrawable(textureSheet[(int) spriteRegion.x][(int) spriteRegion.y]));
   }
 }
