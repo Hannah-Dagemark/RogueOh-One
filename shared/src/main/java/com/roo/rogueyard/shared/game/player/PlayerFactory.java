@@ -3,6 +3,8 @@ package com.roo.rogueyard.shared.game.player;
 
 import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
+import com.roo.rogueyard.shared.game.asset.AssetSource;
+import com.roo.rogueyard.shared.game.asset.AssetSourceComponent;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
 import com.roo.rogueyard.shared.game.event.PlayerCreatedEvent;
@@ -23,6 +25,7 @@ public final class PlayerFactory {
   /** Creates the default player entity. */
   public static PlayerEntity createPlayer(CompositeEventBus eventBus) {
     PlayerEntity player = new PlayerEntity(EntityManager.getInstance().claimEntityId());
+    player.addComponent(new AssetSourceComponent(AssetSource.PLAYER));
     player.addComponent(new HealthComponent(maxHealth));
     player.addComponent(new TransformComponent(new Vector2()));
     player.addComponent(new PhysicsBodyComponent(bodyBlueprint()));
