@@ -5,7 +5,7 @@ How to run the game:
 `gradle run` or `./gradlew run`
 
 ## Controls
-Space to start the game. WASD or arrow keys to move. Shift to dash. Left mouse to shoot. E to descend at red points.
+WASD to move. Shift to dash. Left mouse to shoot. E to descend at red points.
 
 ## Info
 A [libGDX](https://libgdx.com/) project generated with [gdx-liftoff](https://github.com/libgdx/gdx-liftoff).
