@@ -71,6 +71,8 @@ public class GameControllerScreen extends BaseScreen {
     initInputProcessors(camera);
 
     initGeneralViewListeners();
+
+    addUISubscribers();
   }
 
   /**
@@ -110,12 +112,17 @@ public class GameControllerScreen extends BaseScreen {
         .subscribe(UpdateInventoryEvent.class, uiView.updateInventoryEventListener);
   }
 
+  private void addUISubscribers() {
+    uiView.addSubscribers(this);
+  }
+
   @Override
   public void render(float deltaTime) {
     deltaTime = Math.min(0.06f, Gdx.graphics.getDeltaTime());
     gameModel.update(deltaTime);
     ScreenUtils.clear(0.15f, 0.15f, 0.2f, 1f);
     gameView.render(deltaTime);
+    uiView.render(deltaTime);
   }
 
   @Override

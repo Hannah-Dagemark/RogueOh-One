@@ -3,25 +3,34 @@ package com.roo.rogueyard.views;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.utils.SpriteDrawable;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
+import com.roo.rogueyard.Assets;
 import com.roo.rogueyard.render.element.GameRenderableElement;
+import com.roo.rogueyard.render.element.elements.HealthBarTable;
+import com.roo.rogueyard.screens.GameControllerScreen;
 import com.roo.rogueyard.shared.game.event.UpdateInventoryEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
+import static com.badlogic.gdx.graphics.g3d.particles.ParticleChannels.TextureRegion;
+
 public class UIView implements View {
 
   private final SpriteBatch batch;
   private final Stage gameUIStage;
-  private Table uiTable;
+  private final Table uiTable;
   private Table inventoryTable;
+  private HealthBarTable healthBarTable;
 
   private final Viewport uiViewport;
 
@@ -34,8 +43,8 @@ public class UIView implements View {
   public UIView(Stage gameUIStage) {
     this.gameUIStage = gameUIStage;
 
-    this.uiTable = new Table();
-    this.inventoryTable = new Table();
+    uiTable = new Table();
+    uiTable.setFillParent(true);
     gameUIStage.addActor(uiTable);
 
     batch = new SpriteBatch();
@@ -44,6 +53,10 @@ public class UIView implements View {
     uiViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
 
     setupUIElements();
+  }
+
+  public void addSubscribers(GameControllerScreen gameController) {
+    this.healthBarTable.addSubscribers(gameController);
   }
 
   @Override
@@ -85,6 +98,10 @@ public class UIView implements View {
   }
 
   private void setupUIElements() {
+    this.inventoryTable = new Table();
+    this.healthBarTable = new HealthBarTable();
+
+    uiTable.add(healthBarTable).expand().top().left();
     uiTable.add(inventoryTable).expand().bottom().right();
   }
 
