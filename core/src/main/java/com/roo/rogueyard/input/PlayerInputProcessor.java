@@ -10,7 +10,7 @@ import com.roo.rogueyard.shared.game.GameModel;
 
 /**
  * Processor for the Player class. Used for movement and combat input. Should be lowest in input
- * multiplexor, as user input to player character should take the least precedent.
+ * multiplexer, as user input to player character should take the least precedent.
  */
 public class PlayerInputProcessor extends InputAdapter {
   private static final Vector2 leftVector = new Vector2(-1f, 0);

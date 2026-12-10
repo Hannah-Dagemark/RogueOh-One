@@ -1,35 +1,25 @@
 /* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
-package com.roo.rogueyard;
+package com.roo.rogueyard.views;
 
 /* (C)2026 */
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.math.Vector2;
-import com.badlogic.gdx.math.Vector3;
-import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.Image;
-import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.viewport.FitViewport;
-import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.roo.rogueyard.debug.DebugWallRenderer;
 import com.roo.rogueyard.render.GameRenderable;
 import com.roo.rogueyard.render.GameRenderableFactory;
 import com.roo.rogueyard.render.GameRenderableLayer;
-import com.roo.rogueyard.render.element.GameRenderableElement;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.game.event.CreateVisualEntityEvent;
 import com.roo.rogueyard.shared.game.event.CreateVisualLayerEvent;
 import com.roo.rogueyard.shared.game.event.DestroyVisualEntityEvent;
 import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
-import com.roo.rogueyard.shared.game.event.UpdateInventoryEvent;
 import com.roo.rogueyard.shared.game.physics.LayerBodyFactory;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
@@ -52,20 +42,13 @@ public class GameView {
   private final GameRenderableFactory renderableFactory;
 
   private final Map<Entity, GameRenderable> renderableEntities = new HashMap<>();
-  private final List<GameRenderableElement> renderableElements = new ArrayList<>();
-  private final List<GameRenderableElement> renderableElementsHover = new ArrayList<>();
 
   private final Viewport gameViewport;
-  private final Viewport uiViewport;
 
-  public final OrthographicCamera camera;
+  private final OrthographicCamera camera;
 
   private TransformComponent playerTransform;
   private GameRenderableLayer currentMap;
-
-  private final Stage gameUIStage;
-  private Table uiTable;
-  private Table inventoryTable;
 
   public final Consumer<TransformPlayerEvent> transformPlayerListener =
       this::onTransformPlayerEvent;
@@ -75,17 +58,10 @@ public class GameView {
       this::onDestroyVisualEntityEvent;
   public final Consumer<CreateVisualLayerEvent> createVisualMapListener =
       this::onCreateVisualLayerEvent;
-  public final Consumer<UpdateInventoryEvent> updateInventoryEventListener =
-      this::onUpdateInventoryEvent;
 
-  public GameView(OrthographicCamera camera, Stage gameUIStage, boolean devMode) {
+  public GameView(OrthographicCamera camera, boolean devMode) {
     this.camera = camera;
     this.debug = devMode;
-
-    this.gameUIStage = gameUIStage;
-    this.uiTable = new Table();
-    this.inventoryTable = new Table();
-    gameUIStage.addActor(uiTable);
 
     camera.update();
 
@@ -94,11 +70,6 @@ public class GameView {
 
     gameViewport = new FitViewport(camera.viewportWidth, camera.viewportHeight, camera);
     gameViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-
-    uiViewport = new ScreenViewport();
-    uiViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
-
-    setupUIElements();
   }
 
   /**
@@ -108,12 +79,7 @@ public class GameView {
    * @param height new screen height
    */
   public void resize(int width, int height) {
-    for (GameRenderableElement element : renderableElements) {
-      element.updateRelativeSize(
-          width - uiViewport.getScreenWidth(), height - uiViewport.getScreenHeight());
-    }
-    gameViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-    uiViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
+    gameViewport.update(width, height);
   }
 
   /** Renders everything in the GameView. */
@@ -141,39 +107,9 @@ public class GameView {
 
     batch.end();
 
-    /* Handle rendering UI elements */
-    uiViewport.apply();
-
-    batch.setProjectionMatrix(uiViewport.getCamera().combined);
-
-    batch.begin();
-
-    // TODO: Add this to debug:
-    /*
-    BitmapFont testFont = Assets.getFont("inter.ttf", Assets.FontSize.BIG);
-    testFont.setColor(0.3f, 0.2f, 1, 1);
-    testFont.getData().setScale(1,1);
-    testFont.draw(batch, "Player position: %d, %d".formatted((int)playerTransform.position.x, (int)playerTransform.position.y), 400,400);
-     */
-    for (var renderable : renderableElements) {
-      renderable.draw(batch);
-    }
-    for (var renderable : renderableElementsHover) {
-      renderable.drawHover(batch);
-    }
-    batch.end();
-
-    gameUIStage.act(deltaTime);
-
-    gameUIStage.draw();
-
     if (debug) {
       renderDebug();
     }
-  }
-
-  private void setupUIElements() {
-    uiTable.add(inventoryTable).expand().bottom().right();
   }
 
   /** Renders all debug visuals. */
@@ -199,52 +135,6 @@ public class GameView {
   /** Handles CreateVisualEntityEvent events. */
   private void onDestroyVisualEntityEvent(DestroyVisualEntityEvent event) {
     renderableEntities.remove(event.entity());
-  }
-
-  private void onUpdateInventoryEvent(UpdateInventoryEvent event) {
-
-    Image primaryItemSlot = new Image();
-  }
-
-  /** Helper function to add UI element */
-  public void addUiElement(GameRenderableElement renderableElement) {
-    renderableElements.add(renderableElement);
-  }
-
-  /** Helper function to add a UI element to the list of UI elements whose hover renders are ran */
-  public void addUiElementHover(GameRenderableElement renderableElement) {
-    renderableElementsHover.add(renderableElement);
-  }
-
-  /**
-   * Looks for an element in the screen UI elements which overlaps with the location
-   *
-   * @param location location for which to find an element which the location is inside of
-   * @return null if no element is present at the location, otherwise the element present at the
-   *     location
-   */
-  public GameRenderableElement findElementAtLocation(Vector2 location) {
-    if (!renderableElementsHover.isEmpty()) {
-      List<GameRenderableElement> toRemove = new ArrayList<>();
-      for (GameRenderableElement element : renderableElementsHover) {
-        Vector3 projectedLocation = uiViewport.getCamera().unproject(new Vector3(location, 0));
-        if (element.getHitbox().contains(projectedLocation.x, projectedLocation.y)) {
-          return null;
-        } else {
-          toRemove.add(element);
-        }
-      }
-      for (GameRenderableElement element : toRemove) {
-        renderableElementsHover.remove(element);
-      }
-    }
-    for (GameRenderableElement element : renderableElements) {
-      Vector3 projectedLocation = uiViewport.getCamera().unproject(new Vector3(location, 0));
-      if (element.getHitbox().contains(projectedLocation.x, projectedLocation.y)) {
-        return element;
-      }
-    }
-    return null;
   }
 
   /**

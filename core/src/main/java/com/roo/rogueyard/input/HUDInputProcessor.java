@@ -3,22 +3,22 @@ package com.roo.rogueyard.input;
 
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.math.Vector2;
-import com.roo.rogueyard.GameView;
 import com.roo.rogueyard.render.element.GameRenderableElement;
+import com.roo.rogueyard.views.UIView;
 
 public class HUDInputProcessor extends InputAdapter {
-  private final GameView gameView;
+  private final UIView uiView;
 
-  public HUDInputProcessor(GameView gameView) {
-    this.gameView = gameView;
+  public HUDInputProcessor(UIView uiView) {
+    this.uiView = uiView;
   }
 
   @Override
   public boolean mouseMoved(int screenX, int screenY) {
     GameRenderableElement hoveredElement =
-        gameView.findElementAtLocation(new Vector2(screenX, screenY));
+        uiView.findElementAtLocation(new Vector2(screenX, screenY));
     if (hoveredElement != null) {
-      this.gameView.addUiElementHover(hoveredElement);
+      this.uiView.addUiElementHover(hoveredElement);
       return true;
     }
     return false;

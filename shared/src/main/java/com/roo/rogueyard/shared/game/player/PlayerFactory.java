@@ -33,8 +33,10 @@ public final class PlayerFactory {
 
     eventBus.external.publish(
         new TransformPlayerEvent(player.getComponent(TransformComponent.class)));
-        eventBus.external.publish(new TransformPlayerEvent(player.getComponent(TransformComponent.class)));
-        eventBus.external.publish(new UpdateInventoryEvent(player, player.getComponent(InventoryComponent.class)));
+    eventBus.external.publish(
+        new TransformPlayerEvent(player.getComponent(TransformComponent.class)));
+    eventBus.external.publish(
+        new UpdateInventoryEvent(player, player.getComponent(InventoryComponent.class)));
 
     return player;
   }

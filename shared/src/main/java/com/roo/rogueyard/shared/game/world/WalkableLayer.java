@@ -13,8 +13,10 @@ import com.roo.rogueyard.shared.game.physics.LayerBodyFactory;
 import com.roo.rogueyard.shared.game.visual.VisualComponent;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointEntity;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointFactory;
-
-import java.util.*;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
 
 /** Represents the spaces the player navigates in and moves between in the world. */
 public class WalkableLayer {
@@ -277,5 +279,7 @@ public class WalkableLayer {
     return enemies;
   }
 
-  Set<Entity> getItems() { return droppedItems.keySet(); }
+  Set<Entity> getItems() {
+    return droppedItems.keySet();
+  }
 }

@@ -84,11 +84,11 @@ public class PlayerEntity extends Entity {
 
   public void action(CompositeEventBus eventBus) {
     Set<Entity> itemEntities = WorldManager.getInstance().getCurrentDroppedItems();
-    for (Entity itemEntity : itemEntities ) {
+    for (Entity itemEntity : itemEntities) {
       Vector2 itemPosition = itemEntity.getComponent(TransformComponent.class).position;
       Vector2 playerPosition = this.getComponent(TransformComponent.class).position;
       float distance = new Vector2(itemPosition).sub(playerPosition).len();
-      if ( distance < pickupRange ) {
+      if (distance < pickupRange) {
         Item item = WorldManager.getInstance().getCurrentLayer().pickUpItemEntity(itemEntity);
         this.getComponent(InventoryComponent.class).addItem(this, item, eventBus);
         return;
@@ -102,8 +102,6 @@ public class PlayerEntity extends Entity {
       Vector2 availablePosition = layer.getPositionWithSpace(50);
       this.getComponent(PhysicsBodyComponent.class).body.setTransform(availablePosition, 0);
     }
-
-
   }
 
   /**

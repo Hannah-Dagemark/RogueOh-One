@@ -5,7 +5,6 @@ import com.roo.rogueyard.shared.engine.HasStaticState;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointEntity;
-
 import java.util.Set;
 
 /**
@@ -113,5 +112,7 @@ public final class WorldManager implements HasStaticState {
     return currentMapSize;
   }
 
-  public Set<Entity> getCurrentDroppedItems() { return currentMap.getCurrentLayer().getItems(); }
+  public Set<Entity> getCurrentDroppedItems() {
+    return currentMap.getCurrentLayer().getItems();
+  }
 }
