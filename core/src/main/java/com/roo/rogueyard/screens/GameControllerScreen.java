@@ -7,6 +7,7 @@ import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.ScreenUtils;
+import com.roo.rogueyard.CameraController;
 import com.roo.rogueyard.GameView;
 import com.roo.rogueyard.input.HUDInputProcessor;
 import com.roo.rogueyard.input.PlayerInputProcessor;
@@ -17,7 +18,7 @@ import com.roo.rogueyard.shared.game.event.CreateVisualLayerEvent;
 import com.roo.rogueyard.shared.game.event.DestroyVisualEntityEvent;
 import com.roo.rogueyard.shared.game.event.GameEvent;
 import com.roo.rogueyard.shared.game.event.GameOverEvent;
-import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
+import com.roo.rogueyard.shared.game.event.PlayerCreatedEvent;
 import java.util.function.Consumer;
 
 /** The main screen where the game is played. Acts as the controller part of MVC. */
@@ -52,7 +53,7 @@ public class GameControllerScreen extends BaseScreen {
     gameModel = new GameModel(seed);
     gameView = new GameView(setDevMode);
 
-    initInputProcessors(gameView.getCamera());
+    initInputProcessors(gameView.getCamera(), gameView.getCameraController());
 
     initGeneralViewListeners();
 
@@ -64,10 +65,11 @@ public class GameControllerScreen extends BaseScreen {
    * order matters, if a processor returns true for an input that input will stop and will not pass
    * any processors added after that one!
    */
-  private void initInputProcessors(OrthographicCamera camera) {
+  private void initInputProcessors(OrthographicCamera camera, CameraController cameraController) {
     InputMultiplexer multiplexer = new InputMultiplexer();
     multiplexer.addProcessor(new HUDInputProcessor(gameView));
     multiplexer.addProcessor(new PlayerInputProcessor(gameModel, camera));
+    multiplexer.addProcessor(cameraController);
     Gdx.input.setInputProcessor(multiplexer);
   }
 
@@ -88,7 +90,7 @@ public class GameControllerScreen extends BaseScreen {
         .subscribe(DestroyVisualEntityEvent.class, gameView.destroyVisualEntityListener);
     gameModel
         .getExternalEventBus()
-        .subscribe(TransformPlayerEvent.class, gameView.transformPlayerListener);
+        .subscribe(PlayerCreatedEvent.class, gameView.transformPlayerListener);
     gameModel.getExternalEventBus().subscribe(GameOverEvent.class, this::onGameOver);
   }
 
