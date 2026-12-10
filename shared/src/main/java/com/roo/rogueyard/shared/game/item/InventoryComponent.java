@@ -26,4 +26,12 @@ public class InventoryComponent implements Component {
     }
     eventBus.external.publish(new UpdateInventoryEvent(entity, this));
   }
+
+  public Item getPrimary() {
+    return primary;
+  }
+
+  public Item getSecondary() {
+    return secondary;
+  }
 }

@@ -10,4 +10,14 @@ public class Rock extends Item {
   public VisualType getItemEntityVisualType() {
     return VisualType.ROCK;
   }
+
+  @Override
+  public String getItemName() {
+    return "A trusty rock";
+  }
+
+  @Override
+  public String getItemDescription() {
+    return "It may just be a rock, but a rock can do a lot. Pretty good for throwing at things.";
+  }
 }

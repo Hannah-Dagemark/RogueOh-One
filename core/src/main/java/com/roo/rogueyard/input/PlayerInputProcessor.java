@@ -24,6 +24,7 @@ public class PlayerInputProcessor extends InputAdapter {
   private static final int downKey = Input.Keys.S;
   private static final int sprintKey = Input.Keys.SHIFT_LEFT;
   private static final int actionKey = Input.Keys.E;
+  private static final int swapHotbarKey = Input.Keys.TAB;
 
   private final GameModel gameModel;
   private final OrthographicCamera camera;
@@ -80,6 +81,10 @@ public class PlayerInputProcessor extends InputAdapter {
       }
       case actionKey -> {
         gameModel.playerAction();
+        yield true;
+      }
+      case swapHotbarKey -> {
+        gameModel.playerSwapHotbar();
         yield true;
       }
       default -> false;

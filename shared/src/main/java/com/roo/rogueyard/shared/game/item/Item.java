@@ -7,4 +7,8 @@ public abstract class Item {
   public Item() {}
 
   public abstract VisualType getItemEntityVisualType();
+
+  public abstract String getItemName();
+
+  public abstract String getItemDescription();
 }

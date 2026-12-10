@@ -3,7 +3,6 @@ package com.roo.rogueyard.render.element.elements;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Stack;
@@ -13,28 +12,41 @@ import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.roo.rogueyard.Assets;
 import com.roo.rogueyard.screens.GameControllerScreen;
 import com.roo.rogueyard.shared.game.event.UpdateInventoryEvent;
+import com.roo.rogueyard.shared.game.item.Item;
+import com.roo.rogueyard.shared.game.visual.VisualType;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.function.Consumer;
 
 public class InventoryTable extends Table {
-  private static final TextureRegion[][] textureSheet =
-      TextureRegion.split(Assets.getTexture("player/healthbar-spritesheet.png"), 32, 32);
+
+  private static final Map<VisualType, String> itemIcons =
+      new HashMap<>() {
+        {
+          put(VisualType.ROCK, "items/rock.png");
+        }
+      };
+
   private static final Texture inventoryFrame = Assets.getTexture("player/inventory-frame.png");
-  private static Image primaryItemImage = new Image();
-  private static Image secondaryItemImage = new Image();
-  private static Stack inventoryStack;
+  private static final Image primaryItemIcon = new Image();
+  private static final Image secondaryItemIcon = new Image();
+  private static Label itemTitleLabel;
 
   private static final Consumer<UpdateInventoryEvent> updateInventoryListener =
       InventoryTable::onUpdateInventoryEvent;
 
   public InventoryTable() {
-    inventoryStack = new Stack();
+    Label.LabelStyle titleStyle = new Label.LabelStyle();
+    titleStyle.font = Assets.getFont("inter.ttf", Assets.FontSize.MEDIUM);
+    titleStyle.fontColor = Color.WHITE;
+    itemTitleLabel = new Label("Fist", titleStyle);
+    this.add(itemTitleLabel).top();
+    this.row();
 
-    Label.LabelStyle labelStyle = new Label.LabelStyle();
-    labelStyle.font = Assets.getFont("inter.ttf", Assets.FontSize.SMALL);
-    labelStyle.fontColor = Color.BLACK;
+    Stack inventoryStack = new Stack();
 
     Stack primaryStack = new Stack();
-    primaryStack.add(primaryItemImage);
+    primaryStack.add(primaryItemIcon);
     primaryStack.add(new Image(new TextureRegionDrawable(inventoryFrame)));
 
     Table primaryTable = new Table();
@@ -46,7 +58,7 @@ public class InventoryTable extends Table {
         .size(Value.percentWidth(0.65f, primaryTable), Value.percentHeight(0.65f, primaryTable));
 
     Stack secondaryStack = new Stack();
-    secondaryStack.add(secondaryItemImage);
+    secondaryStack.add(secondaryItemIcon);
     secondaryStack.add(new Image(new TextureRegionDrawable(inventoryFrame)));
 
     Table secondaryTable = new Table();
@@ -68,5 +80,33 @@ public class InventoryTable extends Table {
     gameControllerScreen.subscribeToModelEvent(UpdateInventoryEvent.class, updateInventoryListener);
   }
 
-  private static void onUpdateInventoryEvent(UpdateInventoryEvent event) {}
+  private static void onUpdateInventoryEvent(UpdateInventoryEvent event) {
+    Item primary = event.inventoryComponent().getPrimary();
+    if (primary != null) {
+      if (itemIcons.containsKey(primary.getItemEntityVisualType())) {
+        primaryItemIcon.setDrawable(
+            new TextureRegionDrawable(
+                Assets.getTexture(itemIcons.get(primary.getItemEntityVisualType()))));
+      } else {
+        throw new RuntimeException(
+            "Could not find drawable icon for primary item visual type "
+                + primary.getItemEntityVisualType());
+      }
+      if (primary.getItemName() != null) {
+        itemTitleLabel.setText(primary.getItemName());
+      }
+    }
+    Item secondary = event.inventoryComponent().getSecondary();
+    if (secondary != null) {
+      if (itemIcons.containsKey(secondary.getItemEntityVisualType())) {
+        secondaryItemIcon.setDrawable(
+            new TextureRegionDrawable(
+                Assets.getTexture(itemIcons.get(secondary.getItemEntityVisualType()))));
+      } else {
+        throw new RuntimeException(
+            "Could not find drawable icon for secondary item visual type "
+                + secondary.getItemEntityVisualType());
+      }
+    }
+  }
 }

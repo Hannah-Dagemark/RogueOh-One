@@ -121,6 +121,10 @@ public final class GameModel {
     playerActionInput = true;
   }
 
+  public void playerSwapHotbar() {
+    player.getComponent(InventoryComponent.class).swapSlots();
+  }
+
   /**
    * Returns the game event bus that can be used to send and receive events from the GameModel to
    * the GameView.
