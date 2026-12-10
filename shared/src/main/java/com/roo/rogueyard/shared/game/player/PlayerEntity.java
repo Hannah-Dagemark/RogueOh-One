@@ -3,8 +3,10 @@ package com.roo.rogueyard.shared.game.player;
 
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Body;
+import com.roo.rogueyard.shared.engine.ecs.ECSManager;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
+import com.roo.rogueyard.shared.engine.utils.MathUtilities;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
 import com.roo.rogueyard.shared.game.combat.damage.DamageTypes;
@@ -27,28 +29,44 @@ import java.util.List;
  * factory / wrapper.
  */
 public class PlayerEntity extends Entity {
-  private static final float baseAcceleration = 1500f;
-  private static final float sprintAccelerationFactor = 5f;
-  private static final float baseMaxVelocity = 0.001f;
-  private static final float sprintMaxVelocityFactor = 3f;
+  private static final float baseAcceleration = 1000f;
+  private static final float dashAcceleration = baseAcceleration * 2f;
+  private static final float dashInstantAcceleration = 20000f;
+
+  private static final float baseMaxVelocity = 10f;
+  private static final float dashMaxVelocity = baseMaxVelocity * 3f;
+
+  private static final float dashCooldownLength = 1.5f;
+  private static final float dashDuration = 0.3f;
 
   // NOTE: Placeholder
   private final List<Entity> bullets = new ArrayList<>();
 
-  private boolean sprint;
+  private float dashStartTime = -dashCooldownLength;
+  private Vector2 dashMovementInput;
 
   public PlayerEntity(int id) {
     super(id);
   }
 
-  /** Makes the player sprint, increasing movement speed. */
-  public void sprint() {
-    sprint = true;
-  }
+  /**
+   * Makes the player dash if cooldown elapsed.
+   *
+   * @param movementInput The normalized input vector to accelerate according to.
+   */
+  public void dash(Vector2 movementInput) {
+    float elapsedTime = ECSManager.getInstance().getElapsedTime();
+    if (elapsedTime - dashStartTime < dashCooldownLength) {
+      return;
+    }
 
-  /** Makes the player stop sprinting, setting movement speed to the default. */
-  public void stopSprint() {
-    sprint = false;
+    dashStartTime = elapsedTime;
+    dashMovementInput = new Vector2(movementInput);
+
+    Body body = getComponent(PhysicsBodyComponent.class).body;
+
+    var force = new Vector2(movementInput).nor().scl(dashInstantAcceleration);
+    body.applyForceToCenter(force, true);
   }
 
   // TODO: Remove was only used for testing
@@ -95,14 +113,19 @@ public class PlayerEntity extends Entity {
 
     Vector2 velocity = body.getLinearVelocity();
 
-    float maxVelocity = baseMaxVelocity * (sprint ? sprintMaxVelocityFactor : 1);
+    float elapsedTime = ECSManager.getInstance().getElapsedTime();
+    boolean dashing = elapsedTime - dashStartTime < dashDuration;
+    float dashT = 1 - Math.clamp((elapsedTime - dashStartTime) / dashDuration, 0, 1);
+
+    float maxVelocity = MathUtilities.lerp(baseMaxVelocity, dashMaxVelocity, dashT);
     if (velocity.len() > maxVelocity) {
       velocity.nor().scl(maxVelocity);
       body.setLinearVelocity(velocity);
     }
 
-    float acceleration = baseAcceleration * (sprint ? sprintAccelerationFactor : 1);
-    var force = new Vector2(movementInput).nor().scl(acceleration);
+    Vector2 input = dashing ? dashMovementInput : movementInput;
+    float acceleration = MathUtilities.lerp(baseAcceleration, dashAcceleration, dashT);
+    var force = new Vector2(input).nor().scl(acceleration);
 
     body.applyForceToCenter(force, true);
   }
