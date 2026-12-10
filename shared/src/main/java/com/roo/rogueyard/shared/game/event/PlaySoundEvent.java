@@ -27,24 +27,13 @@ public record PlaySoundEvent(
     float angle)
     implements GameEvent {
 
-
-
   public PlaySoundEvent(Entity entity, SoundCue soundCue) {
-    this(
-      entity,
-      soundCue,
-      1L
-    );
+    this(entity, soundCue, 1L);
   }
 
   public PlaySoundEvent(Entity entity, SoundCue soundCue, Long volume) {
-    this(
-      entity,
-      soundCue,
-      volume,
-      false
-    );
-    }
+    this(entity, soundCue, volume, false);
+  }
 
   public PlaySoundEvent(Entity entity, SoundCue soundCue, Long volume, Boolean loop) {
     this(

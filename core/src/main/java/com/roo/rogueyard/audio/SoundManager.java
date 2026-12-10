@@ -1,5 +1,4 @@
 /* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
-
 package com.roo.rogueyard.audio;
 
 import com.badlogic.gdx.audio.Music;
@@ -13,9 +12,7 @@ import com.roo.rogueyard.shared.game.event.PlaySoundEvent;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * Needed to play sound from the assets
- */
+/** Needed to play sound from the assets */
 public class SoundManager {
   private GameEventBus eventBus;
   private Music currentMusic;
@@ -23,6 +20,7 @@ public class SoundManager {
 
   /**
    * Initializes a soundManager that listens to gamemodel for soundevents
+   *
    * @param gameModel
    */
   public SoundManager(GameModel gameModel) {
@@ -34,8 +32,9 @@ public class SoundManager {
 
   /**
    * plays a sound once or loops it depending on the params of the PlaySoundEvent
+   *
    * @param event contains all information needed to play the sound such as source of the sound,
-   *              kind of sound, volume...
+   *     kind of sound, volume...
    */
   private void playSound(PlaySoundEvent event) {
     System.out.println("playing sound" + event.soundCue() + " " + event.volume());
@@ -53,9 +52,10 @@ public class SoundManager {
 
   /**
    * Kills a sound that is currently looping.
-   * @param event finds the looping sound by what entity started looping it and
-   *              the type of SoundCue. To kill a sound it is necessary that
-   *              killSound() is called by the same entity that started the loop.
+   *
+   * @param event finds the looping sound by what entity started looping it and the type of
+   *     SoundCue. To kill a sound it is necessary that killSound() is called by the same entity
+   *     that started the loop.
    */
   private void killSound(KillSoundEvent event) {
     killLoop(event.toKeyString());
@@ -63,8 +63,8 @@ public class SoundManager {
 
   /**
    * kills a looping sound
-   * @param key is just the entityID and the soundCue.
-   *            All loops are stored with that key.
+   *
+   * @param key is just the entityID and the soundCue. All loops are stored with that key.
    */
   private void killLoop(String key) {
     LoopingSound loopingSound = loopingSounds.get(key);
@@ -75,6 +75,7 @@ public class SoundManager {
 
   /**
    * plays music
+   *
    * @param event holds the musicTrack and volume.
    */
   private void playMusic(PlayMusicEvent event) {
@@ -92,19 +93,14 @@ public class SoundManager {
     }
   }
 
-  /**
-   * stops all music and looping sound.
-   */
+  /** stops all music and looping sound. */
   private void dispose() {
     // TODO: to be implemented
     /**
-     * for (LoopingSound loopingSound : loopingSounds.values()) {
-     *     loopingSound.kill();
-     *   }
-     *   loopingSounds.clear();
+     * for (LoopingSound loopingSound : loopingSounds.values()) { loopingSound.kill(); }
+     * loopingSounds.clear();
      *
-     *   stopMusic();
-     *   currentMusic = null;
+     * <p>stopMusic(); currentMusic = null;
      */
   }
 }
