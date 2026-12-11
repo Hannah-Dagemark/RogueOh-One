@@ -22,7 +22,7 @@ public class PlayerInputProcessor extends InputAdapter {
   private static final int rightKey = Input.Keys.D;
   private static final int upKey = Input.Keys.W;
   private static final int downKey = Input.Keys.S;
-  private static final int sprintKey = Input.Keys.SHIFT_LEFT;
+  private static final int dashKey = Input.Keys.SHIFT_LEFT;
   private static final int hurtKey = Input.Keys.H;
   private static final int descendKey = Input.Keys.E;
 
@@ -81,8 +81,8 @@ public class PlayerInputProcessor extends InputAdapter {
         updateInputVector();
         yield true;
       }
-      case sprintKey -> {
-        gameModel.setSprintInput(true);
+      case dashKey -> {
+        gameModel.dashInput();
         yield true;
       }
       case hurtKey -> {
@@ -118,10 +118,6 @@ public class PlayerInputProcessor extends InputAdapter {
       case downKey -> {
         down = false;
         updateInputVector();
-        yield true;
-      }
-      case sprintKey -> {
-        gameModel.setSprintInput(false);
         yield true;
       }
       default -> false;
