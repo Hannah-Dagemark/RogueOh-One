@@ -8,11 +8,10 @@ import com.badlogic.gdx.physics.box2d.Fixture;
 import com.badlogic.gdx.physics.box2d.Manifold;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
+import com.roo.rogueyard.shared.game.combat.AllegianceComponent;
 import com.roo.rogueyard.shared.game.combat.BulletComponent;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
-import com.roo.rogueyard.shared.game.combat.AllegianceComponent;
-import com.roo.rogueyard.shared.game.combat.AllegianceType;
 
 /**
  * Box2D contact listener that resolves combat damage and projectile lifecycle events on entity
@@ -21,8 +20,7 @@ import com.roo.rogueyard.shared.game.combat.AllegianceType;
 class GameContactListener implements ContactListener {
 
   /** Creates a new contact listener for physics combat interactions. */
-  public GameContactListener() {
-  }
+  public GameContactListener() {}
 
   @Override
   public void beginContact(Contact contact) {
@@ -39,20 +37,16 @@ class GameContactListener implements ContactListener {
 
     resolveOneWayHit(entityA, entityB);
     resolveOneWayHit(entityB, entityA);
-
   }
 
   @Override
-  public void endContact(Contact contact) {
-  }
+  public void endContact(Contact contact) {}
 
   @Override
-  public void preSolve(Contact contact, Manifold oldManifold) {
-  }
+  public void preSolve(Contact contact, Manifold oldManifold) {}
 
   @Override
-  public void postSolve(Contact contact, ContactImpulse impulse) {
-  }
+  public void postSolve(Contact contact, ContactImpulse impulse) {}
 
   private void resolveOneWayHit(Entity attacker, Entity target) {
     if (attacker == null || target == null || attacker.equals(target)) {

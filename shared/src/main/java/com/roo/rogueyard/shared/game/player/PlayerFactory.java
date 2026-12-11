@@ -3,13 +3,13 @@ package com.roo.rogueyard.shared.game.player;
 
 import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
+import com.roo.rogueyard.shared.game.asset.AssetSource;
+import com.roo.rogueyard.shared.game.asset.AssetSourceComponent;
 import com.roo.rogueyard.shared.game.combat.AllegianceComponent;
 import com.roo.rogueyard.shared.game.combat.AllegianceType;
 import com.roo.rogueyard.shared.game.combat.CollisionMask;
-import com.roo.rogueyard.shared.game.asset.AssetSource;
-import com.roo.rogueyard.shared.game.asset.AssetSourceComponent;
-import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.combat.CollisionMask.CategoryBits;
+import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
 import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
 import com.roo.rogueyard.shared.game.physics.BodyBlueprint;
@@ -24,8 +24,7 @@ public final class PlayerFactory {
   private static final float radius = 1.2f;
   private static final float linearDamping = 10;
 
-  private PlayerFactory() {
-  }
+  private PlayerFactory() {}
 
   /** Creates the default player entity. */
   public static PlayerEntity createPlayer(CompositeEventBus eventBus) {
@@ -48,15 +47,9 @@ public final class PlayerFactory {
 
   /** Returns the player body blueprint. */
   private static BodyBlueprint bodyBlueprint() {
-    short categoryMask = CollisionMask.builder()
-        .only(CategoryBits.PLAYER)
-        .build()
-        .getMask();
+    short categoryMask = CollisionMask.builder().only(CategoryBits.PLAYER).build().getMask();
 
-    short collideMask = CollisionMask.builder()
-        .allExcept(CategoryBits.PLAYER)
-        .build()
-        .getMask();
+    short collideMask = CollisionMask.builder().allExcept(CategoryBits.PLAYER).build().getMask();
 
     return BodyBlueprint.builderFromCircle(radius)
         .bullet()

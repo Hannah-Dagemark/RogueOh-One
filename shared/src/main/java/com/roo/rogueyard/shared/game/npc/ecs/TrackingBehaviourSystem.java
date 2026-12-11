@@ -12,8 +12,7 @@ import com.roo.rogueyard.shared.game.player.PlayerEntity;
 import java.util.Map;
 
 /**
- * System which scans for nearby enemies to hunt, tracking them if they're
- * within distance and
+ * System which scans for nearby enemies to hunt, tracking them if they're within distance and
  * keeping a check on if they are within tracking distance.
  */
 /*
@@ -45,8 +44,8 @@ public class TrackingBehaviourSystem extends ECSSystemSingle<TrackingBehaviourCo
         entity.removeComponent(HuntBehaviourComponent.class);
       }
     } else {
-      Map<Entity, TransformComponent> eligibleTargets = ComponentManager.getInstance()
-          .getComponentsMap(TransformComponent.class);
+      Map<Entity, TransformComponent> eligibleTargets =
+          ComponentManager.getInstance().getComponentsMap(TransformComponent.class);
 
       for (var target : eligibleTargets.entrySet()) {
         var targetEntity = target.getKey();
@@ -59,7 +58,8 @@ public class TrackingBehaviourSystem extends ECSSystemSingle<TrackingBehaviourCo
            * combat-ish component change here when that's done
            */
           if (targetEntity.getComponent(TrackingBehaviourComponent.class) != null) {
-            var targetTrackingBehaviour = targetEntity.getComponent(TrackingBehaviourComponent.class);
+            var targetTrackingBehaviour =
+                targetEntity.getComponent(TrackingBehaviourComponent.class);
 
             AllegianceType allegianceA = null;
             AllegianceType allegianceB = null;
@@ -71,7 +71,7 @@ public class TrackingBehaviourSystem extends ECSSystemSingle<TrackingBehaviourCo
               allegianceA = entity.getComponent(AllegianceComponent.class).allegiance;
             }
 
-            if(allegianceA == allegianceB) {
+            if (allegianceA == allegianceB) {
               continue;
             }
 

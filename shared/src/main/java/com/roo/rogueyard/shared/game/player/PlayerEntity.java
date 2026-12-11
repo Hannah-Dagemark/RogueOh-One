@@ -7,8 +7,8 @@ import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
 import com.roo.rogueyard.shared.game.combat.BulletComponent;
 import com.roo.rogueyard.shared.game.combat.CollisionMask;
-import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.combat.CollisionMask.CategoryBits;
+import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
 import com.roo.rogueyard.shared.game.combat.damage.DamageTypes;
 import com.roo.rogueyard.shared.game.physics.BodyBlueprint;
@@ -23,14 +23,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Core Player variant of the Entity class. This class holds the functionality
- * unique to player
- * characters, currently being controlled by users. It is a subclass of the
- * Entity class, making it
- * able to interface with the ECS system. This class should however only hold
- * non-ECS functionality,
- * as ECS functions should be left to systems and components, which are attached
- * in runtime using a
+ * Core Player variant of the Entity class. This class holds the functionality unique to player
+ * characters, currently being controlled by users. It is a subclass of the Entity class, making it
+ * able to interface with the ECS system. This class should however only hold non-ECS functionality,
+ * as ECS functions should be left to systems and components, which are attached in runtime using a
  * factory / wrapper.
  */
 public class PlayerEntity extends Entity {
@@ -127,15 +123,9 @@ public class PlayerEntity extends Entity {
             new Vector2(1f, 1f),
             direction.angleDeg()));
 
-    short categoryMask = CollisionMask.builder()
-        .only(CategoryBits.PLAYER)
-        .build()
-        .getMask();
+    short categoryMask = CollisionMask.builder().only(CategoryBits.PLAYER).build().getMask();
 
-    short collideMask = CollisionMask.builder()
-        .allExcept(CategoryBits.PLAYER)
-        .build()
-        .getMask();
+    short collideMask = CollisionMask.builder().allExcept(CategoryBits.PLAYER).build().getMask();
 
     bullet.addComponent(
         new PhysicsBodyComponent(
