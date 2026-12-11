@@ -11,7 +11,7 @@ import com.roo.rogueyard.shared.game.combat.CollisionMask;
 import com.roo.rogueyard.shared.game.combat.CollisionMask.CategoryBits;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
-import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
+import com.roo.rogueyard.shared.game.event.PlayerCreatedEvent;
 import com.roo.rogueyard.shared.game.physics.BodyBlueprint;
 import com.roo.rogueyard.shared.game.physics.PhysicsBodyComponent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
@@ -22,7 +22,6 @@ import com.roo.rogueyard.shared.game.visual.VisualType;
 public final class PlayerFactory {
   private static final float maxHealth = 100;
   private static final float radius = 1.2f;
-  private static final float linearDamping = 10;
 
   private PlayerFactory() {}
 
@@ -36,11 +35,16 @@ public final class PlayerFactory {
     player.addComponent(playerHealth);
     player.addComponent(new TransformComponent(new Vector2()));
     player.addComponent(new PhysicsBodyComponent(bodyBlueprint()));
+    var transform = new TransformComponent(new Vector2());
+    player.addComponent(transform);
+    var physicsBody = new PhysicsBodyComponent(bodyBlueprint());
+    player.addComponent(physicsBody);
     player.addComponent(new VisualComponent(VisualType.PLAYER));
     player.addComponent(new AllegianceComponent(AllegianceType.FRIENDLY));
 
-    eventBus.external.publish(
-        new TransformPlayerEvent(player.getComponent(TransformComponent.class)));
+    player.setup();
+
+    eventBus.external.publish(new PlayerCreatedEvent(transform, physicsBody));
 
     return player;
   }
@@ -54,7 +58,6 @@ public final class PlayerFactory {
     return BodyBlueprint.builderFromCircle(radius)
         .bullet()
         .disableSleep()
-        .linearDamping(linearDamping)
         .categoryBits(categoryMask) // I am ...
         .maskBits(collideMask) // I collide with ... not player
         .build();

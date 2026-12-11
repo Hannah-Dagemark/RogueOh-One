@@ -44,7 +44,7 @@ public final class GameModel {
   private Vector2 movementInput = new Vector2();
   private Vector2 pointerPositionInput = new Vector2();
   private boolean pointerDownInput;
-  private boolean sprintInput;
+  private boolean dashInput;
   private boolean descendInput;
 
   /** Creates a new game model. */
@@ -119,9 +119,9 @@ public final class GameModel {
     this.pointerDownInput = pointerDownInput;
   }
 
-  /** Set the input for sprinting. */
-  public void setSprintInput(boolean sprintInput) {
-    this.sprintInput = sprintInput;
+  /** Set the input to try to dash the next update. */
+  public void dashInput() {
+    dashInput = true;
   }
 
   /** Set the input to try to descend the next update. */
@@ -150,7 +150,7 @@ public final class GameModel {
       return;
     }
 
-    applyInput();
+    applyInput(deltaTime);
 
     ECSManager.getInstance().update(deltaTime);
 
@@ -159,17 +159,16 @@ public final class GameModel {
   }
 
   /** Apply the current input to the game state. */
-  private void applyInput() {
-    player.accelerate(movementInput);
+  private void applyInput(float deltaTime) {
+    player.update(movementInput, deltaTime);
 
     if (pointerDownInput) {
       player.shoot(pointerPositionInput);
     }
 
-    if (sprintInput) {
-      player.sprint();
-    } else {
-      player.stopSprint();
+    if (dashInput) {
+      dashInput = false;
+      player.dash(movementInput);
     }
 
     if (descendInput) {

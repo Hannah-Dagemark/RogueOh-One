@@ -2,7 +2,6 @@
 package com.roo.rogueyard.shared.game.player;
 
 import com.badlogic.gdx.math.Vector2;
-import com.badlogic.gdx.physics.box2d.Body;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
 import com.roo.rogueyard.shared.game.combat.BulletComponent;
@@ -30,28 +29,39 @@ import java.util.List;
  * factory / wrapper.
  */
 public class PlayerEntity extends Entity {
-  private static final float baseAcceleration = 1500f;
-  private static final float sprintAccelerationFactor = 5f;
-  private static final float baseMaxVelocity = 0.001f;
-  private static final float sprintMaxVelocityFactor = 3f;
+  private PlayerMovement movement;
 
   // NOTE: Placeholder
   private final List<Entity> bullets = new ArrayList<>();
-
-  private boolean sprint;
 
   public PlayerEntity(int id) {
     super(id);
   }
 
-  /** Makes the player sprint, increasing movement speed. */
-  public void sprint() {
-    sprint = true;
+  /** Call when all starting components have been added to the player. */
+  public void setup() {
+    movement =
+        new PlayerMovement(
+            getComponent(PhysicsBodyComponent.class).body, getComponent(HealthComponent.class));
   }
 
-  /** Makes the player stop sprinting, setting movement speed to the default. */
-  public void stopSprint() {
-    sprint = false;
+  /**
+   * Update the player.
+   *
+   * @param movementInput The normalized input vector to accelerate according to.
+   * @param deltaTime The time since last update.
+   */
+  public void update(Vector2 movementInput, float deltaTime) {
+    movement.update(movementInput, deltaTime);
+  }
+
+  /**
+   * Makes the player dash if cooldown elapsed.
+   *
+   * @param movementInput The normalized input vector to dash according to.
+   */
+  public void dash(Vector2 movementInput) {
+    movement.dash(movementInput);
   }
 
   // TODO: Remove was only used for testing
@@ -86,28 +96,6 @@ public class PlayerEntity extends Entity {
       Vector2 availablePosition = layer.getPositionWithSpace(50);
       this.getComponent(PhysicsBodyComponent.class).body.setTransform(availablePosition, 0);
     }
-  }
-
-  /**
-   * Accelerate the player.
-   *
-   * @param movementInput The normalized input vector to accelerate according to.
-   */
-  public void accelerate(Vector2 movementInput) {
-    Body body = getComponent(PhysicsBodyComponent.class).body;
-
-    Vector2 velocity = body.getLinearVelocity();
-
-    float maxVelocity = baseMaxVelocity * (sprint ? sprintMaxVelocityFactor : 1);
-    if (velocity.len() > maxVelocity) {
-      velocity.nor().scl(maxVelocity);
-      body.setLinearVelocity(velocity);
-    }
-
-    float acceleration = baseAcceleration * (sprint ? sprintAccelerationFactor : 1);
-    var force = new Vector2(movementInput).nor().scl(acceleration);
-
-    body.applyForceToCenter(force, true);
   }
 
   // TODO: Remove this just placeholder for MVP!
