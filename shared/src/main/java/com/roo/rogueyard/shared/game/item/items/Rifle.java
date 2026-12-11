@@ -4,6 +4,8 @@ package com.roo.rogueyard.shared.game.item.items;
 import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
+import com.roo.rogueyard.shared.game.combat.BulletComponent;
+import com.roo.rogueyard.shared.game.combat.CollisionMask;
 import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
 import com.roo.rogueyard.shared.game.combat.damage.DamageTypes;
 import com.roo.rogueyard.shared.game.item.Item;
@@ -44,9 +46,9 @@ public class Rifle extends Item implements Usable {
         new Vector2(1f, 1f),
         direction.angleDeg()));
 
-    short categoryMask = CollisionMask.builder().only(CategoryBits.PLAYER).build().getMask();
+    short categoryMask = CollisionMask.builder().only(CollisionMask.CategoryBits.PLAYER).build().getMask();
 
-    short collideMask = CollisionMask.builder().allExcept(CategoryBits.PLAYER).build().getMask();
+    short collideMask = CollisionMask.builder().allExcept(CollisionMask.CategoryBits.PLAYER).build().getMask();
 
     bullet.addComponent(
       new PhysicsBodyComponent(
