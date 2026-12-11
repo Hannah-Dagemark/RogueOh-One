@@ -124,7 +124,7 @@ public class PlayerEntity extends Entity {
 
   // TODO: Remove this just placeholder for MVP!
   /** Shoot bullet. */
-  public void shoot(Vector2 pointerPosition) {
+  public void use(Vector2 pointerPosition) {
     Vector2 position = getComponent(TransformComponent.class).position;
     Vector2 direction = new Vector2(pointerPosition).sub(position).nor();
 

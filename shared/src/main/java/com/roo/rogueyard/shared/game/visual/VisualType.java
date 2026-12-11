@@ -11,4 +11,5 @@ public enum VisualType {
   DESCENDPOINT,
   BULLET, // NOTE: Placeholder
   ROCK,
+  RIFLE,
 }

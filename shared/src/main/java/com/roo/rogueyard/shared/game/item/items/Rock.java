@@ -13,11 +13,11 @@ public class Rock extends Item {
 
   @Override
   public String getItemName() {
-    return "A trusty rock";
+    return "Rapid-Fire Shooty";
   }
 
   @Override
   public String getItemDescription() {
-    return "It may just be a rock, but a rock can do a lot. Pretty good for throwing at things.";
+    return "There are those who think they can outsmart you. Maybe, maybe. But you've yet to meet someone who can outsmart Boolet";
   }
 }

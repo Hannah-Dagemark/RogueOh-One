@@ -28,8 +28,8 @@ public class InventoryTable extends Table {
       };
 
   private static final Texture inventoryFrame = Assets.getTexture("player/inventory-frame.png");
-  private static final Image primaryItemIcon = new Image();
-  private static final Image secondaryItemIcon = new Image();
+  private static Image primaryItemIcon = new Image();
+  private static Image secondaryItemIcon = new Image();
   private static Label itemTitleLabel;
 
   private static final Consumer<UpdateInventoryEvent> updateInventoryListener =
@@ -95,6 +95,8 @@ public class InventoryTable extends Table {
       if (primary.getItemName() != null) {
         itemTitleLabel.setText(primary.getItemName());
       }
+    } else {
+      primaryItemIcon.setDrawable(null);
     }
     Item secondary = event.inventoryComponent().getSecondary();
     if (secondary != null) {
@@ -107,6 +109,9 @@ public class InventoryTable extends Table {
             "Could not find drawable icon for secondary item visual type "
                 + secondary.getItemEntityVisualType());
       }
+    } else {
+      secondaryItemIcon.setDrawable(null);
     }
   }
+
 }

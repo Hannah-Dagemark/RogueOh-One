@@ -160,7 +160,7 @@ public final class GameModel {
     player.accelerate(movementInput);
 
     if (pointerDownInput) {
-      player.shoot(pointerPositionInput);
+      player.usePrimary(pointerPositionInput);
     }
 
     if (sprintInput) {
