@@ -9,6 +9,7 @@ import com.roo.rogueyard.shared.game.event.UpdateInventoryEvent;
 public class InventoryComponent implements Component {
   private Item primary;
   private Item secondary;
+  private CompositeEventBus eventBus;
 
   public InventoryComponent() {}
 
@@ -26,6 +27,11 @@ public class InventoryComponent implements Component {
     } else {
       primary = item;
     }
+    eventBus.external.publish(new UpdateInventoryEvent(entity, this));
+  }
+
+  public void expendPrimary(Entity entity) {
+    this.primary = null;
     eventBus.external.publish(new UpdateInventoryEvent(entity, this));
   }
 

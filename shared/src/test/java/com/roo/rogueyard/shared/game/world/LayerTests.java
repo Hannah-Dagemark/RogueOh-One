@@ -41,8 +41,8 @@ public class LayerTests extends IntegrationTest {
   void testLayerLayoutDeterminism(int seed) {
     LayeredMap testMap1 = new LayeredMap(3, new PseudoSeed(seed));
     LayeredMap testMap2 = new LayeredMap(3, new PseudoSeed(seed));
-    testMap1.getCurrentLayer().activateLayer();
-    testMap2.getCurrentLayer().activateLayer();
+    testMap1.getCurrentLayer().activateLayer(testMap1);
+    testMap2.getCurrentLayer().activateLayer(testMap2);
     for (int i = 0; i < 2; i++) {
       /* Test layout generation */
       assertArrayEquals(

@@ -2,6 +2,7 @@
 package com.roo.rogueyard.shared.game;
 
 import com.badlogic.gdx.math.Vector2;
+import com.roo.rogueyard.shared.engine.ecs.Component;
 import com.roo.rogueyard.shared.engine.ecs.ComponentManager;
 import com.roo.rogueyard.shared.engine.ecs.ECSManager;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
@@ -32,6 +33,7 @@ import com.roo.rogueyard.shared.game.sound.MusicTrack;
 import com.roo.rogueyard.shared.game.statemachine.GraphBundleManager;
 import com.roo.rogueyard.shared.game.statemachine.StateMachineSystem;
 import com.roo.rogueyard.shared.game.visual.VisualSystem;
+import com.roo.rogueyard.shared.game.world.PreserveBetweenScenesComponent;
 import com.roo.rogueyard.shared.game.world.WorldManager;
 
 /** Holds the game state. */
@@ -73,6 +75,7 @@ public final class GameModel {
     ComponentManager.getInstance().registerComponent(BaseDamageComponent.class);
     ComponentManager.getInstance().registerComponent(InventoryComponent.class);
     ComponentManager.getInstance().registerComponent(AssetSourceComponent.class);
+    ComponentManager.getInstance().registerComponent(PreserveBetweenScenesComponent.class);
   }
 
   /** Sets up all ECS systems. */

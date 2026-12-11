@@ -15,6 +15,7 @@ import com.roo.rogueyard.shared.game.physics.PhysicsBodyComponent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.visual.VisualComponent;
 import com.roo.rogueyard.shared.game.visual.VisualType;
+import com.roo.rogueyard.shared.game.world.PreserveBetweenScenesComponent;
 
 /** Handles creating players. */
 public final class PlayerFactory {
@@ -33,6 +34,7 @@ public final class PlayerFactory {
     player.addComponent(new PhysicsBodyComponent(bodyBlueprint()));
     player.addComponent(new VisualComponent(VisualType.PLAYER));
     player.addComponent(new InventoryComponent());
+    player.addComponent(new PreserveBetweenScenesComponent());
 
     eventBus.external.publish(
         new TransformPlayerEvent(player.getComponent(TransformComponent.class)));

@@ -24,6 +24,7 @@ public class InventoryTable extends Table {
       new HashMap<>() {
         {
           put(VisualType.ROCK, "items/rock.png");
+          put(VisualType.RIFLE, "items/rifle.png");
         }
       };
 
@@ -97,6 +98,7 @@ public class InventoryTable extends Table {
       }
     } else {
       primaryItemIcon.setDrawable(null);
+      itemTitleLabel.setText("Fist");
     }
     Item secondary = event.inventoryComponent().getSecondary();
     if (secondary != null) {

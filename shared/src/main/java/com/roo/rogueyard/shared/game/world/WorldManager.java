@@ -47,7 +47,7 @@ public final class WorldManager implements HasStaticState {
 
   /** Initialise the currently generated map */
   public void initializeMap() {
-    currentMap.getCurrentLayer().activateLayer();
+    currentMap.getCurrentLayer().activateLayer(currentMap);
   }
 
   /** Clear current map, and generate a new one with increased layer amount */

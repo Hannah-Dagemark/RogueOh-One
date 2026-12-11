@@ -7,5 +7,5 @@ import com.roo.rogueyard.shared.engine.ecs.Entity;
  * Indicates that an item can be 'used' with the primary use key. Gets context entity and position used at.
  */
 public interface Usable {
-  public boolean use(Entity usedByEntity, Vector2 usedAtWorldPosition);
+  public boolean use(Entity usedByEntity, Vector2 usedDirectionPosition);
 }

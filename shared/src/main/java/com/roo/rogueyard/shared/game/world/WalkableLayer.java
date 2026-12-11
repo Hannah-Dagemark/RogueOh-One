@@ -38,7 +38,7 @@ public class WalkableLayer {
    */
   private static final double scaleFactor = 0.14;
 
-  private final DescendPointEntity[] descendPoints;
+  private DescendPointEntity[] descendPoints;
   private Map<Entity, Item> droppedItems = new HashMap<>();
   private final PseudoSeed seed;
   private final int difficultyFactor;
@@ -77,12 +77,13 @@ public class WalkableLayer {
     this.layoutSeed = seed.getRandom(generationRandomizer).nextDouble();
     this.standardScaleLayerLayout = getLayerLayout(1);
     this.difficultyFactor = difficultyFactor;
-    this.descendPoints = generateDescentPoints(seed.getRandom(generationRandomizer), map);
   }
 
   /** Activates the current layer, making objects visible and spawns enemies. */
-  void activateLayer() {
+  void activateLayer(LayeredMap mapToActiveFor) {
     enemies = generateEnemies(seed.getRandom(enemyRandomizer), difficultyFactor);
+
+    descendPoints = generateDescentPoints(seed.getRandom(generationRandomizer), mapToActiveFor);
 
     for (DescendPointEntity descendPoint : descendPoints) {
       descendPoint.getComponent(VisualComponent.class).visible = true;
@@ -98,17 +99,7 @@ public class WalkableLayer {
    * 'unloading' a layer.
    */
   void clearLayer() {
-    for (Entity enemy : enemies) {
-      EntityManager.getInstance().destroyEntity(enemy);
-    }
-
-    for (Entity descendPoint : descendPoints) {
-      EntityManager.getInstance().destroyEntity(descendPoint);
-    }
-
-    for (Entity layerBodyEntity : layerBodyEntities) {
-      EntityManager.getInstance().destroyEntity(layerBodyEntity);
-    }
+    EntityManager.getInstance().clearSceneEntities();
   }
 
   /**

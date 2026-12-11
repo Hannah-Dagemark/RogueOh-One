@@ -10,6 +10,7 @@ import com.roo.rogueyard.shared.game.combat.damage.DamageTypes;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
 import com.roo.rogueyard.shared.game.item.InventoryComponent;
 import com.roo.rogueyard.shared.game.item.Item;
+import com.roo.rogueyard.shared.game.item.Usable;
 import com.roo.rogueyard.shared.game.physics.BodyBlueprint;
 import com.roo.rogueyard.shared.game.physics.PhysicsBodyComponent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
@@ -37,9 +38,6 @@ public class PlayerEntity extends Entity {
   private static final float pickupRange = 25;
   private static final float descendRange = 25;
 
-  // NOTE: Placeholder
-  private final List<Entity> bullets = new ArrayList<>();
-
   private boolean sprint;
 
   public PlayerEntity(int id) {
@@ -64,13 +62,6 @@ public class PlayerEntity extends Entity {
       float distance = new Vector2(descendPointPosition).sub(playerPosition).len();
       if (distance < descendRange) {
         descendPoint.map.descendLayer();
-
-        // NOTE: Placeholder
-        for (Entity entity : bullets) {
-          EntityManager.getInstance().destroyEntity(entity);
-        }
-        bullets.clear();
-
         return true;
       }
     }
@@ -124,27 +115,12 @@ public class PlayerEntity extends Entity {
 
   // TODO: Remove this just placeholder for MVP!
   /** Shoot bullet. */
-  public void use(Vector2 pointerPosition) {
-    Vector2 position = getComponent(TransformComponent.class).position;
-    Vector2 direction = new Vector2(pointerPosition).sub(position).nor();
-
-    Entity bullet = EntityManager.getInstance().createEntity();
-    bullet.addComponent(
-        new TransformComponent(
-            new Vector2(position).add(direction.scl(2f)),
-            new Vector2(1f, 1f),
-            direction.angleDeg()));
-    bullet.addComponent(
-        new PhysicsBodyComponent(
-            BodyBlueprint.builderFromCircle(0.3f)
-                .bullet()
-                .initialVelocity(new Vector2(direction).scl(100f))
-                .categoryBits((short) 0b000000000000010)
-                .maskBits((short) 0b111111111111101)
-                .build()));
-    bullet.addComponent(new BaseDamageComponent(new DamageTypes(0, 0, 2f, 0, 0)));
-    bullet.addComponent(new VisualComponent(VisualType.BULLET));
-
-    bullets.add(bullet);
+  public void usePrimary(Vector2 pointerPosition) {
+    if (this.getComponent(InventoryComponent.class).getPrimary() != null) {
+      if (this.getComponent(InventoryComponent.class).getPrimary() instanceof Usable) {
+        Usable primary = (Usable) this.getComponent(InventoryComponent.class).getPrimary();
+        primary.use(this, pointerPosition);
+      }
+    }
   }
 }
