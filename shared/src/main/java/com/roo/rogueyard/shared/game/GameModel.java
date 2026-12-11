@@ -53,7 +53,6 @@ public final class GameModel {
   private boolean pointerDownInput;
   private boolean sprintInput;
   private boolean descendInput;
-  private final float layerLayoutResolutionFactor;
 
   /** Creates a new game model. */
   public GameModel() {
@@ -67,7 +66,7 @@ public final class GameModel {
     initWorld();
 
     player = PlayerFactory.createPlayer(eventBus);
-    eventBus.external.publish(new PlayMusicEvent(MusicTrack.BANJOES, true)); // adds music :D
+    eventBus.external.publish(new PlayMusicEvent(MusicTrack.BANJOES, 0.3f, true)); // adds music :D
 
     player.positionPlayerInDescent(WorldManager.getInstance().getCurrentLayer());
 

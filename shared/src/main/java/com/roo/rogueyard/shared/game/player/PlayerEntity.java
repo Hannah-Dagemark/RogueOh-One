@@ -95,12 +95,6 @@ public class PlayerEntity extends Entity {
 
     Vector2 velocity = body.getLinearVelocity();
 
-
-    //remove this code later!!!!!!!!!!
-    this.getComponent(LevelComponent.class).accumulatedXp += 100;
-    System.out.println("we out here");
-    //wowa wiwaa
-
     float maxVelocity = baseMaxVelocity * (sprint ? sprintMaxVelocityFactor : 1);
     if (velocity.len() > maxVelocity) {
       velocity.nor().scl(maxVelocity);

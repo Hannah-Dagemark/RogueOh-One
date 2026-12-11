@@ -3,6 +3,7 @@ package com.roo.rogueyard.shared.game.player;
 
 import com.roo.rogueyard.shared.engine.ecs.ECSSystemSingle;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
+import com.roo.rogueyard.shared.game.asset.AssetSource;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
 import com.roo.rogueyard.shared.game.combat.damage.DamageFactorsComponent;
@@ -28,6 +29,7 @@ public class LevelSystem extends ECSSystemSingle<LevelComponent> {
   @Override
   protected void updateSingle(Entity entity, LevelComponent level) {
     level.xp += level.accumulatedXp;
+    level.accumulatedXp = 0;
 
     int levels = 0;
     while (level.xp >= level.xpRequiredToLevelUp) {
@@ -40,7 +42,7 @@ public class LevelSystem extends ECSSystemSingle<LevelComponent> {
   private void levelUp(int levels, Entity entity, LevelComponent levelComponent) {
     if (levels > 0) {
       levelComponent.level += levels;
-      eventBus.external.publish(new PlaySoundEvent(entity, SoundCue.LEVEL_UP));
+      eventBus.external.publish(new PlaySoundEvent(AssetSource.PLAYER, SoundCue.LEVEL_UP));
       updateStats(entity, levels, levelComponent);
       /** #TODO Needs some visual effects and a number showing what level you are */
     }
@@ -51,6 +53,9 @@ public class LevelSystem extends ECSSystemSingle<LevelComponent> {
       entity
         .getComponent(DamageFactorsComponent.class)
         .multiplyAllFactors(levelUpStatMultiplier);
+
+      levelComponent.xpRequiredToLevelUp *= levelUpStatMultiplier;
+
       levels--;
     }
   }
