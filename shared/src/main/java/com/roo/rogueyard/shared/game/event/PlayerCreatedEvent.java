@@ -10,4 +10,5 @@ import com.roo.rogueyard.shared.game.physics.TransformComponent;
  * @param transform The player transform component.
  * @param physicsBody The player physics body component.
  */
-public record PlayerCreatedEvent(TransformComponent transform, PhysicsBodyComponent physicsBody) implements GameEvent {}
+public record PlayerCreatedEvent(TransformComponent transform, PhysicsBodyComponent physicsBody)
+    implements GameEvent {}
