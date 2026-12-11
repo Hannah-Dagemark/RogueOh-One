@@ -8,7 +8,7 @@ import com.roo.rogueyard.shared.game.asset.AssetSourceComponent;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.combat.damage.DamageFactorsComponent;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
-import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
+import com.roo.rogueyard.shared.game.event.PlayerCreatedEvent;
 import com.roo.rogueyard.shared.game.physics.BodyBlueprint;
 import com.roo.rogueyard.shared.game.physics.PhysicsBodyComponent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
@@ -18,7 +18,7 @@ import com.roo.rogueyard.shared.game.visual.VisualType;
 /** Handles creating players. */
 public final class PlayerFactory {
   private static final float maxHealth = 100;
-  private static final float radius = 10;
+  private static final float radius = 1.2f;
   private static final float linearDamping = 10;
   private static final int xpRequiredToLevelUp = 50;
 
@@ -29,14 +29,15 @@ public final class PlayerFactory {
     PlayerEntity player = new PlayerEntity(EntityManager.getInstance().claimEntityId());
     player.addComponent(new AssetSourceComponent(AssetSource.PLAYER));
     player.addComponent(new HealthComponent(maxHealth));
-    player.addComponent(new TransformComponent(new Vector2()));
-    player.addComponent(new PhysicsBodyComponent(bodyBlueprint()));
+    var transform = new TransformComponent(new Vector2());
+    player.addComponent(transform);
+    var physicsBody = new PhysicsBodyComponent(bodyBlueprint());
+    player.addComponent(physicsBody);
     player.addComponent(new VisualComponent(VisualType.PLAYER));
     player.addComponent(new LevelComponent(xpRequiredToLevelUp));
     player.addComponent(new DamageFactorsComponent());
 
-    eventBus.external.publish(
-        new TransformPlayerEvent(player.getComponent(TransformComponent.class)));
+    eventBus.external.publish(new PlayerCreatedEvent(transform, physicsBody));
 
     return player;
   }

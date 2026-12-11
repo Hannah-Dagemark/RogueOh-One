@@ -17,15 +17,15 @@ import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
 import com.roo.rogueyard.shared.game.combat.damage.DamageFactorsComponent;
 import com.roo.rogueyard.shared.game.combat.weapon.WeaponComponent;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
-import com.roo.rogueyard.shared.game.event.CreateVisualMapEvent;
+import com.roo.rogueyard.shared.game.event.CreateVisualLayerEvent;
 import com.roo.rogueyard.shared.game.event.GameEventBus;
 import com.roo.rogueyard.shared.game.event.GameOverEvent;
 import com.roo.rogueyard.shared.game.event.PlayMusicEvent;
 import com.roo.rogueyard.shared.game.event.PlaySoundEvent;
 import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
 import com.roo.rogueyard.shared.game.npc.ecs.HuntBehaviourSystem;
-import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourSystem;
 import com.roo.rogueyard.shared.game.npc.ecs.XpComponent;
+import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourSystem;
 import com.roo.rogueyard.shared.game.physics.LayerBodyFactory;
 import com.roo.rogueyard.shared.game.physics.PhysicsSystem;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
@@ -55,32 +55,19 @@ public final class GameModel {
   private boolean descendInput;
   private final float layerLayoutResolutionFactor;
 
-  /**
-   * Creates a new game model.
-   *
-   * @param layerHitboxResolutionFactor The resolution multiplier for the layer layout used for
-   *     generating the layer hitboxes.
-   * @param layerHitboxScale The scale multiplier for all positions in the layer hitboxes.
-   * @param isovalue The isovalue used for marching squares.
-   */
-  public GameModel(
-      float layerHitboxResolutionFactor,
-      float layerLayoutResolutionFactorIn,
-      float layerHitboxScale,
-      float isovalue) {
-    layerLayoutResolutionFactor = layerLayoutResolutionFactorIn;
-    WorldManager.getInstance()
-        .setLayerBodyFactory(
-            new LayerBodyFactory(layerHitboxResolutionFactor, layerHitboxScale, isovalue));
-    WorldManager.getInstance().setIsovalue(isovalue);
+  /** Creates a new game model. */
+  public GameModel() {
+    this(12345);
+  }
 
-    seed = new PseudoSeed(12345);
+  public GameModel(int gameSeed) {
+    seed = new PseudoSeed(gameSeed);
     initComponents();
     initSystems();
     initWorld();
 
     player = PlayerFactory.createPlayer(eventBus);
-    eventBus.external.publish(new PlayMusicEvent(MusicTrack.BANJOES, 0.2f, true)); // adds music :D
+    eventBus.external.publish(new PlayMusicEvent(MusicTrack.BANJOES, true)); // adds music :D
 
     player.positionPlayerInDescent(WorldManager.getInstance().getCurrentLayer());
 
@@ -122,9 +109,8 @@ public final class GameModel {
   }
 
   private void sendCreateVisualEvent() {
-    int[][] mapToSend =
-        WorldManager.getInstance().getCurrentLayer().getLayerLayout(layerLayoutResolutionFactor);
-    eventBus.external.publish(new CreateVisualMapEvent(mapToSend));
+    eventBus.external.publish(
+        new CreateVisualLayerEvent(WorldManager.getInstance().getCurrentLayer()));
   }
 
   /** Set the input vector that controls which direction the player moves. */

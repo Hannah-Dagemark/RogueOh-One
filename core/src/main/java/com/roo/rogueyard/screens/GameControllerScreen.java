@@ -7,6 +7,7 @@ import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.ScreenUtils;
+import com.roo.rogueyard.CameraController;
 import com.roo.rogueyard.GameView;
 import com.roo.rogueyard.audio.SoundManager;
 import com.roo.rogueyard.input.HUDInputProcessor;
@@ -14,36 +15,32 @@ import com.roo.rogueyard.input.PlayerInputProcessor;
 import com.roo.rogueyard.render.element.elements.HealthBarElement;
 import com.roo.rogueyard.shared.game.GameModel;
 import com.roo.rogueyard.shared.game.event.CreateVisualEntityEvent;
-import com.roo.rogueyard.shared.game.event.CreateVisualMapEvent;
+import com.roo.rogueyard.shared.game.event.CreateVisualLayerEvent;
 import com.roo.rogueyard.shared.game.event.DestroyVisualEntityEvent;
 import com.roo.rogueyard.shared.game.event.GameEvent;
 import com.roo.rogueyard.shared.game.event.GameOverEvent;
-import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
+import com.roo.rogueyard.shared.game.event.PlayerCreatedEvent;
 import java.util.function.Consumer;
 
 /** The main screen where the game is played. Acts as the controller part of MVC. */
 public class GameControllerScreen extends BaseScreen {
-  /** The isovalue used for marching squares and clipping the map. */
-  private static final float isovalue = 0.25f;
-
-  /** The additive scale for the layer sprite. */
-  private static final float layerSpriteScale = 2f;
-
-  /** The resolution multiplier for the layer layout used for generating the layer sprite. */
-  private static final float layerSpriteResolutionFactor = 1f;
-
-  /** The resolution multiplier for the layer layout used for generating the layer hitboxes. */
-  private static final float layerHitboxResolutionFactor = 1 / 4f;
-
-  /** The scale multiplier for all positions in the layer hitboxes. */
-  private static final float layerHitboxScale =
-      layerSpriteScale * layerSpriteResolutionFactor / layerHitboxResolutionFactor;
-
   private GameModel gameModel;
   private GameView gameView;
+  private final int seed;
+  private boolean setDevMode = false;
 
   public GameControllerScreen(Game game) {
+    this(game, 1234);
+  }
+
+  public GameControllerScreen(Game game, int gameSeed) {
+    this(game, gameSeed, false);
+  }
+
+  public GameControllerScreen(Game game, int gameSeed, boolean devMode) {
     super(game);
+    seed = gameSeed;
+    setDevMode = devMode;
   }
 
   @Override
@@ -54,19 +51,12 @@ public class GameControllerScreen extends BaseScreen {
 
   @Override
   public void show() {
-    var camera = new OrthographicCamera(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-    camera.position.set(camera.viewportWidth / 2f, camera.viewportHeight / 2f, 0);
-    camera.zoom = 0.4f;
-    camera.update();
-
-    gameModel =
-        new GameModel(
-            layerHitboxResolutionFactor, layerSpriteResolutionFactor, layerHitboxScale, isovalue);
-    gameView = new GameView(camera, layerSpriteScale);
+    gameModel = new GameModel(seed);
+    gameView = new GameView(setDevMode);
 
     SoundManager soundManager = new SoundManager(gameModel);
 
-    initInputProcessors(camera);
+    initInputProcessors(gameView.getCamera(), gameView.getCameraController());
 
     initGeneralViewListeners();
 
@@ -78,10 +68,11 @@ public class GameControllerScreen extends BaseScreen {
    * order matters, if a processor returns true for an input that input will stop and will not pass
    * any processors added after that one!
    */
-  private void initInputProcessors(OrthographicCamera camera) {
+  private void initInputProcessors(OrthographicCamera camera, CameraController cameraController) {
     InputMultiplexer multiplexer = new InputMultiplexer();
     multiplexer.addProcessor(new HUDInputProcessor(gameView));
     multiplexer.addProcessor(new PlayerInputProcessor(gameModel, camera));
+    multiplexer.addProcessor(cameraController);
     Gdx.input.setInputProcessor(multiplexer);
   }
 
@@ -93,7 +84,7 @@ public class GameControllerScreen extends BaseScreen {
   private void initGeneralViewListeners() {
     gameModel
         .getExternalEventBus()
-        .subscribe(CreateVisualMapEvent.class, gameView.createVisualMapListener);
+        .subscribe(CreateVisualLayerEvent.class, gameView.createVisualMapListener);
     gameModel
         .getExternalEventBus()
         .subscribe(CreateVisualEntityEvent.class, gameView.createVisualEntityListener);
@@ -102,7 +93,7 @@ public class GameControllerScreen extends BaseScreen {
         .subscribe(DestroyVisualEntityEvent.class, gameView.destroyVisualEntityListener);
     gameModel
         .getExternalEventBus()
-        .subscribe(TransformPlayerEvent.class, gameView.transformPlayerListener);
+        .subscribe(PlayerCreatedEvent.class, gameView.transformPlayerListener);
     gameModel.getExternalEventBus().subscribe(GameOverEvent.class, this::onGameOver);
   }
 
