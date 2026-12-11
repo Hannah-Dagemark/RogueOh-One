@@ -125,4 +125,10 @@ public class CameraController extends InputAdapter {
     pointerPosition.set(new Vector3(screenX, screenY, 0));
     return false;
   }
+
+  @Override
+  public boolean touchDragged(int screenX, int screenY, int pointer) {
+    pointerPosition.set(new Vector3(screenX, screenY, 0));
+    return false;
+  }
 }

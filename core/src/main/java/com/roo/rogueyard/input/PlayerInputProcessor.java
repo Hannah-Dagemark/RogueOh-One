@@ -148,7 +148,7 @@ public class PlayerInputProcessor extends InputAdapter {
   public boolean touchDragged(int screenX, int screenY, int pointer) {
     if (!dragging) return false;
     updatePointerPositionInput(screenX, screenY);
-    return true;
+    return false;
   }
 
   @Override
