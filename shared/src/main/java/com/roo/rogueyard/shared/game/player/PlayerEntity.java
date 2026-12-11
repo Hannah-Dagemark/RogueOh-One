@@ -37,7 +37,9 @@ public class PlayerEntity extends Entity {
 
   /** Call when all starting components have been added to the player. */
   public void setup() {
-    movement = new PlayerMovement(getComponent(PhysicsBodyComponent.class).body);
+    movement =
+        new PlayerMovement(
+            getComponent(PhysicsBodyComponent.class).body, getComponent(HealthComponent.class));
   }
 
   /**
