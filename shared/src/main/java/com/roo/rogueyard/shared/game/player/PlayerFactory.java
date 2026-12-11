@@ -26,13 +26,15 @@ public final class PlayerFactory {
     PlayerEntity player = new PlayerEntity(EntityManager.getInstance().claimEntityId());
     player.addComponent(new AssetSourceComponent(AssetSource.PLAYER));
     player.addComponent(new HealthComponent(maxHealth));
-    player.addComponent(new TransformComponent(new Vector2()));
-    player.addComponent(new PhysicsBodyComponent(bodyBlueprint()));
+    var transform = new TransformComponent(new Vector2());
+    player.addComponent(transform);
+    var physicsBody = new PhysicsBodyComponent(bodyBlueprint());
+    player.addComponent(physicsBody);
     player.addComponent(new VisualComponent(VisualType.PLAYER));
 
     player.setup();
 
-    eventBus.external.publish(new PlayerCreatedEvent(player));
+    eventBus.external.publish(new PlayerCreatedEvent(transform, physicsBody));
 
     return player;
   }
