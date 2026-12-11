@@ -6,7 +6,10 @@ package com.roo.rogueyard.views;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.math.Vector3;
+import com.badlogic.gdx.utils.viewport.FillViewport;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.roo.rogueyard.debug.DebugWallRenderer;
 import com.roo.rogueyard.render.GameRenderable;
@@ -35,6 +38,15 @@ public class GameView {
   /** The scale factor for the sprite of all objects from model. */
   public static final float modelSpriteScaleFactor = 1f / hitboxToSpriteScaleFactor;
 
+  /** The default aspect ratio of the game viewport. */
+  public static final Vector2 defaultAspectRatio = new Vector2(16f, 9f);
+
+  /** The default viewport width in pixels. */
+  public static final float defaultViewportWidth = 1920f;
+
+  /** The base amount of zoom on the camera. */
+  private static final float baseCameraZoom = 0.25f;
+
   /** Render debug views. */
   private final boolean debug;
 
@@ -45,7 +57,7 @@ public class GameView {
 
   private final Viewport gameViewport;
 
-  private final OrthographicCamera camera;
+  public final OrthographicCamera camera;
 
   private TransformComponent playerTransform;
   private GameRenderableLayer currentMap;
@@ -59,17 +71,19 @@ public class GameView {
   public final Consumer<CreateVisualLayerEvent> createVisualMapListener =
       this::onCreateVisualLayerEvent;
 
-  public GameView(OrthographicCamera camera, boolean devMode) {
-    this.camera = camera;
+  public GameView(boolean devMode) {
     this.debug = devMode;
-
-    camera.update();
 
     batch = new SpriteBatch();
     renderableFactory = new GameRenderableFactory();
 
-    gameViewport = new FitViewport(camera.viewportWidth, camera.viewportHeight, camera);
-    gameViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+    Vector2 viewportSize = defaultAspectRatio.scl(defaultViewportWidth / defaultAspectRatio.x);
+    this.camera = new OrthographicCamera(viewportSize.x, viewportSize.y);
+    camera.zoom = baseCameraZoom * GameView.modelSpriteScaleFactor;
+    camera.update();
+
+    gameViewport = new FillViewport(viewportSize.x, viewportSize.y, camera);
+    gameViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
   }
 
   /**
@@ -157,5 +171,10 @@ public class GameView {
     if (playerTransform != null) {
       camera.position.set(playerTransform.position, 0);
     }
+  }
+
+  /** Get the game camera. */
+  public OrthographicCamera getCamera() {
+    return camera;
   }
 }

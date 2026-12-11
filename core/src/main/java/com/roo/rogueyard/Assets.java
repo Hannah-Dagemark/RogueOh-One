@@ -14,6 +14,8 @@ import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGeneratorLoader;
 import com.badlogic.gdx.graphics.g2d.freetype.FreetypeFontLoader;
 import com.badlogic.gdx.graphics.g2d.freetype.FreetypeFontLoader.FreeTypeFontLoaderParameter;
+import com.roo.rogueyard.shared.game.event.PlayMusicEvent;
+import com.roo.rogueyard.shared.game.event.PlaySoundEvent;
 import java.nio.file.Path;
 
 public final class Assets {
@@ -25,13 +27,14 @@ public final class Assets {
 
   // valid extensions for assets
   private static final String[] TEXTURE_EXT = {".png", ".jpg"};
-  private static final String[] AUDIO_EXT = {".wav", ".mp3", ".flac"};
+  private static final String[] AUDIO_EXT = {".wav", ".mp3", ".ogg"};
   private static final String[] FONT_EXT = {".ttf"};
 
   private static String TEXTURE_DIR = "textures/";
   private static String SOUND_DIR = "sound/";
   private static String MUSIC_DIR = "music/";
   private static String FONT_DIR = "fonts/";
+  private static String PLACEHOLDER_DIR = "placeholder/";
 
   // which sizes a font should generate
   public enum FontSize { // NOTE: sizes subject to change
@@ -113,14 +116,73 @@ public final class Assets {
     return get(fullPath, Texture.class);
   }
 
-  public static Sound getSound(String file) {
-    String fullPath = SOUND_DIR + file;
-    return get(fullPath, Sound.class);
+  /**
+   * Takes a PlaySoundEvent, finds the appropriate sound and sends it back. If I dont find a sound I
+   * just send back a placeholder sound I dont send back null values. If I do, something is terribly
+   * wrong.
+   *
+   * @param event info about the sound, soundcue, source of the sound, distance of the sound... at
+   *     the moment, distance and angle are not implemented as something that changes how the sound
+   *     is played .
+   * @return a Sound object that is ready to be played
+   */
+  public static Sound getSound(PlaySoundEvent event) {
+
+    String audioSource = event.assetSource().name().toLowerCase();
+    String soundCue = event.soundCue().name().toLowerCase();
+
+    String pathWithoutExtension = SOUND_DIR + audioSource + "/" + audioSource + soundCue;
+    String fullPath;
+
+    for (String extension : AUDIO_EXT) {
+      fullPath = pathWithoutExtension + extension;
+      Sound sound = get(fullPath, Sound.class);
+      if (sound != null) {
+        return sound;
+      }
+    }
+
+    pathWithoutExtension = SOUND_DIR + PLACEHOLDER_DIR + "placeholder" + soundCue;
+
+    for (String extension : AUDIO_EXT) {
+      fullPath = pathWithoutExtension + extension;
+      Sound sound = get(fullPath, Sound.class);
+      if (sound != null) {
+        return sound;
+      }
+    }
+
+    throw new IllegalStateException(
+        "found no placeholder sound for " + audioSource + "/" + soundCue);
   }
 
-  public static Music getMusic(String file) {
-    String fullPath = MUSIC_DIR + file;
-    return get(fullPath, Music.class);
+  /**
+   * gets a music track based on the trackName found in the PlayMusicEvent.
+   *
+   * @param event holds the trackname
+   * @return a Music object (gdx library) can be played with musicTrack.play()
+   */
+  public static Music getMusic(PlayMusicEvent event) {
+    String trackName = event.track().name().toLowerCase();
+
+    String pathWithoutExtension = MUSIC_DIR + trackName;
+    String fullPath;
+
+    // test all file extensions (.mp3, .wav, .ogg) 3 loops O(1)
+    for (String extension : AUDIO_EXT) {
+      fullPath = pathWithoutExtension + extension;
+      Music music = get(fullPath, Music.class);
+      if (music != null) {
+        return music;
+      }
+    }
+
+    String placeholderFullPath = MUSIC_DIR + "placeholder.wav";
+    Music placeholderMusic = get(placeholderFullPath, Music.class);
+    if (placeholderMusic != null) {
+      return placeholderMusic;
+    }
+    throw new IllegalStateException("found no placeholder sound for " + trackName);
   }
 
   public static BitmapFont getFont(String file, FontSize size) {
@@ -133,7 +195,7 @@ public final class Assets {
       throw new IllegalStateException("[ASSETS] Asset manager not initialized");
     }
     if (!instance.gdxAssets.isLoaded(fullPath, type)) {
-      throw new IllegalStateException("[ASSETS] Asset not loaded: \"" + fullPath + "\"");
+      return null;
     }
     return instance.gdxAssets.get(fullPath, type);
   }

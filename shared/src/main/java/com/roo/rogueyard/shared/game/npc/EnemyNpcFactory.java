@@ -4,6 +4,8 @@ package com.roo.rogueyard.shared.game.npc;
 import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
+import com.roo.rogueyard.shared.game.asset.AssetSource;
+import com.roo.rogueyard.shared.game.asset.AssetSourceComponent;
 import com.roo.rogueyard.shared.game.combat.AllegianceType;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
@@ -32,6 +34,7 @@ public class EnemyNpcFactory implements NpcFactory {
     Entity enemy = EntityManager.getInstance().createEntity();
     enemy.addComponent(new TransformComponent(position, scale, 0f));
     enemy.addComponent(new PhysicsBodyComponent(bodyBlueprint()));
+    enemy.addComponent(new AssetSourceComponent(AssetSource.GOOBER));
     enemy.addComponent(new HealthComponent(100));
     enemy.addComponent(new BaseDamageComponent(new DamageTypes(0, 15, 0, 0, 0)));
     enemy.addComponent(new TrackingBehaviourComponent(200, AllegianceType.HOSTILE));

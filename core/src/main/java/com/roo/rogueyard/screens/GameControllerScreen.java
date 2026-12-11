@@ -7,6 +7,7 @@ import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.ScreenUtils;
+import com.roo.rogueyard.audio.SoundManager;
 import com.roo.rogueyard.input.HUDInputProcessor;
 import com.roo.rogueyard.input.PlayerInputProcessor;
 import com.roo.rogueyard.shared.game.GameModel;
@@ -23,9 +24,6 @@ import java.util.function.Consumer;
 
 /** The main screen where the game is played. Acts as the controller part of MVC. */
 public class GameControllerScreen extends BaseScreen {
-  /** The base amount of zoom on the camera. */
-  private static final float baseCameraZoom = 0.25f;
-
   private GameModel gameModel;
   private GameView gameView;
   private UIView uiView;
@@ -57,18 +55,15 @@ public class GameControllerScreen extends BaseScreen {
 
   @Override
   public void show() {
-    var camera = new OrthographicCamera(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-    camera.position.set(camera.viewportWidth / 2f, camera.viewportHeight / 2f, 0);
-    camera.zoom = baseCameraZoom * GameView.modelSpriteScaleFactor;
-    camera.update();
-
     gameUIStage = new Stage();
 
     gameModel = new GameModel(seed);
-    gameView = new GameView(camera, setDevMode);
+    gameView = new GameView(setDevMode);
     uiView = new UIView(gameUIStage, setDevMode);
 
-    initInputProcessors(camera);
+    SoundManager soundManager = new SoundManager(gameModel);
+
+    initInputProcessors(gameView.getCamera());
 
     initGeneralViewListeners();
 
