@@ -151,7 +151,6 @@ public class WalkableLayer {
     return descendPoints;
   }
 
-
   private void generateStones(Random randomNumberGenerator) {
     int amountOfStones = randomNumberGenerator.nextInt(5, 10);
     for (int i = 0; i < amountOfStones; i++) {
