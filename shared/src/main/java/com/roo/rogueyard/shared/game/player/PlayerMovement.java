@@ -13,13 +13,13 @@ class PlayerMovement {
   private static final float baseSpeed = 10f;
 
   /** The dash movement speed. */
-  private static final float dashSpeed = baseSpeed * 3f;
+  private static final float dashSpeed = baseSpeed * 20f;
 
   /** The force applied when starting a dash. */
   private static final float dashForce = 5000f;
 
   /** The easing between easings. */
-  private static final float easingEasing = 20f;
+  private static final float easingEasing = 25f;
 
   /** The base velocity easing. */
   private static final float baseEasing = 16f;
@@ -34,7 +34,7 @@ class PlayerMovement {
   private static final float dashCooldownLength = 1.5f;
 
   /** The duration of the dash in seconds. */
-  private static final float dashDuration = 0.25f;
+  private static final float dashDuration = 0.04f;
 
   /** The duration of the dash invincibility in seconds. */
   private static final float dashInvincibilityDuration = dashDuration;
