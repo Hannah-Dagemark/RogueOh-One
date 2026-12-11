@@ -4,6 +4,9 @@ package com.roo.rogueyard.shared.game.player;
 import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
+import com.roo.rogueyard.shared.game.combat.BulletComponent;
+import com.roo.rogueyard.shared.game.combat.CollisionMask;
+import com.roo.rogueyard.shared.game.combat.CollisionMask.CategoryBits;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
 import com.roo.rogueyard.shared.game.combat.damage.DamageTypes;
@@ -107,16 +110,23 @@ public class PlayerEntity extends Entity {
             new Vector2(position).add(direction.scl(2f)),
             new Vector2(1f, 1f),
             direction.angleDeg()));
+
+    short categoryMask = CollisionMask.builder().only(CategoryBits.PLAYER).build().getMask();
+
+    short collideMask = CollisionMask.builder().allExcept(CategoryBits.PLAYER).build().getMask();
+
     bullet.addComponent(
         new PhysicsBodyComponent(
             BodyBlueprint.builderFromCircle(0.3f)
                 .bullet()
                 .initialVelocity(new Vector2(direction).scl(100f))
-                .categoryBits((short) 0b000000000000010)
-                .maskBits((short) 0b111111111111101)
+                .categoryBits(categoryMask)
+                .maskBits(collideMask)
                 .build()));
+
     bullet.addComponent(new BaseDamageComponent(new DamageTypes(0, 0, 2f, 0, 0)));
     bullet.addComponent(new VisualComponent(VisualType.BULLET));
+    bullet.addComponent(new BulletComponent());
 
     bullets.add(bullet);
   }

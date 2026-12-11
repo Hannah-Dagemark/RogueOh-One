@@ -11,4 +11,3 @@ public enum AllegianceType {
   NEUTRAL,
   HOSTILE
 }
-//
