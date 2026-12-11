@@ -6,6 +6,32 @@ import com.badlogic.gdx.math.Vector2;
 /** General math utilities. */
 public class MathUtilities {
   /**
+   * Gives a delta time adjusted t value that can be used for a lerp to move a constant factor from
+   * a to b every second.
+   *
+   * @param f How quickly a goes to b in percentage from a to b per second if a is set to this lerp
+   *     every deltaTime seconds.
+   * @param deltaTime The time since last call to this method.
+   */
+  public static float tDTAdjusted(float f, float deltaTime) {
+    return 1f - (float) Math.pow((1f - f), deltaTime);
+  }
+
+  /**
+   * Linear interpolation between a and b adjusted for deltaTime.
+   *
+   * @param a The first value.
+   * @param b The second value.
+   * @param f How quickly a goes to b in percentage per second if a is set to this lerp every
+   *     deltaTime seconds.
+   * @param deltaTime The time since last call to this method.
+   * @return The interpolated value.
+   */
+  public static float lerpDTAdjusted(float a, float b, float f, float deltaTime) {
+    return lerp(a, b, tDTAdjusted(f, deltaTime));
+  }
+
+  /**
    * Linear interpolation between a and b.
    *
    * @param a The first value.
@@ -15,6 +41,20 @@ public class MathUtilities {
    */
   public static float lerp(float a, float b, float t) {
     return a + t * (b - a);
+  }
+
+  /**
+   * Linear interpolation between a and b adjusted for deltaTime.
+   *
+   * @param a The first value.
+   * @param b The second value.
+   * @param f How quickly a goes to b in percentage per second if a is set to this lerp every
+   *     deltaTime seconds.
+   * @param deltaTime The time since last call to this method.
+   * @return The interpolated value.
+   */
+  public static Vector2 lerpVector2DTAdjusted(Vector2 a, Vector2 b, float f, float deltaTime) {
+    return lerpVector2(a, b, tDTAdjusted(f, deltaTime));
   }
 
   /**
