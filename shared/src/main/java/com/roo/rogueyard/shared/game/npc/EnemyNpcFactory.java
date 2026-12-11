@@ -6,8 +6,11 @@ import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
 import com.roo.rogueyard.shared.game.asset.AssetSource;
 import com.roo.rogueyard.shared.game.asset.AssetSourceComponent;
+import com.roo.rogueyard.shared.game.combat.AllegianceComponent;
 import com.roo.rogueyard.shared.game.combat.AllegianceType;
 import com.roo.rogueyard.shared.game.combat.DeathComponent;
+import com.roo.rogueyard.shared.game.combat.CollisionMask;
+import com.roo.rogueyard.shared.game.combat.CollisionMask.CategoryBits;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
 import com.roo.rogueyard.shared.game.combat.damage.DamageTypes;
@@ -40,8 +43,9 @@ public class EnemyNpcFactory implements NpcFactory {
     enemy.addComponent(new AssetSourceComponent(AssetSource.GOOBER));
     enemy.addComponent(new HealthComponent(100));
     enemy.addComponent(new BaseDamageComponent(new DamageTypes(0, 15, 0, 0, 0)));
-    enemy.addComponent(new TrackingBehaviourComponent(200, AllegianceType.HOSTILE));
+    enemy.addComponent(new TrackingBehaviourComponent(200));
     enemy.addComponent(new VisualComponent(VisualType.ENEMY, true));
+    enemy.addComponent(new AllegianceComponent(AllegianceType.HOSTILE));
     enemy.addComponent(
         new DeathComponent(() -> {
           WorldManager.getInstance()
@@ -54,9 +58,16 @@ public class EnemyNpcFactory implements NpcFactory {
 
   /** Returns the enemy body blueprint. */
   private static BodyBlueprint bodyBlueprint() {
+
+    short categoryMask = CollisionMask.builder().only(CategoryBits.HOSTILES).build().getMask();
+
+    short collideMask = CollisionMask.builder().build().getMask();
+
     return BodyBlueprint.builderFromCircle(radius)
         .linearDamping(linearDamping)
         .density(density)
+        .categoryBits(categoryMask) // I am ...
+        .maskBits(collideMask) // I collide with ...
         .build();
   }
 }

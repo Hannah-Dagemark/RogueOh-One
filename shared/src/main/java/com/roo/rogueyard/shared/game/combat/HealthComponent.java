@@ -8,6 +8,7 @@ public class HealthComponent implements Component {
   public float health;
   public float maxHealth;
   public float invincibilityTimer;
+  public float invincibilityDuration;
   public float accumulatedHealing;
   public AccumulatedDamage accumulatedDamage;
 
