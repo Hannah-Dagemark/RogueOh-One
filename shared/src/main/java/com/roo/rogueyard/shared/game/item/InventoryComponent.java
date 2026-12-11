@@ -17,6 +17,7 @@ public class InventoryComponent implements Component {
 
   /**
    * Swap the items in the currently equipped primary and secondary slots
+   *
    * @param entity the entity whose Inventory is having its slots swapped
    * @param eventBus the eventBus for triggering an "Update Inventory Event"
    */
@@ -28,14 +29,19 @@ public class InventoryComponent implements Component {
   }
 
   /**
-   * Attempt to add an item to the inventory. The primary slot is prioritised, with items only being added into the secondary slot when the primary is occupied but the secondary is not. If both are full, the current primary is dropped onto the layer floor and replaced with the picked up item.
+   * Attempt to add an item to the inventory. The primary slot is prioritised, with items only being
+   * added into the secondary slot when the primary is occupied but the secondary is not. If both
+   * are full, the current primary is dropped onto the layer floor and replaced with the picked up
+   * item.
    */
   public void addItem(Entity entity, Item item, CompositeEventBus eventBus) {
     if (primary != null) {
       if (secondary == null) {
         secondary = item;
       } else {
-        WorldManager.getInstance().getCurrentLayer().dropItemOntoLayer(primary, entity.getComponent(TransformComponent.class).position);
+        WorldManager.getInstance()
+            .getCurrentLayer()
+            .dropItemOntoLayer(primary, entity.getComponent(TransformComponent.class).position);
         primary = item;
       }
     } else {
@@ -47,6 +53,7 @@ public class InventoryComponent implements Component {
 
   /**
    * Set the primary item to null and dispatch Update Inventory Event
+   *
    * @param entity entity whose Inventory was effected
    */
   public void expendPrimary(Entity entity) {

@@ -3,10 +3,6 @@ package com.roo.rogueyard.shared.game.player;
 
 import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
-import com.roo.rogueyard.shared.engine.ecs.EntityManager;
-import com.roo.rogueyard.shared.game.combat.BulletComponent;
-import com.roo.rogueyard.shared.game.combat.CollisionMask;
-import com.roo.rogueyard.shared.game.combat.CollisionMask.CategoryBits;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
 import com.roo.rogueyard.shared.game.item.InventoryComponent;
@@ -76,8 +72,11 @@ public class PlayerEntity extends Entity {
   }
 
   /**
-   * Method called when the player user has inputted an "action" keypress. This checks relevant user items and surroundings for the ability to perform an action, such as using an ability.
-   * @param eventBus the eventBus to be used in the case of event dispatches from used items or interacted-with surroundings.
+   * Method called when the player user has inputted an "action" keypress. This checks relevant user
+   * items and surroundings for the ability to perform an action, such as using an ability.
+   *
+   * @param eventBus the eventBus to be used in the case of event dispatches from used items or
+   *     interacted-with surroundings.
    */
   public void action(CompositeEventBus eventBus) {
     Set<Entity> itemEntities = WorldManager.getInstance().getCurrentDroppedItems();
@@ -103,7 +102,10 @@ public class PlayerEntity extends Entity {
   }
 
   /**
-   * Method called when the player user inputs a "primary" keypress ( typically left mouse button / right trigger ). Any things which may be triggered by a primary click by the user should go here.
+   * Method called when the player user inputs a "primary" keypress ( typically left mouse button /
+   * right trigger ). Any things which may be triggered by a primary click by the user should go
+   * here.
+   *
    * @param pointerPosition the mouse / joystick pointer Position at the time of the input event
    */
   public void usePrimary(Vector2 pointerPosition) {

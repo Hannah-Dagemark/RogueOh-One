@@ -16,7 +16,8 @@ import com.roo.rogueyard.shared.game.visual.VisualComponent;
 import com.roo.rogueyard.shared.game.visual.VisualType;
 
 /**
- * The humble rock, a basic item which spawns on the layer floor. It can be picked up and chucked at enemies for great damage, but is used up when thrown.
+ * The humble rock, a basic item which spawns on the layer floor. It can be picked up and chucked at
+ * enemies for great damage, but is used up when thrown.
  */
 public class Rock extends Item implements Usable {
 

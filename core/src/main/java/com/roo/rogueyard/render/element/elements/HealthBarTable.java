@@ -15,7 +15,9 @@ import com.roo.rogueyard.shared.game.player.PlayerEntity;
 import java.util.function.Consumer;
 
 /**
- * LibGDX Graphics2d.ui 'Table' based Health Bar element which displays a player health bar. Health bar adjusts according to health from Update Health Events, where it specifically looks for updates relating to a 'PlayerEntity' entity class.
+ * LibGDX Graphics2d.ui 'Table' based Health Bar element which displays a player health bar. Health
+ * bar adjusts according to health from Update Health Events, where it specifically looks for
+ * updates relating to a 'PlayerEntity' entity class.
  */
 public class HealthBarTable extends Table {
   private static final TextureRegion[][] textureSheet =

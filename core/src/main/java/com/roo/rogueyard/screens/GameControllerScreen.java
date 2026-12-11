@@ -11,10 +11,10 @@ import com.roo.rogueyard.CameraController;
 import com.roo.rogueyard.audio.SoundManager;
 import com.roo.rogueyard.input.PlayerInputProcessor;
 import com.roo.rogueyard.shared.game.GameModel;
+import com.roo.rogueyard.shared.game.event.GameEvent;
 import com.roo.rogueyard.shared.game.event.events.CreateVisualEntityEvent;
 import com.roo.rogueyard.shared.game.event.events.CreateVisualLayerEvent;
 import com.roo.rogueyard.shared.game.event.events.DestroyVisualEntityEvent;
-import com.roo.rogueyard.shared.game.event.GameEvent;
 import com.roo.rogueyard.shared.game.event.events.GameOverEvent;
 import com.roo.rogueyard.shared.game.event.events.PlayerCreatedEvent;
 import com.roo.rogueyard.views.GameView;
@@ -104,7 +104,8 @@ public class GameControllerScreen extends BaseScreen {
   }
 
   /**
-   * Add subscribers to all UI events in the UI View. In the event other ' UI Views ' are added in the future, they'd go here.
+   * Add subscribers to all UI events in the UI View. In the event other ' UI Views ' are added in
+   * the future, they'd go here.
    */
   private void addUISubscribers() {
     uiView.addSubscribers(this);

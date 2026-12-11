@@ -7,6 +7,7 @@ import com.roo.rogueyard.shared.game.item.InventoryComponent;
 
 /**
  * Represents the even that an entity inventory has been updated / modified in some way
+ *
  * @param entity entity whose inventory contents changed
  * @param inventoryComponent the inventory component which changed
  */

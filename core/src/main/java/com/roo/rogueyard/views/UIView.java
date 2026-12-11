@@ -11,12 +11,13 @@ import com.roo.rogueyard.render.element.GameRenderableElement;
 import com.roo.rogueyard.render.element.elements.HealthBarTable;
 import com.roo.rogueyard.render.element.elements.InventoryTable;
 import com.roo.rogueyard.screens.GameControllerScreen;
-
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The View responsible for rendering the User Interface during the main gameplay loop. This includes rendering menu buttons, inventory, health bar, amongst any other things needed in the general UI and player HUD.
+ * The View responsible for rendering the User Interface during the main gameplay loop. This
+ * includes rendering menu buttons, inventory, health bar, amongst any other things needed in the
+ * general UI and player HUD.
  */
 public class UIView implements View {
 
@@ -46,7 +47,9 @@ public class UIView implements View {
   }
 
   /**
-   * Add subscribers required by the different UI subtables using the subscription function in the given Game Controller Screen.
+   * Add subscribers required by the different UI subtables using the subscription function in the
+   * given Game Controller Screen.
+   *
    * @param gameController which game controller screen the subscribers should be registered using
    */
   public void addSubscribers(GameControllerScreen gameController) {
@@ -68,9 +71,10 @@ public class UIView implements View {
     batch.begin();
 
     // TODO: Implement with Debug Mode Properly
-    //if (isInDebug) {
-    //  debugFont.draw(batch, "Player position: %d, %d".formatted((int) playerTransform.position.x, (int)playerTransform.position.y), 400,400);
-    //}
+    // if (isInDebug) {
+    //  debugFont.draw(batch, "Player position: %d, %d".formatted((int) playerTransform.position.x,
+    // (int)playerTransform.position.y), 400,400);
+    // }
 
     batch.end();
 
@@ -80,7 +84,9 @@ public class UIView implements View {
   }
 
   /**
-   * Function ran at the end of the constructor to initialise the various sub-tables composing the different UI elements. Add any new desired UI elements here. To be able to add subscribers, they should be private instance variables!
+   * Function ran at the end of the constructor to initialise the various sub-tables composing the
+   * different UI elements. Add any new desired UI elements here. To be able to add subscribers,
+   * they should be private instance variables!
    */
   private void setupUIElements() {
     this.inventoryTable = new InventoryTable();
