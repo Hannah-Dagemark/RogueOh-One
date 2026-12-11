@@ -33,8 +33,6 @@ public final class PlayerFactory {
     HealthComponent playerHealth = new HealthComponent(maxHealth);
     playerHealth.invincibilityDuration = 0.5f;
     player.addComponent(playerHealth);
-    player.addComponent(new TransformComponent(new Vector2()));
-    player.addComponent(new PhysicsBodyComponent(bodyBlueprint()));
     var transform = new TransformComponent(new Vector2());
     player.addComponent(transform);
     var physicsBody = new PhysicsBodyComponent(bodyBlueprint());
