@@ -35,8 +35,8 @@ public class PlayerEntity extends Entity {
   private static final float sprintAccelerationFactor = 5f;
   private static final float baseMaxVelocity = 0.001f;
   private static final float sprintMaxVelocityFactor = 3f;
-  private static final float pickupRange = 25;
-  private static final float descendRange = 25;
+  private static final float pickupRange = 15;
+  private static final float descendRange = 15;
 
   private boolean sprint;
 

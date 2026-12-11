@@ -19,7 +19,7 @@ public class Rock extends Item implements Usable {
 
   @Override
   public VisualType getItemEntityVisualType() {
-    return VisualType.RIFLE;
+    return VisualType.ROCK;
   }
 
   @Override

@@ -21,7 +21,7 @@ public class Rifle extends Item implements Usable {
 
   @Override
   public VisualType getItemEntityVisualType() {
-    return VisualType.ROCK;
+    return VisualType.RIFLE;
   }
 
   @Override

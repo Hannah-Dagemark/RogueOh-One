@@ -27,6 +27,7 @@ public class InventoryComponent implements Component {
     } else {
       primary = item;
     }
+    this.eventBus = eventBus;
     eventBus.external.publish(new UpdateInventoryEvent(entity, this));
   }
 

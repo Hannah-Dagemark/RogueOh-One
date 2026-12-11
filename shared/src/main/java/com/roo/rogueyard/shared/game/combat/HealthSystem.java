@@ -38,6 +38,9 @@ public class HealthSystem extends ECSSystemSingle<HealthComponent> {
     }
 
     if (component.health <= 0) {
+      if (entity.getComponent(DeathComponent.class) != null) {
+        entity.getComponent(DeathComponent.class).triggerDeathEffect();
+      }
       eventBus.external.publish(new PlaySoundEvent(entity, SoundCue.DIE));
       EntityManager.getInstance().destroyEntity(entity);
     }

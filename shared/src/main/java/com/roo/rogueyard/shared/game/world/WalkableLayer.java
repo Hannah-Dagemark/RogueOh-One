@@ -113,7 +113,7 @@ public class WalkableLayer {
   private Entity[] generateEnemies(Random randomNumberGenerator, int difficultyFactor) {
     EnemyNpcFactory standardEnemyFactory = new EnemyNpcFactory();
     int amountOfEnemies =
-        randomNumberGenerator.nextInt(difficultyFactor, 3 + difficultyFactor * 2) * 5;
+        randomNumberGenerator.nextInt(difficultyFactor, difficultyFactor * 2);
     Entity[] enemies = new Entity[amountOfEnemies];
     for (int i = 0; i < amountOfEnemies; i++) {
       Vector2 position = getPositionWithSpace(5);
@@ -143,7 +143,7 @@ public class WalkableLayer {
   }
 
   private void generateStones(Random randomNumberGenerator) {
-    int amountOfStones = randomNumberGenerator.nextInt(5, 10);
+    int amountOfStones = randomNumberGenerator.nextInt(8, 15);
     for (int i = 0; i < amountOfStones; i++) {
       Vector2 stonePosition = getPositionWithSpace(20);
       Rock rock = new Rock();
@@ -152,10 +152,10 @@ public class WalkableLayer {
   }
 
   public void dropItemOntoLayer(Item item, Vector2 position) {
-    Entity stone = EntityManager.getInstance().createEntity();
-    stone.addComponent(new TransformComponent(position));
-    stone.addComponent(new VisualComponent(VisualType.ROCK));
-    droppedItems.put(stone, item);
+    Entity itemEntity = EntityManager.getInstance().createEntity();
+    itemEntity.addComponent(new TransformComponent(position));
+    itemEntity.addComponent(new VisualComponent(item.getItemEntityVisualType()));
+    droppedItems.put(itemEntity, item);
   }
 
   public Item pickUpItemEntity(Entity entity) {
