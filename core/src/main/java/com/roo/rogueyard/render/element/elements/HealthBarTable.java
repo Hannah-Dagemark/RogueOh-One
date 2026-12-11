@@ -10,10 +10,13 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.roo.rogueyard.Assets;
 import com.roo.rogueyard.screens.GameControllerScreen;
-import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
+import com.roo.rogueyard.shared.game.event.events.UpdateHealthEvent;
 import com.roo.rogueyard.shared.game.player.PlayerEntity;
 import java.util.function.Consumer;
 
+/**
+ * LibGDX Graphics2d.ui 'Table' based Health Bar element which displays a player health bar. Health bar adjusts according to health from Update Health Events, where it specifically looks for updates relating to a 'PlayerEntity' entity class.
+ */
 public class HealthBarTable extends Table {
   private static final TextureRegion[][] textureSheet =
       TextureRegion.split(Assets.getTexture("player/healthbar-spritesheet.png"), 32, 32);

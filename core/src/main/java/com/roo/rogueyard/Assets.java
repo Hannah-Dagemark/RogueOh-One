@@ -14,8 +14,8 @@ import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGeneratorLoader;
 import com.badlogic.gdx.graphics.g2d.freetype.FreetypeFontLoader;
 import com.badlogic.gdx.graphics.g2d.freetype.FreetypeFontLoader.FreeTypeFontLoaderParameter;
-import com.roo.rogueyard.shared.game.event.PlayMusicEvent;
-import com.roo.rogueyard.shared.game.event.PlaySoundEvent;
+import com.roo.rogueyard.shared.game.event.events.PlayMusicEvent;
+import com.roo.rogueyard.shared.game.event.events.PlaySoundEvent;
 import java.nio.file.Path;
 
 public final class Assets {

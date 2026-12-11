@@ -91,6 +91,9 @@ public final class EntityManager implements HasStaticState {
     markedForDestruction.clear();
   }
 
+  /**
+   * Remove all entities for the 'current scene', which means all entities except those with the 'Preserve Between Scenes' component
+   */
   public void clearSceneEntities() {
     for (int i = 0; i < nextId; i++) {
       var entity = new Entity(i);

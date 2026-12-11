@@ -11,15 +11,21 @@ import com.badlogic.gdx.scenes.scene2d.ui.Value;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.roo.rogueyard.Assets;
 import com.roo.rogueyard.screens.GameControllerScreen;
-import com.roo.rogueyard.shared.game.event.UpdateInventoryEvent;
+import com.roo.rogueyard.shared.game.event.events.UpdateInventoryEvent;
 import com.roo.rogueyard.shared.game.item.Item;
 import com.roo.rogueyard.shared.game.visual.VisualType;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;
 
+/**
+ * LibGDX Graphics2d.ui 'Table' based Inventory element which displays the player inventory and hotbar. Stores the different Icons used for items when in the player's inventory, and changes icons using Inventory Update Events.
+ */
 public class InventoryTable extends Table {
 
+  /**
+   * Map which stores the corresponding texture path to the icon for each VisualType. Remember to put new icons in here when you add new Visual Types!
+   */
   private static final Map<VisualType, String> itemIcons =
       new HashMap<>() {
         {

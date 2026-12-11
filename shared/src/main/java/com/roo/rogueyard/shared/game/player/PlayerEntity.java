@@ -75,6 +75,10 @@ public class PlayerEntity extends Entity {
     return false;
   }
 
+  /**
+   * Method called when the player user has inputted an "action" keypress. This checks relevant user items and surroundings for the ability to perform an action, such as using an ability.
+   * @param eventBus the eventBus to be used in the case of event dispatches from used items or interacted-with surroundings.
+   */
   public void action(CompositeEventBus eventBus) {
     Set<Entity> itemEntities = WorldManager.getInstance().getCurrentDroppedItems();
     for (Entity itemEntity : itemEntities) {
@@ -98,6 +102,10 @@ public class PlayerEntity extends Entity {
     }
   }
 
+  /**
+   * Method called when the player user inputs a "primary" keypress ( typically left mouse button / right trigger ). Any things which may be triggered by a primary click by the user should go here.
+   * @param pointerPosition the mouse / joystick pointer Position at the time of the input event
+   */
   public void usePrimary(Vector2 pointerPosition) {
     if (this.getComponent(InventoryComponent.class).getPrimary() != null) {
       if (this.getComponent(InventoryComponent.class).getPrimary() instanceof Usable) {

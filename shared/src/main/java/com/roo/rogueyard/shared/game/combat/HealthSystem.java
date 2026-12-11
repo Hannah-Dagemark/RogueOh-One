@@ -6,8 +6,8 @@ import com.roo.rogueyard.shared.engine.ecs.ECSSystemSingle;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
-import com.roo.rogueyard.shared.game.event.PlaySoundEvent;
-import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
+import com.roo.rogueyard.shared.game.event.events.PlaySoundEvent;
+import com.roo.rogueyard.shared.game.event.events.UpdateHealthEvent;
 import com.roo.rogueyard.shared.game.sound.SoundCue;
 
 public class HealthSystem extends ECSSystemSingle<HealthComponent> {

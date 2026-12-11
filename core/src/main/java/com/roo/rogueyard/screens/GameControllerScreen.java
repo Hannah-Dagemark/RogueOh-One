@@ -9,16 +9,14 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.roo.rogueyard.CameraController;
 import com.roo.rogueyard.audio.SoundManager;
-import com.roo.rogueyard.input.HUDInputProcessor;
 import com.roo.rogueyard.input.PlayerInputProcessor;
 import com.roo.rogueyard.shared.game.GameModel;
-import com.roo.rogueyard.shared.game.event.CreateVisualEntityEvent;
-import com.roo.rogueyard.shared.game.event.CreateVisualLayerEvent;
-import com.roo.rogueyard.shared.game.event.DestroyVisualEntityEvent;
+import com.roo.rogueyard.shared.game.event.events.CreateVisualEntityEvent;
+import com.roo.rogueyard.shared.game.event.events.CreateVisualLayerEvent;
+import com.roo.rogueyard.shared.game.event.events.DestroyVisualEntityEvent;
 import com.roo.rogueyard.shared.game.event.GameEvent;
-import com.roo.rogueyard.shared.game.event.GameOverEvent;
-import com.roo.rogueyard.shared.game.event.PlayerCreatedEvent;
-import com.roo.rogueyard.shared.game.event.UpdateInventoryEvent;
+import com.roo.rogueyard.shared.game.event.events.GameOverEvent;
+import com.roo.rogueyard.shared.game.event.events.PlayerCreatedEvent;
 import com.roo.rogueyard.views.GameView;
 import com.roo.rogueyard.views.UIView;
 import java.util.function.Consumer;
@@ -78,7 +76,6 @@ public class GameControllerScreen extends BaseScreen {
    */
   private void initInputProcessors(OrthographicCamera camera, CameraController cameraController) {
     InputMultiplexer multiplexer = new InputMultiplexer();
-    multiplexer.addProcessor(new HUDInputProcessor(uiView));
     multiplexer.addProcessor(new PlayerInputProcessor(gameModel, camera));
     multiplexer.addProcessor(gameUIStage);
     multiplexer.addProcessor(cameraController);
@@ -104,11 +101,11 @@ public class GameControllerScreen extends BaseScreen {
         .getExternalEventBus()
         .subscribe(PlayerCreatedEvent.class, gameView.transformPlayerListener);
     gameModel.getExternalEventBus().subscribe(GameOverEvent.class, this::onGameOver);
-    gameModel
-        .getExternalEventBus()
-        .subscribe(UpdateInventoryEvent.class, uiView.updateInventoryEventListener);
   }
 
+  /**
+   * Add subscribers to all UI events in the UI View. In the event other ' UI Views ' are added in the future, they'd go here.
+   */
   private void addUISubscribers() {
     uiView.addSubscribers(this);
   }

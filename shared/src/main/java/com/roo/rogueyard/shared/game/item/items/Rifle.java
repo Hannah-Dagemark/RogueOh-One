@@ -16,6 +16,9 @@ import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.visual.VisualComponent;
 import com.roo.rogueyard.shared.game.visual.VisualType;
 
+/**
+ * Generic rifle item which shoots many low-damage ranged projectiles at a high rate of fire
+ */
 public class Rifle extends Item implements Usable {
 
   @Override
