@@ -39,20 +39,27 @@ public class Rifle extends Item implements Usable {
 
     Entity bullet = EntityManager.getInstance().createEntity();
     bullet.addComponent(
-        new TransformComponent(
-            new Vector2(position).add(direction.scl(2f)),
-            new Vector2(1f, 1f),
-            direction.angleDeg()));
+      new TransformComponent(
+        new Vector2(position).add(direction.scl(2f)),
+        new Vector2(1f, 1f),
+        direction.angleDeg()));
+
+    short categoryMask = CollisionMask.builder().only(CategoryBits.PLAYER).build().getMask();
+
+    short collideMask = CollisionMask.builder().allExcept(CategoryBits.PLAYER).build().getMask();
+
     bullet.addComponent(
-        new PhysicsBodyComponent(
-            BodyBlueprint.builderFromCircle(0.3f)
-                .bullet()
-                .initialVelocity(new Vector2(direction).scl(100f))
-                .categoryBits((short) 0b000000000000010)
-                .maskBits((short) 0b111111111111101)
-                .build()));
+      new PhysicsBodyComponent(
+        BodyBlueprint.builderFromCircle(0.3f)
+          .bullet()
+          .initialVelocity(new Vector2(direction).scl(100f))
+          .categoryBits(categoryMask)
+          .maskBits(collideMask)
+          .build()));
+
     bullet.addComponent(new BaseDamageComponent(new DamageTypes(0, 0, 2f, 0, 0)));
     bullet.addComponent(new VisualComponent(VisualType.BULLET));
+    bullet.addComponent(new BulletComponent());
 
     return true;
   }
