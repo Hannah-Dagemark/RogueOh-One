@@ -9,6 +9,7 @@ import com.roo.rogueyard.shared.engine.ecs.SystemManager;
 import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
 import com.roo.rogueyard.shared.game.combat.AllegianceComponent;
 import com.roo.rogueyard.shared.game.combat.AllegianceType;
+import com.roo.rogueyard.shared.game.combat.BulletComponent;
 import com.roo.rogueyard.shared.game.asset.AssetSourceComponent;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.combat.HealthSystem;
@@ -71,6 +72,7 @@ public final class GameModel {
   /** Sets up all ECS components that don't have a primary system that initialises them. */
   private void initComponents() {
     ComponentManager.getInstance().registerComponent(TransformComponent.class);
+    ComponentManager.getInstance().registerComponent(BulletComponent.class);
     ComponentManager.getInstance().registerComponent(BaseDamageComponent.class);
     ComponentManager.getInstance().registerComponent(AllegianceComponent.class);
     ComponentManager.getInstance().registerComponent(AssetSourceComponent.class);

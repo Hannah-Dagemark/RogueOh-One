@@ -54,7 +54,7 @@ public class EnemyNpcFactory implements NpcFactory {
         .linearDamping(linearDamping)
         .density(density)
         .categoryBits(CollisionCategoryBits.HOSTILES.mask) // I am ...
-        .maskBits(Short.MAX_VALUE) // I collide with ... [everything!]
+        .maskBits((short) ~(CollisionCategoryBits.HOSTILES.mask)) // I collide with ...
         .build();
   }
 }

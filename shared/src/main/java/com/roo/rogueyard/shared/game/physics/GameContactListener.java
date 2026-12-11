@@ -4,16 +4,13 @@ package com.roo.rogueyard.shared.game.physics;
 import com.badlogic.gdx.physics.box2d.Contact;
 import com.badlogic.gdx.physics.box2d.ContactImpulse;
 import com.badlogic.gdx.physics.box2d.ContactListener;
-import com.badlogic.gdx.physics.box2d.Filter;
 import com.badlogic.gdx.physics.box2d.Fixture;
 import com.badlogic.gdx.physics.box2d.Manifold;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
-import com.roo.rogueyard.shared.game.combat.AllegianceComponent;
-import com.roo.rogueyard.shared.game.combat.AllegianceType;
+import com.roo.rogueyard.shared.game.combat.BulletComponent;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
-import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourComponent;
 
 /**
  * Handles damage
@@ -24,11 +21,20 @@ class GameContactListener implements ContactListener {
 
   @Override
   public void beginContact(Contact contact) {
+
     Fixture fixtureA = contact.getFixtureA();
     Fixture fixtureB = contact.getFixtureB();
 
-    generalCase(fixtureA, fixtureB);
-    generalCase(fixtureB, fixtureA);
+    var entityA = (Entity) fixtureA.getBody().getUserData();
+    var entityB = (Entity) fixtureB.getBody().getUserData();
+
+    if (entityA == null || entityB == null || entityA.equals(entityB)) {
+      return;
+    }
+
+    resolveOneWayHit(entityA, entityB);
+    resolveOneWayHit(entityB, entityA);
+
   }
 
   @Override
@@ -43,49 +49,26 @@ class GameContactListener implements ContactListener {
   public void postSolve(Contact contact, ContactImpulse impulse) {
   }
 
-  private void generalCase(Fixture fixtureA, Fixture fixtureB) {
-
-    var entityA = (Entity) fixtureA.getBody().getUserData();
-    var entityB = (Entity) fixtureB.getBody().getUserData();
-
-    if (entityA == null || entityB == null) {
+  private void resolveOneWayHit(Entity attacker, Entity target) {
+    if (attacker == null || target == null || attacker.equals(target)) {
       return;
     }
 
-    if (checkMasks(fixtureA, fixtureB)) {
-      damage(entityB);
-    }
-  }
+    var targetHealth = target.getComponent(HealthComponent.class);
+    var attackerDamage = attacker.getComponent(BaseDamageComponent.class);
 
-  private void damage(Entity entity) {
-    var healthB = entity.getComponent(HealthComponent.class);
-    if (healthB == null) {
-      return;
+    if (targetHealth != null && attackerDamage != null && targetHealth.invincibilityTimer <= 0) {
+      targetHealth.accumulatedDamage.add(attackerDamage.baseDamage);
     }
 
-    if (healthB.invincibilityTimer > 0) {
-      return;
+    var bullet = attacker.getComponent(BulletComponent.class);
+    if (bullet != null) {
+      if (bullet.pierce > 0) {
+        bullet.pierce--;
+        // TODO: reduce damage with damage factor here
+      } else {
+        EntityManager.getInstance().destroyEntity(attacker);
+      }
     }
-
-    var baseDamageA = entity.getComponent(BaseDamageComponent.class);
-    if (baseDamageA == null) {
-      return;
-    }
-
-    healthB.accumulatedDamage.add(baseDamageA.baseDamage);
-    // healthB.invincibilityTimer += 0.5f; // TODO: centralize inv time
-
-  }
-
-  /**
-   * check the masks if the fixtures should collide
-   */
-  private boolean checkMasks(Fixture fixtureA, Fixture fixtureB) {
-    Filter filterA = fixtureA.getFilterData();
-    Filter filterB = fixtureB.getFilterData();
-
-    boolean collide = (filterA.maskBits & filterB.categoryBits) != 0 && (filterA.categoryBits & filterB.maskBits) != 0;
-
-    return collide;
   }
 }
