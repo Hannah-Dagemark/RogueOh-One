@@ -1,8 +1,6 @@
 /* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
 package com.roo.rogueyard.views;
 
-/* (C)2026 */
-
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -17,8 +15,9 @@ import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.game.event.CreateVisualEntityEvent;
 import com.roo.rogueyard.shared.game.event.CreateVisualLayerEvent;
 import com.roo.rogueyard.shared.game.event.DestroyVisualEntityEvent;
-import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
+import com.roo.rogueyard.shared.game.event.PlayerCreatedEvent;
 import com.roo.rogueyard.shared.game.physics.LayerBodyFactory;
+import com.roo.rogueyard.shared.game.physics.PhysicsBodyComponent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import java.util.HashMap;
 import java.util.Map;
@@ -45,6 +44,9 @@ public class GameView {
   /** The base amount of zoom on the camera. */
   private static final float baseCameraZoom = 0.25f;
 
+  /** The maximum player velocity the camera will zoom out for. */
+  private static final float cameraZoomMaxPlayerVelocity = 10f;
+
   /** Render debug views. */
   private final boolean debug;
 
@@ -56,12 +58,13 @@ public class GameView {
   private final Viewport gameViewport;
 
   public final OrthographicCamera camera;
+  public final CameraController cameraController;
 
   private TransformComponent playerTransform;
+  private PhysicsBodyComponent playerPhysicsBody;
   private GameRenderableLayer currentMap;
 
-  public final Consumer<TransformPlayerEvent> transformPlayerListener =
-      this::onTransformPlayerEvent;
+  public final Consumer<PlayerCreatedEvent> transformPlayerListener = this::onPlayerCreatedEvent;
   public final Consumer<CreateVisualEntityEvent> createVisualEntityListener =
       this::onCreateVisualEntityEvent;
   public final Consumer<DestroyVisualEntityEvent> destroyVisualEntityListener =
@@ -76,9 +79,11 @@ public class GameView {
     renderableFactory = new GameRenderableFactory();
 
     Vector2 viewportSize = defaultAspectRatio.scl(defaultViewportWidth / defaultAspectRatio.x);
-    this.camera = new OrthographicCamera(viewportSize.x, viewportSize.y);
+    camera = new OrthographicCamera(viewportSize.x, viewportSize.y);
     camera.zoom = baseCameraZoom * GameView.modelSpriteScaleFactor;
     camera.update();
+
+    cameraController = new CameraController(camera);
 
     gameViewport = new FillViewport(viewportSize.x, viewportSize.y, camera);
     gameViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
@@ -102,8 +107,7 @@ public class GameView {
 
     /* Handle rendering game world entities */
     gameViewport.apply();
-    updateCameraPosition();
-    camera.update();
+    updateCameraController(deltaTime);
 
     batch.setProjectionMatrix(camera.combined);
 
@@ -150,13 +154,14 @@ public class GameView {
   }
 
   /**
-   * Handles TransformPlayerEvent events
+   * Handles PlayerCreatedEvent events.
    *
-   * @param event the TransformPlayerEvent dispatched from the event bus
+   * @param event The event dispatched from the event bus.
    */
-  private void onTransformPlayerEvent(TransformPlayerEvent event) {
-    playerTransform = event.transformComponent();
-    updateCameraPosition();
+  private void onPlayerCreatedEvent(PlayerCreatedEvent event) {
+    playerTransform = event.transform();
+    playerPhysicsBody = event.physicsBody();
+    cameraController.setTargetInstant(playerTransform.position);
   }
 
   /** Free up the resources taken up by this class. */
@@ -164,15 +169,26 @@ public class GameView {
     batch.dispose();
   }
 
-  /** Update the camera's position to have the player centered */
-  public void updateCameraPosition() {
+  /** Update the camera controller. */
+  private void updateCameraController(float deltaTime) {
     if (playerTransform != null) {
-      camera.position.set(playerTransform.position, 0);
+      cameraController.setTarget(playerTransform.position);
     }
+    if (playerPhysicsBody != null) {
+      float velocity = playerPhysicsBody.body.getLinearVelocity().len();
+      cameraController.setZoomTargetFactor(
+          Math.clamp(velocity / cameraZoomMaxPlayerVelocity, 0, 1));
+    }
+    cameraController.update(deltaTime);
   }
 
   /** Get the game camera. */
   public OrthographicCamera getCamera() {
     return camera;
+  }
+
+  /** Get the camera controller. */
+  public CameraController getCameraController() {
+    return cameraController;
   }
 }

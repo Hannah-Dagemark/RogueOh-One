@@ -7,7 +7,7 @@ import com.roo.rogueyard.shared.game.asset.AssetSource;
 import com.roo.rogueyard.shared.game.asset.AssetSourceComponent;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
-import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
+import com.roo.rogueyard.shared.game.event.PlayerCreatedEvent;
 import com.roo.rogueyard.shared.game.event.UpdateInventoryEvent;
 import com.roo.rogueyard.shared.game.item.InventoryComponent;
 import com.roo.rogueyard.shared.game.physics.BodyBlueprint;
@@ -21,7 +21,6 @@ import com.roo.rogueyard.shared.game.world.PreserveBetweenScenesComponent;
 public final class PlayerFactory {
   private static final float maxHealth = 100;
   private static final float radius = 1.2f;
-  private static final float linearDamping = 10;
 
   private PlayerFactory() {}
 
@@ -30,16 +29,17 @@ public final class PlayerFactory {
     PlayerEntity player = new PlayerEntity(EntityManager.getInstance().claimEntityId());
     player.addComponent(new AssetSourceComponent(AssetSource.PLAYER));
     player.addComponent(new HealthComponent(maxHealth));
-    player.addComponent(new TransformComponent(new Vector2()));
-    player.addComponent(new PhysicsBodyComponent(bodyBlueprint()));
+    var transform = new TransformComponent(new Vector2());
+    player.addComponent(transform);
+    var physicsBody = new PhysicsBodyComponent(bodyBlueprint());
+    player.addComponent(physicsBody);
     player.addComponent(new VisualComponent(VisualType.PLAYER));
     player.addComponent(new InventoryComponent());
     player.addComponent(new PreserveBetweenScenesComponent());
 
-    eventBus.external.publish(
-        new TransformPlayerEvent(player.getComponent(TransformComponent.class)));
-    eventBus.external.publish(
-        new TransformPlayerEvent(player.getComponent(TransformComponent.class)));
+    player.setup();
+
+    eventBus.external.publish(new PlayerCreatedEvent(transform, physicsBody));
     eventBus.external.publish(
         new UpdateInventoryEvent(player, player.getComponent(InventoryComponent.class)));
 
@@ -48,10 +48,6 @@ public final class PlayerFactory {
 
   /** Returns the player body blueprint. */
   private static BodyBlueprint bodyBlueprint() {
-    return BodyBlueprint.builderFromCircle(radius)
-        .bullet()
-        .disableSleep()
-        .linearDamping(linearDamping)
-        .build();
+    return BodyBlueprint.builderFromCircle(radius).bullet().disableSleep().build();
   }
 }

@@ -6,15 +6,27 @@ import com.badlogic.gdx.math.Vector2;
 /** General math utilities. */
 public class MathUtilities {
   /**
-   * Linear interpolation between a and b.
+   * Gives a delta time adjusted t value that can be used for a lerp to move a constant factor from
+   * a to b every second.
+   *
+   * @param decay How fast to move from a to b. Useful range around 1 to 25. deltaTime seconds.
+   * @param deltaTime The time since last call to this method.
+   */
+  public static float tDTAdjusted(float decay, float deltaTime) {
+    return (float) Math.exp(-decay * deltaTime);
+  }
+
+  /**
+   * Linear interpolation between a and b adjusted for deltaTime.
    *
    * @param a The first value.
    * @param b The second value.
-   * @param t How far from a to b where 0 is a and 1 is b.
+   * @param decay How fast to move from a to b. Useful range around 1 to 25. deltaTime seconds.
+   * @param deltaTime The time since last call to this method.
    * @return The interpolated value.
    */
-  public static float lerp(float a, float b, float t) {
-    return a + t * (b - a);
+  public static float lerpDTAdjusted(float a, float b, float decay, float deltaTime) {
+    return lerp(b, a, tDTAdjusted(decay, deltaTime));
   }
 
   /**
@@ -25,7 +37,32 @@ public class MathUtilities {
    * @param t How far from a to b where 0 is a and 1 is b.
    * @return The interpolated value.
    */
-  public static Vector2 lerpVector2(Vector2 a, Vector2 b, float t) {
+  public static float lerp(float a, float b, float t) {
+    return a + (b - a) * t;
+  }
+
+  /**
+   * Linear interpolation between a and b adjusted for deltaTime.
+   *
+   * @param a The first value.
+   * @param b The second value.
+   * @param decay How fast to move from a to b. Useful range around 1 to 25. deltaTime seconds.
+   * @param deltaTime The time since last call to this method.
+   * @return The interpolated value.
+   */
+  public static Vector2 lerpDTAdjusted(Vector2 a, Vector2 b, float decay, float deltaTime) {
+    return lerp(b, a, tDTAdjusted(decay, deltaTime));
+  }
+
+  /**
+   * Linear interpolation between a and b.
+   *
+   * @param a The first value.
+   * @param b The second value.
+   * @param t How far from a to b where 0 is a and 1 is b.
+   * @return The interpolated value.
+   */
+  public static Vector2 lerp(Vector2 a, Vector2 b, float t) {
     return new Vector2(lerp(a.x, b.x, t), lerp(a.y, b.y, t));
   }
 
