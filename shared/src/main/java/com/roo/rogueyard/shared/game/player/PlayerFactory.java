@@ -6,6 +6,7 @@ import com.roo.rogueyard.shared.engine.ecs.EntityManager;
 import com.roo.rogueyard.shared.game.asset.AssetSource;
 import com.roo.rogueyard.shared.game.asset.AssetSourceComponent;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
+import com.roo.rogueyard.shared.game.combat.damage.DamageFactorsComponent;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
 import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
 import com.roo.rogueyard.shared.game.physics.BodyBlueprint;
@@ -32,6 +33,7 @@ public final class PlayerFactory {
     player.addComponent(new PhysicsBodyComponent(bodyBlueprint()));
     player.addComponent(new VisualComponent(VisualType.PLAYER));
     player.addComponent(new LevelComponent(xpRequiredToLevelUp));
+    player.addComponent(new DamageFactorsComponent());
 
     eventBus.external.publish(
         new TransformPlayerEvent(player.getComponent(TransformComponent.class)));

@@ -14,6 +14,7 @@ import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.combat.HealthSystem;
 import com.roo.rogueyard.shared.game.combat.ResistanceSystem;
 import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
+import com.roo.rogueyard.shared.game.combat.damage.DamageFactorsComponent;
 import com.roo.rogueyard.shared.game.combat.weapon.WeaponComponent;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
 import com.roo.rogueyard.shared.game.event.CreateVisualMapEvent;
@@ -24,6 +25,7 @@ import com.roo.rogueyard.shared.game.event.PlaySoundEvent;
 import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
 import com.roo.rogueyard.shared.game.npc.ecs.HuntBehaviourSystem;
 import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourSystem;
+import com.roo.rogueyard.shared.game.npc.ecs.XpComponent;
 import com.roo.rogueyard.shared.game.physics.LayerBodyFactory;
 import com.roo.rogueyard.shared.game.physics.PhysicsSystem;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
@@ -92,6 +94,8 @@ public final class GameModel {
     ComponentManager.getInstance().registerComponent(TransformComponent.class);
     ComponentManager.getInstance().registerComponent(BaseDamageComponent.class);
     ComponentManager.getInstance().registerComponent(AssetSourceComponent.class);
+    ComponentManager.getInstance().registerComponent(XpComponent.class);
+    ComponentManager.getInstance().registerComponent(DamageFactorsComponent.class);
   }
 
   /** Sets up all ECS systems. */

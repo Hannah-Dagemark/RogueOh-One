@@ -11,6 +11,7 @@ import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
 import com.roo.rogueyard.shared.game.combat.damage.DamageTypes;
 import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourComponent;
+import com.roo.rogueyard.shared.game.npc.ecs.XpComponent;
 import com.roo.rogueyard.shared.game.physics.BodyBlueprint;
 import com.roo.rogueyard.shared.game.physics.PhysicsBodyComponent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
@@ -39,6 +40,7 @@ public class EnemyNpcFactory implements NpcFactory {
     enemy.addComponent(new BaseDamageComponent(new DamageTypes(0, 15, 0, 0, 0)));
     enemy.addComponent(new TrackingBehaviourComponent(200, AllegianceType.HOSTILE));
     enemy.addComponent(new VisualComponent(VisualType.ENEMY, true));
+    enemy.addComponent(new XpComponent(100));
     return enemy;
   }
 

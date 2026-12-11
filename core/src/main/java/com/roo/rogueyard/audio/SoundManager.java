@@ -37,7 +37,6 @@ public class SoundManager {
    *     kind of sound, volume...
    */
   private void playSound(PlaySoundEvent event) {
-    System.out.println("playing sound: " + event.assetSource() + " " + event.soundCue());
 
     Sound sound = Assets.getSound(event);
     if (event.loop()) {
