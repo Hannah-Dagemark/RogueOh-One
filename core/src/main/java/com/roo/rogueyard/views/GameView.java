@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.viewport.FillViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
+import com.roo.rogueyard.CameraController;
 import com.roo.rogueyard.debug.DebugWallRenderer;
 import com.roo.rogueyard.render.GameRenderable;
 import com.roo.rogueyard.render.GameRenderableFactory;
