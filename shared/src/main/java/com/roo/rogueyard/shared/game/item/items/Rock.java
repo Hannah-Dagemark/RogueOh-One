@@ -39,25 +39,22 @@ public class Rock extends Item implements Usable {
 
     Entity rockProjectile = EntityManager.getInstance().createEntity();
     rockProjectile.addComponent(
-      new TransformComponent(
-        new Vector2(position).add(direction.scl(2f)),
-        new Vector2(1f, 1f),
-        direction.angleDeg()));
+        new TransformComponent(
+            new Vector2(position).add(direction.scl(2f)),
+            new Vector2(1f, 1f),
+            direction.angleDeg()));
     rockProjectile.addComponent(
-      new PhysicsBodyComponent(
-        BodyBlueprint.builderFromCircle(0.5f)
-          .bullet()
-          .initialVelocity(new Vector2(direction).scl(100f))
-          .categoryBits((short) 0b000000000000010)
-          .maskBits((short) 0b111111111111101)
-          .build()));
+        new PhysicsBodyComponent(
+            BodyBlueprint.builderFromCircle(0.5f)
+                .bullet()
+                .initialVelocity(new Vector2(direction).scl(100f))
+                .categoryBits((short) 0b000000000000010)
+                .maskBits((short) 0b111111111111101)
+                .build()));
     rockProjectile.addComponent(new BaseDamageComponent(new DamageTypes(0, 0, 50f, 0, 0)));
     rockProjectile.addComponent(new VisualComponent(VisualType.BULLET));
 
     usedByEntity.getComponent(InventoryComponent.class).expendPrimary(usedByEntity);
     return true;
   }
-
-
 }
-

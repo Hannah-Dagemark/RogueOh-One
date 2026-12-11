@@ -3,7 +3,6 @@ package com.roo.rogueyard.shared.engine.ecs;
 
 import com.roo.rogueyard.shared.engine.HasStaticState;
 import com.roo.rogueyard.shared.game.world.PreserveBetweenScenesComponent;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;

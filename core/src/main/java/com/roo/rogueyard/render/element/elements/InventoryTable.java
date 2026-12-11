@@ -115,5 +115,4 @@ public class InventoryTable extends Table {
       secondaryItemIcon.setDrawable(null);
     }
   }
-
 }

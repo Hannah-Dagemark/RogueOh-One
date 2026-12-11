@@ -14,9 +14,6 @@ import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.visual.VisualComponent;
 import com.roo.rogueyard.shared.game.visual.VisualType;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public class Rifle extends Item implements Usable {
 
   @Override
@@ -42,18 +39,18 @@ public class Rifle extends Item implements Usable {
 
     Entity bullet = EntityManager.getInstance().createEntity();
     bullet.addComponent(
-      new TransformComponent(
-        new Vector2(position).add(direction.scl(2f)),
-        new Vector2(1f, 1f),
-        direction.angleDeg()));
+        new TransformComponent(
+            new Vector2(position).add(direction.scl(2f)),
+            new Vector2(1f, 1f),
+            direction.angleDeg()));
     bullet.addComponent(
-      new PhysicsBodyComponent(
-        BodyBlueprint.builderFromCircle(0.3f)
-          .bullet()
-          .initialVelocity(new Vector2(direction).scl(100f))
-          .categoryBits((short) 0b000000000000010)
-          .maskBits((short) 0b111111111111101)
-          .build()));
+        new PhysicsBodyComponent(
+            BodyBlueprint.builderFromCircle(0.3f)
+                .bullet()
+                .initialVelocity(new Vector2(direction).scl(100f))
+                .categoryBits((short) 0b000000000000010)
+                .maskBits((short) 0b111111111111101)
+                .build()));
     bullet.addComponent(new BaseDamageComponent(new DamageTypes(0, 0, 2f, 0, 0)));
     bullet.addComponent(new VisualComponent(VisualType.BULLET));
 

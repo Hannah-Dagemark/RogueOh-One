@@ -13,7 +13,6 @@ import com.roo.rogueyard.shared.game.npc.EnemyNpcFactory;
 import com.roo.rogueyard.shared.game.physics.LayerBodyFactory;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.visual.VisualComponent;
-import com.roo.rogueyard.shared.game.visual.VisualType;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointEntity;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointFactory;
 import java.util.HashMap;
@@ -112,8 +111,7 @@ public class WalkableLayer {
    */
   private Entity[] generateEnemies(Random randomNumberGenerator, int difficultyFactor) {
     EnemyNpcFactory standardEnemyFactory = new EnemyNpcFactory();
-    int amountOfEnemies =
-        randomNumberGenerator.nextInt(difficultyFactor, difficultyFactor * 2);
+    int amountOfEnemies = randomNumberGenerator.nextInt(difficultyFactor, difficultyFactor * 2);
     Entity[] enemies = new Entity[amountOfEnemies];
     for (int i = 0; i < amountOfEnemies; i++) {
       Vector2 position = getPositionWithSpace(5);

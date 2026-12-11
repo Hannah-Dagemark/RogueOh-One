@@ -42,9 +42,13 @@ public class EnemyNpcFactory implements NpcFactory {
     enemy.addComponent(new BaseDamageComponent(new DamageTypes(0, 15, 0, 0, 0)));
     enemy.addComponent(new TrackingBehaviourComponent(200, AllegianceType.HOSTILE));
     enemy.addComponent(new VisualComponent(VisualType.ENEMY, true));
-    enemy.addComponent(new DeathComponent(() -> {
-      WorldManager.getInstance().getCurrentLayer().dropItemOntoLayer(new Rifle(), enemy.getComponent(TransformComponent.class).position);
-    }));
+    enemy.addComponent(
+        new DeathComponent(() -> {
+          WorldManager.getInstance()
+              .getCurrentLayer()
+              .dropItemOntoLayer(
+                  new Rifle(), enemy.getComponent(TransformComponent.class).position);
+        }));
     return enemy;
   }
 
