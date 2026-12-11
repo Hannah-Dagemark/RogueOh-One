@@ -238,8 +238,8 @@ public class GameView {
    * @param event The dispatched from the event bus
    */
   private void onPlayerCreatedEvent(PlayerCreatedEvent event) {
-    playerTransform = event.player().getComponent(TransformComponent.class);
-    playerPhysicsBody = event.player().getComponent(PhysicsBodyComponent.class);
+    playerTransform = event.transform();
+    playerPhysicsBody = event.physicsBody();
     cameraController.setTargetInstant(playerTransform.position);
   }
 
