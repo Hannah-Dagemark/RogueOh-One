@@ -8,8 +8,9 @@ import com.roo.rogueyard.shared.game.combat.AllegianceComponent;
 import com.roo.rogueyard.shared.game.asset.AssetSource;
 import com.roo.rogueyard.shared.game.asset.AssetSourceComponent;
 import com.roo.rogueyard.shared.game.combat.AllegianceType;
-import com.roo.rogueyard.shared.game.combat.CollisionCategoryBits;
+import com.roo.rogueyard.shared.game.combat.CollisionMask;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
+import com.roo.rogueyard.shared.game.combat.CollisionMask.CategoryBits;
 import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
 import com.roo.rogueyard.shared.game.combat.damage.DamageTypes;
 import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourComponent;
@@ -50,11 +51,21 @@ public class EnemyNpcFactory implements NpcFactory {
 
   /** Returns the enemy body blueprint. */
   private static BodyBlueprint bodyBlueprint() {
+
+    short categoryMask = CollisionMask.builder()
+        .only(CategoryBits.HOSTILES)
+        .build()
+        .getMask();
+
+    short collideMask = CollisionMask.builder()
+        .build()
+        .getMask();
+
     return BodyBlueprint.builderFromCircle(radius)
         .linearDamping(linearDamping)
         .density(density)
-        .categoryBits(CollisionCategoryBits.HOSTILES.mask) // I am ...
-        .maskBits((short) ~(CollisionCategoryBits.HOSTILES.mask)) // I collide with ...
+        .categoryBits(categoryMask) // I am ...
+        .maskBits(collideMask) // I collide with ...
         .build();
   }
 }

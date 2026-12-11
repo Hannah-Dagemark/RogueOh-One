@@ -25,10 +25,10 @@ public class HealthSystem extends ECSSystemSingle<HealthComponent> {
     component.health += component.accumulatedHealing;
     component.health -= component.accumulatedDamage.total();
 
-    component.invincibilityTimer =
-        Math.max(0, component.invincibilityTimer - ECSManager.getInstance().getDeltaTime());
+    component.invincibilityTimer = Math.max(0, component.invincibilityTimer - ECSManager.getInstance().getDeltaTime());
 
     if (previousHealth != component.health) {
+      component.invincibilityTimer += component.invincibilityDuration;
       eventBus.external.publish(new UpdateHealthEvent(entity, component));
       if (previousHealth > component.health) {
         eventBus.external.publish(new PlaySoundEvent(entity, SoundCue.HURT));

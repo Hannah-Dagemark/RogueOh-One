@@ -11,11 +11,16 @@ import com.roo.rogueyard.shared.engine.ecs.EntityManager;
 import com.roo.rogueyard.shared.game.combat.BulletComponent;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
+import com.roo.rogueyard.shared.game.combat.AllegianceComponent;
+import com.roo.rogueyard.shared.game.combat.AllegianceType;
 
 /**
- * Handles damage
+ * Box2D contact listener that resolves combat damage and projectile lifecycle events on entity
+ * collisions.
  */
 class GameContactListener implements ContactListener {
+
+  /** Creates a new contact listener for physics combat interactions. */
   public GameContactListener() {
   }
 
@@ -54,11 +59,20 @@ class GameContactListener implements ContactListener {
       return;
     }
 
+    AllegianceComponent attackerAllegiance = attacker.getComponent(AllegianceComponent.class);
+    AllegianceComponent targetAllegiance = target.getComponent(AllegianceComponent.class);
+
+    if ((attackerAllegiance != null && targetAllegiance != null)
+        && attackerAllegiance.allegiance == targetAllegiance.allegiance) {
+      return;
+    }
+
     var targetHealth = target.getComponent(HealthComponent.class);
     var attackerDamage = attacker.getComponent(BaseDamageComponent.class);
 
     if (targetHealth != null && attackerDamage != null && targetHealth.invincibilityTimer <= 0) {
       targetHealth.accumulatedDamage.add(attackerDamage.baseDamage);
+      targetHealth.invincibilityTimer += targetHealth.invincibilityDuration;
     }
 
     var bullet = attacker.getComponent(BulletComponent.class);

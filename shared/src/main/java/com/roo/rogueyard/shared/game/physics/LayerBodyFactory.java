@@ -8,7 +8,8 @@ import com.roo.rogueyard.shared.engine.ecs.EntityManager;
 import com.roo.rogueyard.shared.engine.utils.LoopUtils;
 import com.roo.rogueyard.shared.engine.utils.MathUtilities;
 import com.roo.rogueyard.shared.engine.utils.mapgeneration.MarchingSquares;
-import com.roo.rogueyard.shared.game.combat.CollisionCategoryBits;
+import com.roo.rogueyard.shared.game.combat.CollisionMask;
+import com.roo.rogueyard.shared.game.combat.CollisionMask.CategoryBits;
 import com.roo.rogueyard.shared.game.world.WalkableLayer;
 import java.util.ArrayList;
 import java.util.List;
@@ -81,8 +82,23 @@ public class LayerBodyFactory {
       var shape = new ChainShape();
       shape.createChain(loop);
 
-      bodies.add(BodyBlueprint.builderFromShape(shape).makeStatic().categoryBits(CollisionCategoryBits.STATIC.mask)
-          .maskBits((short)~(CollisionCategoryBits.STATIC.mask)).build());
+      short categoryMask = CollisionMask.builder()
+          .only(CategoryBits.STATIC)
+          .build()
+          .getMask();
+
+      short collideMask = CollisionMask.builder()
+          .allExcept(CategoryBits.STATIC)
+          .build()
+          .getMask();
+
+      BodyBlueprint bp = BodyBlueprint.builderFromShape((shape))
+          .makeStatic()
+          .categoryBits(categoryMask)
+          .maskBits(collideMask)
+          .build();
+
+      bodies.add(bp);
     }
 
     return bodies;
