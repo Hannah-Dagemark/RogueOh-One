@@ -1,6 +1,12 @@
 /* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
 package com.roo.rogueyard.shared.game.world;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
@@ -11,14 +17,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 public class LayerTests extends IntegrationTest {
-  private record LayerSnapshot(
-    int[][] layout,
-    Vector2[] descendPoints,
-    Vector2[] enemies
-  ) {}
+  private record LayerSnapshot(int[][] layout, Vector2[] descendPoints, Vector2[] enemies) {}
 
   @Test
   void testNewLayerHasNoEnemies() {
@@ -49,21 +49,12 @@ public class LayerTests extends IntegrationTest {
 
     for (int i = 0; i < map1.length; i++) {
       /* Test layout generation */
-      assertArrayEquals(
-        map1[i].layout(),
-        map2[i].layout(),
-        "Layer layout differs at layer " + i);
+      assertArrayEquals(map1[i].layout(), map2[i].layout(), "Layer layout differs at layer " + i);
 
       assertPositionsMatch(
-        map1[i].descendPoints(),
-        map2[i].descendPoints(),
-        "Descend points differ at layer " + i);
+          map1[i].descendPoints(), map2[i].descendPoints(), "Descend points differ at layer " + i);
 
-      assertPositionsMatch(
-        map1[i].enemies(),
-        map2[i].enemies(),
-        "Enemies differ at layer " + i);
-
+      assertPositionsMatch(map1[i].enemies(), map2[i].enemies(), "Enemies differ at layer " + i);
     }
   }
 
@@ -75,10 +66,11 @@ public class LayerTests extends IntegrationTest {
       for (int i = 0; i < size; i++) {
         map.getCurrentLayer().activateLayer(map);
 
-        snapshots[i] = new LayerSnapshot(
-          map.getCurrentLayer().getLayerLayout(),
-          getPositions(map.getCurrentLayer().getDescendPoints()),
-          getPositions(map.getCurrentLayer().getEnemies()));
+        snapshots[i] =
+            new LayerSnapshot(
+                map.getCurrentLayer().getLayerLayout(),
+                getPositions(map.getCurrentLayer().getDescendPoints()),
+                getPositions(map.getCurrentLayer().getEnemies()));
 
         if (i < size - 1) {
           map.descendLayer();
@@ -91,15 +83,12 @@ public class LayerTests extends IntegrationTest {
     return snapshots;
   }
 
-  /**
-   * Extracts independent position copies from an array of entities.
-   */
+  /** Extracts independent position copies from an array of entities. */
   private Vector2[] getPositions(Entity[] entities) {
     Vector2[] positions = new Vector2[entities.length];
 
     for (int i = 0; i < entities.length; i++) {
-      TransformComponent transform =
-        entities[i].getComponent(TransformComponent.class);
+      TransformComponent transform = entities[i].getComponent(TransformComponent.class);
 
       positions[i] = new Vector2(transform.position);
     }
@@ -107,21 +96,22 @@ public class LayerTests extends IntegrationTest {
     return positions;
   }
 
-  /**
-   * Compares two arrays of positions using LibGDX's epsilon comparison.
-   */
-  private void assertPositionsMatch(
-    Vector2[] first,
-    Vector2[] second,
-    String message) {
+  /** Compares two arrays of positions using LibGDX's epsilon comparison. */
+  private void assertPositionsMatch(Vector2[] first, Vector2[] second, String message) {
 
     assertEquals(first.length, second.length, message + ": different entity counts");
 
     for (int i = 0; i < first.length; i++) {
       assertTrue(
-        first[i].epsilonEquals(second[i]),
-        message + ": position mismatch at index " + i
-          + " (expected " + first[i] + ", got " + second[i] + ")");
+          first[i].epsilonEquals(second[i]),
+          message
+              + ": position mismatch at index "
+              + i
+              + " (expected "
+              + first[i]
+              + ", got "
+              + second[i]
+              + ")");
     }
   }
 }
