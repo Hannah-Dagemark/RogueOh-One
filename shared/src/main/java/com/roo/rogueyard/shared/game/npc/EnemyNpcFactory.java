@@ -1,17 +1,24 @@
-/* (C)2026 */
+/* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
 package com.roo.rogueyard.shared.game.npc;
 
 import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
-import com.roo.rogueyard.shared.game.AllegianceType;
-import com.roo.rogueyard.shared.game.HealthComponent;
-import com.roo.rogueyard.shared.game.VisualComponent;
-import com.roo.rogueyard.shared.game.VisualType;
+import com.roo.rogueyard.shared.game.asset.AssetSource;
+import com.roo.rogueyard.shared.game.asset.AssetSourceComponent;
+import com.roo.rogueyard.shared.game.combat.AllegianceComponent;
+import com.roo.rogueyard.shared.game.combat.AllegianceType;
+import com.roo.rogueyard.shared.game.combat.CollisionMask;
+import com.roo.rogueyard.shared.game.combat.CollisionMask.CategoryBits;
+import com.roo.rogueyard.shared.game.combat.HealthComponent;
+import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
+import com.roo.rogueyard.shared.game.combat.damage.DamageTypes;
 import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourComponent;
 import com.roo.rogueyard.shared.game.physics.BodyBlueprint;
 import com.roo.rogueyard.shared.game.physics.PhysicsBodyComponent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
+import com.roo.rogueyard.shared.game.visual.VisualComponent;
+import com.roo.rogueyard.shared.game.visual.VisualType;
 
 /**
  * Generic enemy Npc factory, which produces an enemy somewhere in the middle of the screen ( when
@@ -20,25 +27,37 @@ import com.roo.rogueyard.shared.game.physics.TransformComponent;
  * structuring.
  */
 public class EnemyNpcFactory implements NpcFactory {
-  private static final float radius = 30;
-  private static final float linearDamping = 1;
-  private static final Vector2 scale = new Vector2(0.2f, 0.2f);
+  private static final float radius = 3f;
+  private static final float linearDamping = 1f;
+  private static final float density = 3f;
+  private static final Vector2 scale = new Vector2(1f, 1f);
 
   @Override
-  public Entity createNPC() {
+  public Entity createNPC(Vector2 position) {
     Entity enemy = EntityManager.getInstance().createEntity();
-    enemy.addComponent(
-        new TransformComponent(
-            new Vector2().setToRandomDirection().scl(500).add(800, 500), scale, 0));
+    enemy.addComponent(new TransformComponent(position, scale, 0f));
     enemy.addComponent(new PhysicsBodyComponent(bodyBlueprint()));
+    enemy.addComponent(new AssetSourceComponent(AssetSource.GOOBER));
     enemy.addComponent(new HealthComponent(100));
-    enemy.addComponent(new TrackingBehaviourComponent(500, AllegianceType.HOSTILE));
+    enemy.addComponent(new BaseDamageComponent(new DamageTypes(0, 15, 0, 0, 0)));
+    enemy.addComponent(new TrackingBehaviourComponent(200));
     enemy.addComponent(new VisualComponent(VisualType.ENEMY, true));
+    enemy.addComponent(new AllegianceComponent(AllegianceType.HOSTILE));
     return enemy;
   }
 
   /** Returns the enemy body blueprint. */
   private static BodyBlueprint bodyBlueprint() {
-    return BodyBlueprint.builderFromCircle(radius).linearDamping(linearDamping).build();
+
+    short categoryMask = CollisionMask.builder().only(CategoryBits.HOSTILES).build().getMask();
+
+    short collideMask = CollisionMask.builder().build().getMask();
+
+    return BodyBlueprint.builderFromCircle(radius)
+        .linearDamping(linearDamping)
+        .density(density)
+        .categoryBits(categoryMask) // I am ...
+        .maskBits(collideMask) // I collide with ...
+        .build();
   }
 }

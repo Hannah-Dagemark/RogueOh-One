@@ -1,4 +1,4 @@
-/* (C)2026 */
+/* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
 package com.roo.rogueyard.shared.game;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -9,6 +9,8 @@ import com.roo.rogueyard.shared.engine.ecs.EntityManager;
 import com.roo.rogueyard.shared.game.event.CreateVisualEntityEvent;
 import com.roo.rogueyard.shared.game.event.DestroyVisualEntityEvent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
+import com.roo.rogueyard.shared.game.visual.VisualComponent;
+import com.roo.rogueyard.shared.game.visual.VisualType;
 import java.util.ArrayList;
 import org.junit.jupiter.api.Test;
 

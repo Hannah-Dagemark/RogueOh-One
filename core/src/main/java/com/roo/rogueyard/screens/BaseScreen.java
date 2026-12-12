@@ -1,4 +1,4 @@
-/* (C)2026 */
+/* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
 package com.roo.rogueyard.screens;
 
 import com.badlogic.gdx.Game;
@@ -19,7 +19,8 @@ public abstract class BaseScreen implements Screen {
   // happens when the game is paused? And so on.
   @Override
   public void resize(int width, int height) {
-    System.out.println("Forcefully resized");
+    // TODO: Remove print
+    // System.out.println("Forcefully resized");
   }
 
   @Override

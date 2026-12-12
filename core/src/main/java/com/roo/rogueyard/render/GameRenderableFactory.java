@@ -1,11 +1,11 @@
-/* (C)2026 */
+/* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
 package com.roo.rogueyard.render;
 
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.roo.rogueyard.Assets;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
-import com.roo.rogueyard.shared.game.VisualComponent;
-import com.roo.rogueyard.shared.game.VisualType;
+import com.roo.rogueyard.shared.game.visual.VisualComponent;
+import com.roo.rogueyard.shared.game.visual.VisualType;
 
 /** Creates GameRenderable objects. */
 public final class GameRenderableFactory {
@@ -18,6 +18,7 @@ public final class GameRenderableFactory {
       case VisualType.PLAYER -> createPlayer(visual, entity);
       case VisualType.ENEMY -> createEnemy(visual, entity);
       case VisualType.DESCENDPOINT -> createDescendPoint(visual, entity);
+      case VisualType.BULLET -> createBullet(visual, entity);
       default -> throw new RuntimeException("Unimplemented visual type.");
     };
   }
@@ -35,6 +36,12 @@ public final class GameRenderableFactory {
 
   private GameRenderable createDescendPoint(VisualComponent visual, Entity entity) {
     var sprite = new Sprite(Assets.getTexture("descend-point.png"));
+    return new GameRenderableEntity(sprite, entity);
+  }
+
+  // NOTE: Placeholder
+  private GameRenderable createBullet(VisualComponent visual, Entity entity) {
+    var sprite = new Sprite(Assets.getTexture("placeholder-bullet.png"));
     return new GameRenderableEntity(sprite, entity);
   }
 }

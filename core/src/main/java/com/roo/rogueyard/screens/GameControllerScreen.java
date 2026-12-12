@@ -1,31 +1,47 @@
-/* (C)2026 */
+/* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
 package com.roo.rogueyard.screens;
 
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputMultiplexer;
+import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.ScreenUtils;
+import com.roo.rogueyard.CameraController;
 import com.roo.rogueyard.GameView;
+import com.roo.rogueyard.audio.SoundManager;
 import com.roo.rogueyard.input.HUDInputProcessor;
 import com.roo.rogueyard.input.PlayerInputProcessor;
 import com.roo.rogueyard.render.element.elements.AmmoStockpileElement;
 import com.roo.rogueyard.render.element.elements.HealthBarElement;
 import com.roo.rogueyard.shared.game.GameModel;
 import com.roo.rogueyard.shared.game.event.CreateVisualEntityEvent;
-import com.roo.rogueyard.shared.game.event.CreateVisualMapEvent;
+import com.roo.rogueyard.shared.game.event.CreateVisualLayerEvent;
 import com.roo.rogueyard.shared.game.event.DestroyVisualEntityEvent;
 import com.roo.rogueyard.shared.game.event.GameEvent;
-import com.roo.rogueyard.shared.game.event.TransformPlayerEvent;
+import com.roo.rogueyard.shared.game.event.GameOverEvent;
+import com.roo.rogueyard.shared.game.event.PlayerCreatedEvent;
 import java.util.function.Consumer;
 
 /** The main screen where the game is played. Acts as the controller part of MVC. */
 public class GameControllerScreen extends BaseScreen {
-  GameModel gameModel;
-  GameView gameView;
+  private GameModel gameModel;
+  private GameView gameView;
+  private final int seed;
+  private boolean setDevMode = false;
 
   public GameControllerScreen(Game game) {
+    this(game, 1234);
+  }
+
+  public GameControllerScreen(Game game, int gameSeed) {
+    this(game, gameSeed, false);
+  }
+
+  public GameControllerScreen(Game game, int gameSeed, boolean devMode) {
     super(game);
+    seed = gameSeed;
+    setDevMode = devMode;
   }
 
   @Override
@@ -36,10 +52,12 @@ public class GameControllerScreen extends BaseScreen {
 
   @Override
   public void show() {
-    gameModel = new GameModel();
-    gameView = new GameView();
+    gameModel = new GameModel(seed);
+    gameView = new GameView(setDevMode);
 
-    initInputProcessors();
+    SoundManager soundManager = new SoundManager(gameModel);
+
+    initInputProcessors(gameView.getCamera(), gameView.getCameraController());
 
     initGeneralViewListeners();
 
@@ -51,10 +69,11 @@ public class GameControllerScreen extends BaseScreen {
    * order matters, if a processor returns true for an input that input will stop and will not pass
    * any processors added after that one!
    */
-  private void initInputProcessors() {
+  private void initInputProcessors(OrthographicCamera camera, CameraController cameraController) {
     InputMultiplexer multiplexer = new InputMultiplexer();
     multiplexer.addProcessor(new HUDInputProcessor(gameView));
-    multiplexer.addProcessor(new PlayerInputProcessor(gameModel));
+    multiplexer.addProcessor(new PlayerInputProcessor(gameModel, camera));
+    multiplexer.addProcessor(cameraController);
     Gdx.input.setInputProcessor(multiplexer);
   }
 
@@ -66,7 +85,7 @@ public class GameControllerScreen extends BaseScreen {
   private void initGeneralViewListeners() {
     gameModel
         .getExternalEventBus()
-        .subscribe(CreateVisualMapEvent.class, gameView.createVisualMapListener);
+        .subscribe(CreateVisualLayerEvent.class, gameView.createVisualMapListener);
     gameModel
         .getExternalEventBus()
         .subscribe(CreateVisualEntityEvent.class, gameView.createVisualEntityListener);
@@ -75,7 +94,8 @@ public class GameControllerScreen extends BaseScreen {
         .subscribe(DestroyVisualEntityEvent.class, gameView.destroyVisualEntityListener);
     gameModel
         .getExternalEventBus()
-        .subscribe(TransformPlayerEvent.class, gameView.transformPlayerListener);
+        .subscribe(PlayerCreatedEvent.class, gameView.transformPlayerListener);
+    gameModel.getExternalEventBus().subscribe(GameOverEvent.class, this::onGameOver);
   }
 
   /**
@@ -100,7 +120,8 @@ public class GameControllerScreen extends BaseScreen {
 
   @Override
   public void hide() {
-    gameView.dispose();
+    // TODO: Add back
+    // gameView.dispose();
   }
 
   /**
@@ -115,5 +136,10 @@ public class GameControllerScreen extends BaseScreen {
   public <T extends GameEvent> void subscribeToModelEvent(
       Class<T> eventType, Consumer<T> listener) {
     gameModel.getExternalEventBus().subscribe(eventType, listener);
+  }
+
+  private void onGameOver(GameOverEvent event) {
+    GameModel.resetAllManagers();
+    show();
   }
 }

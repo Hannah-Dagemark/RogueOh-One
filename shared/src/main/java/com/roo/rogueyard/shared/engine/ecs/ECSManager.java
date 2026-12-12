@@ -1,51 +1,43 @@
+/* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
 package com.roo.rogueyard.shared.engine.ecs;
 
 import com.roo.rogueyard.shared.engine.HasStaticState;
 
-/**
- * Handles updating the entire ECS system and time.
- */
+/** Handles updating the entire ECS system and time. */
 public final class ECSManager implements HasStaticState {
-    private static ECSManager instance = new ECSManager();
+  private static ECSManager instance = new ECSManager();
 
-    private float deltaTime = 0;
-    private float elapsedTime = 0;
+  private float deltaTime = 0;
+  private float elapsedTime = 0;
 
-    private ECSManager() {
-    }
+  private ECSManager() {}
 
-    /**
-     * Returns the singleton instance of this class.
-     */
-    public static ECSManager getInstance() {
-        return instance;
-    }
+  /** Returns the singleton instance of this class. */
+  public static ECSManager getInstance() {
+    return instance;
+  }
 
-    @Override
-    public void reset() {
-        instance = new ECSManager();
-    }
+  @Override
+  public void reset() {
+    instance = new ECSManager();
+  }
 
-    /**
-     * Returns the deltaTime of the latest update.
-     */
-    public float getDeltaTime() {
-        return deltaTime;
-    }
+  /** Returns the deltaTime of the latest update. */
+  public float getDeltaTime() {
+    return deltaTime;
+  }
 
-    /**
-     * Returns the elapsed time of the latest update.
-     */
-    public float getElapsedTime() {
-        return elapsedTime;
-    }
+  /** Returns the elapsed time of the latest update. */
+  public float getElapsedTime() {
+    return elapsedTime;
+  }
 
-    public void update(float deltaTime) {
-        this.deltaTime = deltaTime;
-        elapsedTime += deltaTime;
+  public void update(float deltaTime) {
+    this.deltaTime = deltaTime;
+    elapsedTime += deltaTime;
 
-        SystemManager.getInstance().update();
+    SystemManager.getInstance().update();
 
-        EntityManager.getInstance().cleanUpEntities();
-    }
+    EntityManager.getInstance().cleanUpEntities();
+  }
 }

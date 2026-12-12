@@ -1,9 +1,11 @@
-/* (C)2026 */
+/* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
 package com.roo.rogueyard.input;
 
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
+import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.math.Vector3;
 import com.roo.rogueyard.shared.game.GameModel;
 
 /**
@@ -16,15 +18,34 @@ public class PlayerInputProcessor extends InputAdapter {
   private static final Vector2 upVector = new Vector2(0, 1f);
   private static final Vector2 downVector = new Vector2(0, -1f);
 
+  private static final int leftKey = Input.Keys.A;
+  private static final int rightKey = Input.Keys.D;
+  private static final int upKey = Input.Keys.W;
+  private static final int downKey = Input.Keys.S;
+  private static final int dashKey = Input.Keys.SHIFT_LEFT;
+  private static final int hurtKey = Input.Keys.H;
+  private static final int descendKey = Input.Keys.E;
+
   private final GameModel gameModel;
+  private final OrthographicCamera camera;
 
   private boolean left;
   private boolean right;
   private boolean up;
   private boolean down;
 
-  public PlayerInputProcessor(GameModel gameModel) {
+  private Vector3 touchPoint = new Vector3();
+  private boolean dragging;
+
+  /**
+   * Creates a player input processor.
+   *
+   * @param gameModel The game model.
+   * @param camera The game camera.
+   */
+  public PlayerInputProcessor(GameModel gameModel, OrthographicCamera camera) {
     this.gameModel = gameModel;
+    this.camera = camera;
   }
 
   private void updateInputVector() {
@@ -40,35 +61,35 @@ public class PlayerInputProcessor extends InputAdapter {
   @Override
   public boolean keyDown(int keycode) {
     return switch (keycode) {
-      case Input.Keys.LEFT -> {
+      case leftKey -> {
         left = true;
         updateInputVector();
         yield true;
       }
-      case Input.Keys.RIGHT -> {
+      case rightKey -> {
         right = true;
         updateInputVector();
         yield true;
       }
-      case Input.Keys.UP -> {
+      case upKey -> {
         up = true;
         updateInputVector();
         yield true;
       }
-      case Input.Keys.DOWN -> {
+      case downKey -> {
         down = true;
         updateInputVector();
         yield true;
       }
-      case Input.Keys.SHIFT_LEFT -> {
-        gameModel.setSprintInput(true);
+      case dashKey -> {
+        gameModel.dashInput();
         yield true;
       }
-      case Input.Keys.H -> {
+      case hurtKey -> {
         gameModel.hurtPlayer();
         yield true;
       }
-      case Input.Keys.ENTER -> {
+      case descendKey -> {
         gameModel.descendInput();
         yield true;
       }
@@ -83,31 +104,69 @@ public class PlayerInputProcessor extends InputAdapter {
   @Override
   public boolean keyUp(int keycode) {
     return switch (keycode) {
-      case Input.Keys.LEFT -> {
+      case leftKey -> {
         left = false;
         updateInputVector();
         yield true;
       }
-      case Input.Keys.RIGHT -> {
+      case rightKey -> {
         right = false;
         updateInputVector();
         yield true;
       }
-      case Input.Keys.UP -> {
+      case upKey -> {
         up = false;
         updateInputVector();
         yield true;
       }
-      case Input.Keys.DOWN -> {
+      case downKey -> {
         down = false;
         updateInputVector();
         yield true;
       }
-      case Input.Keys.SHIFT_LEFT -> {
-        gameModel.setSprintInput(false);
-        yield true;
-      }
       default -> false;
     };
+  }
+
+  @Override
+  public boolean mouseMoved(int screenX, int screenY) {
+    updatePointerPositionInput(screenX, screenY);
+    return false;
+  }
+
+  @Override
+  public boolean touchDown(int screenX, int screenY, int pointer, int button) {
+    // ignore if its not left mouse button or first touch pointer
+    if (button != Input.Buttons.LEFT || pointer > 0) return false;
+    updatePointerPositionInput(screenX, screenY);
+    dragging = true;
+    updatePointerDownInput();
+    return true;
+  }
+
+  @Override
+  public boolean touchDragged(int screenX, int screenY, int pointer) {
+    if (!dragging) return false;
+    updatePointerPositionInput(screenX, screenY);
+    return false;
+  }
+
+  @Override
+  public boolean touchUp(int screenX, int screenY, int pointer, int button) {
+    if (button != Input.Buttons.LEFT || pointer > 0) return false;
+    updatePointerPositionInput(screenX, screenY);
+    dragging = false;
+    updatePointerDownInput();
+    return true;
+  }
+
+  private void updatePointerPositionInput(int screenX, int screenY) {
+    touchPoint.set(screenX, screenY, 0);
+    camera.unproject(touchPoint);
+    gameModel.setPointerPositionInput(new Vector2(touchPoint.x, touchPoint.y));
+  }
+
+  private void updatePointerDownInput() {
+    gameModel.setPointerDownInput(dragging);
   }
 }

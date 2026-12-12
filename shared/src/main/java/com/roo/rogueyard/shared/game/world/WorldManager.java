@@ -1,11 +1,9 @@
-/* (C)2026 */
+/* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
 package com.roo.rogueyard.shared.game.world;
 
 import com.roo.rogueyard.shared.engine.HasStaticState;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
-import com.roo.rogueyard.shared.game.event.CompositeEventBus;
-import com.roo.rogueyard.shared.game.event.CreateVisualMapEvent;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointEntity;
 
 /**
@@ -15,11 +13,11 @@ import com.roo.rogueyard.shared.game.world.entities.DescendPointEntity;
 public final class WorldManager implements HasStaticState {
   private static WorldManager instance = new WorldManager();
 
-  private WorldManager() {}
-
   private PseudoSeed seed;
   private LayeredMap currentMap;
   private int currentMapSize = 30;
+
+  private WorldManager() {}
 
   /** Returns the singleton instance of this class. */
   public static WorldManager getInstance() {
@@ -111,10 +109,5 @@ public final class WorldManager implements HasStaticState {
    */
   public int getCurrentMapSize() {
     return currentMapSize;
-  }
-
-  public void sendMap(CompositeEventBus eventBus) {
-    int[][] mapToSend = WorldManager.getInstance().getCurrentLayer().getLayerLayout(5);
-    eventBus.external.publish(new CreateVisualMapEvent(mapToSend));
   }
 }
