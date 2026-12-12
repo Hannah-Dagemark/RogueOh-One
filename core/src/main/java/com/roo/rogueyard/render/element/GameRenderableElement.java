@@ -4,9 +4,12 @@ package com.roo.rogueyard.render.element;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Shape2D;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.utils.Array;
 import com.roo.rogueyard.render.GameRenderable;
 import com.roo.rogueyard.screens.GameControllerScreen;
 import com.roo.rogueyard.shared.game.event.GameEvent;
+
+import java.util.Map;
 import java.util.function.Consumer;
 
 /**
@@ -28,6 +31,10 @@ public abstract class GameRenderableElement implements GameRenderable {
   public <T extends GameEvent> GameRenderableElement(
       GameControllerScreen gameControllerScreen, Class<T> eventType, Consumer<T> listener) {
     gameControllerScreen.subscribeToModelEvent(eventType, listener);
+  }
+
+  public <T extends GameEvent> void subscribeToModelEvent(GameControllerScreen gameControllerScreen, Class<T> eventType, Consumer<T> listener) {
+    gameControllerScreen.subscribeToModelEvent(eventType,listener);
   }
 
   /**
