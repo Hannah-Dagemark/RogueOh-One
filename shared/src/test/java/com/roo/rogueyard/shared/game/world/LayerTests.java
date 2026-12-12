@@ -1,11 +1,6 @@
 /* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
 package com.roo.rogueyard.shared.game.world;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
@@ -16,7 +11,15 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 public class LayerTests extends IntegrationTest {
+  private record LayerSnapshot(
+    int[][] layout,
+    Vector2[] descendPoints,
+    Vector2[] enemies
+  ) {}
+
   @Test
   void testNewLayerHasNoEnemies() {
     PseudoSeed testSeed = new PseudoSeed(new Random().nextInt());
@@ -39,48 +42,86 @@ public class LayerTests extends IntegrationTest {
   @ParameterizedTest
   @MethodSource("com.roo.rogueyard.shared.StaticMethodSources#randomIntSource")
   void testLayerLayoutDeterminism(int seed) {
-    LayeredMap testMap1 = new LayeredMap(3, new PseudoSeed(seed));
-    LayeredMap testMap2 = new LayeredMap(3, new PseudoSeed(seed));
-    testMap1.getCurrentLayer().activateLayer(testMap1);
-    testMap2.getCurrentLayer().activateLayer(testMap2);
-    for (int i = 0; i < 2; i++) {
+    LayerSnapshot[] map1 = generateMapSnapshots(seed, 3);
+    LayerSnapshot[] map2 = generateMapSnapshots(seed, 3);
+
+    assertEquals(map1.length, map2.length);
+
+    for (int i = 0; i < map1.length; i++) {
       /* Test layout generation */
       assertArrayEquals(
-          testMap1.getCurrentLayer().getLayerLayout(), testMap2.getCurrentLayer().getLayerLayout());
+        map1[i].layout(),
+        map2[i].layout(),
+        "Layer layout differs at layer " + i);
 
-      /* Test enemy generation */
-      assertTrue(
-          positionableEntityArraysMatch(
-              testMap1.getCurrentLayer().getEnemies(), testMap2.getCurrentLayer().getEnemies()));
+      assertPositionsMatch(
+        map1[i].descendPoints(),
+        map2[i].descendPoints(),
+        "Descend points differ at layer " + i);
 
-      /* Test descend point generation */
-      assertTrue(
-          positionableEntityArraysMatch(
-              testMap1.getCurrentLayer().getDescendPoints(),
-              testMap2.getCurrentLayer().getDescendPoints()));
+      assertPositionsMatch(
+        map1[i].enemies(),
+        map2[i].enemies(),
+        "Enemies differ at layer " + i);
 
-      testMap1.descendLayer();
-      testMap2.descendLayer();
     }
-
-    testMap1.getCurrentLayer().clearLayer();
-    testMap2.getCurrentLayer().clearLayer();
   }
 
-  private boolean positionableEntityArraysMatch(Entity[] entityArrOne, Entity[] entityArrTwo) {
-    if (entityArrOne.length != entityArrTwo.length) {
-      return false;
-    }
+  private LayerSnapshot[] generateMapSnapshots(int seed, int size) {
+    LayeredMap map = new LayeredMap(size, new PseudoSeed(seed));
+    LayerSnapshot[] snapshots = new LayerSnapshot[size];
 
-    for (int i = 0; i <= entityArrOne.length - 1; i++) {
-      Vector2 firstEntityPosition = entityArrOne[i].getComponent(TransformComponent.class).position;
-      Vector2 secondEntityPosition =
-          entityArrOne[i].getComponent(TransformComponent.class).position;
-      if (!firstEntityPosition.epsilonEquals(secondEntityPosition)) {
-        return false;
+    try {
+      for (int i = 0; i < size; i++) {
+        map.getCurrentLayer().activateLayer(map);
+
+        snapshots[i] = new LayerSnapshot(
+          map.getCurrentLayer().getLayerLayout(),
+          getPositions(map.getCurrentLayer().getDescendPoints()),
+          getPositions(map.getCurrentLayer().getEnemies()));
+
+        if (i < size - 1) {
+          map.descendLayer();
+        }
       }
+    } finally {
+      map.getCurrentLayer().clearLayer();
     }
 
-    return true;
+    return snapshots;
+  }
+
+  /**
+   * Extracts independent position copies from an array of entities.
+   */
+  private Vector2[] getPositions(Entity[] entities) {
+    Vector2[] positions = new Vector2[entities.length];
+
+    for (int i = 0; i < entities.length; i++) {
+      TransformComponent transform =
+        entities[i].getComponent(TransformComponent.class);
+
+      positions[i] = new Vector2(transform.position);
+    }
+
+    return positions;
+  }
+
+  /**
+   * Compares two arrays of positions using LibGDX's epsilon comparison.
+   */
+  private void assertPositionsMatch(
+    Vector2[] first,
+    Vector2[] second,
+    String message) {
+
+    assertEquals(first.length, second.length, message + ": different entity counts");
+
+    for (int i = 0; i < first.length; i++) {
+      assertTrue(
+        first[i].epsilonEquals(second[i]),
+        message + ": position mismatch at index " + i
+          + " (expected " + first[i] + ", got " + second[i] + ")");
+    }
   }
 }
