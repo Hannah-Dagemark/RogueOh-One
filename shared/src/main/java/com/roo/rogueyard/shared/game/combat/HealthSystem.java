@@ -6,8 +6,8 @@ import com.roo.rogueyard.shared.engine.ecs.ECSSystemSingle;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
-import com.roo.rogueyard.shared.game.event.PlaySoundEvent;
-import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
+import com.roo.rogueyard.shared.game.event.events.PlaySoundEvent;
+import com.roo.rogueyard.shared.game.event.events.UpdateHealthEvent;
 import com.roo.rogueyard.shared.game.sound.SoundCue;
 
 public class HealthSystem extends ECSSystemSingle<HealthComponent> {
@@ -39,6 +39,9 @@ public class HealthSystem extends ECSSystemSingle<HealthComponent> {
     }
 
     if (component.health <= 0) {
+      if (entity.getComponent(DeathComponent.class) != null) {
+        entity.getComponent(DeathComponent.class).triggerDeathEffect();
+      }
       eventBus.external.publish(new PlaySoundEvent(entity, SoundCue.DIE));
       EntityManager.getInstance().destroyEntity(entity);
     }

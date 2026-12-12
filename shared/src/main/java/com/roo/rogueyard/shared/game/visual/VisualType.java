@@ -10,4 +10,6 @@ public enum VisualType {
   ENEMY,
   DESCENDPOINT,
   BULLET, // NOTE: Placeholder
+  ROCK,
+  RIFLE,
 }

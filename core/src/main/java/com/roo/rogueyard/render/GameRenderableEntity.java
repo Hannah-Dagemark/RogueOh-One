@@ -3,10 +3,10 @@ package com.roo.rogueyard.render;
 
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.roo.rogueyard.GameView;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.visual.VisualComponent;
+import com.roo.rogueyard.views.GameView;
 
 /**
  * Holds a sprite thats represents an entity. It keeps the sprite up to date according to the entity

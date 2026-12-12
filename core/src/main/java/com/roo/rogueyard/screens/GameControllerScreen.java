@@ -5,29 +5,31 @@ import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.graphics.OrthographicCamera;
-import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.roo.rogueyard.CameraController;
-import com.roo.rogueyard.GameView;
 import com.roo.rogueyard.audio.SoundManager;
-import com.roo.rogueyard.input.HUDInputProcessor;
 import com.roo.rogueyard.input.PlayerInputProcessor;
-import com.roo.rogueyard.render.element.elements.HealthBarElement;
 import com.roo.rogueyard.shared.game.GameModel;
-import com.roo.rogueyard.shared.game.event.CreateVisualEntityEvent;
-import com.roo.rogueyard.shared.game.event.CreateVisualLayerEvent;
-import com.roo.rogueyard.shared.game.event.DestroyVisualEntityEvent;
 import com.roo.rogueyard.shared.game.event.GameEvent;
-import com.roo.rogueyard.shared.game.event.GameOverEvent;
-import com.roo.rogueyard.shared.game.event.PlayerCreatedEvent;
+import com.roo.rogueyard.shared.game.event.events.CreateVisualEntityEvent;
+import com.roo.rogueyard.shared.game.event.events.CreateVisualLayerEvent;
+import com.roo.rogueyard.shared.game.event.events.DestroyVisualEntityEvent;
+import com.roo.rogueyard.shared.game.event.events.GameOverEvent;
+import com.roo.rogueyard.shared.game.event.events.PlayerCreatedEvent;
+import com.roo.rogueyard.views.GameView;
+import com.roo.rogueyard.views.UIView;
 import java.util.function.Consumer;
 
 /** The main screen where the game is played. Acts as the controller part of MVC. */
 public class GameControllerScreen extends BaseScreen {
   private GameModel gameModel;
   private GameView gameView;
+  private UIView uiView;
   private final int seed;
   private boolean setDevMode = false;
+
+  private Stage gameUIStage;
 
   public GameControllerScreen(Game game) {
     this(game, 1234);
@@ -47,12 +49,16 @@ public class GameControllerScreen extends BaseScreen {
   public void resize(int width, int height) {
     super.resize(width, height);
     gameView.resize(width, height);
+    uiView.resize(width, height);
   }
 
   @Override
   public void show() {
+    gameUIStage = new Stage();
+
     gameModel = new GameModel(seed);
     gameView = new GameView(setDevMode);
+    uiView = new UIView(gameUIStage, setDevMode);
 
     SoundManager soundManager = new SoundManager(gameModel);
 
@@ -60,7 +66,7 @@ public class GameControllerScreen extends BaseScreen {
 
     initGeneralViewListeners();
 
-    initUiElements();
+    addUISubscribers();
   }
 
   /**
@@ -70,8 +76,8 @@ public class GameControllerScreen extends BaseScreen {
    */
   private void initInputProcessors(OrthographicCamera camera, CameraController cameraController) {
     InputMultiplexer multiplexer = new InputMultiplexer();
-    multiplexer.addProcessor(new HUDInputProcessor(gameView));
     multiplexer.addProcessor(new PlayerInputProcessor(gameModel, camera));
+    multiplexer.addProcessor(gameUIStage);
     multiplexer.addProcessor(cameraController);
     Gdx.input.setInputProcessor(multiplexer);
   }
@@ -98,12 +104,11 @@ public class GameControllerScreen extends BaseScreen {
   }
 
   /**
-   * Initialise ui elements which are a part of the base HUD, or in some other way need to be
-   * present at game start.
+   * Add subscribers to all UI events in the UI View. In the event other ' UI Views ' are added in
+   * the future, they'd go here.
    */
-  private void initUiElements() {
-    gameView.addUiElement(
-        new HealthBarElement(this, new Vector2(64, gameView.camera.viewportHeight - 64)));
+  private void addUISubscribers() {
+    uiView.addSubscribers(this);
   }
 
   @Override
@@ -112,6 +117,7 @@ public class GameControllerScreen extends BaseScreen {
     gameModel.update(deltaTime);
     ScreenUtils.clear(0.15f, 0.15f, 0.2f, 1f);
     gameView.render(deltaTime);
+    uiView.render(deltaTime);
   }
 
   @Override

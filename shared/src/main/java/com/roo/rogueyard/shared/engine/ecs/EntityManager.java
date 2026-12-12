@@ -2,6 +2,7 @@
 package com.roo.rogueyard.shared.engine.ecs;
 
 import com.roo.rogueyard.shared.engine.HasStaticState;
+import com.roo.rogueyard.shared.game.world.PreserveBetweenScenesComponent;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -88,6 +89,23 @@ public final class EntityManager implements HasStaticState {
     }
 
     markedForDestruction.clear();
+  }
+
+  /**
+   * Remove all entities for the 'current scene', which means all entities except those with the
+   * 'Preserve Between Scenes' component
+   */
+  public void clearSceneEntities() {
+    for (int i = 0; i < nextId; i++) {
+      var entity = new Entity(i);
+      if (existsEntity((entity))) {
+        if (entity.getComponent(PreserveBetweenScenesComponent.class) == null) {
+          destroyEntity(entity);
+        }
+      }
+    }
+
+    cleanUpEntities();
   }
 
   /** Removes all entities and their components and resets the next free id to 0. */

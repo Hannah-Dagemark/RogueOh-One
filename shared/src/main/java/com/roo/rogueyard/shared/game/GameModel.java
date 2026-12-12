@@ -10,17 +10,19 @@ import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
 import com.roo.rogueyard.shared.game.asset.AssetSourceComponent;
 import com.roo.rogueyard.shared.game.combat.AllegianceComponent;
 import com.roo.rogueyard.shared.game.combat.BulletComponent;
+import com.roo.rogueyard.shared.game.combat.DeathComponent;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.combat.HealthSystem;
 import com.roo.rogueyard.shared.game.combat.ResistanceSystem;
 import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
 import com.roo.rogueyard.shared.game.combat.weapon.WeaponComponent;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
-import com.roo.rogueyard.shared.game.event.CreateVisualLayerEvent;
 import com.roo.rogueyard.shared.game.event.GameEventBus;
-import com.roo.rogueyard.shared.game.event.GameOverEvent;
-import com.roo.rogueyard.shared.game.event.PlayMusicEvent;
-import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
+import com.roo.rogueyard.shared.game.event.events.CreateVisualLayerEvent;
+import com.roo.rogueyard.shared.game.event.events.GameOverEvent;
+import com.roo.rogueyard.shared.game.event.events.PlayMusicEvent;
+import com.roo.rogueyard.shared.game.event.events.UpdateHealthEvent;
+import com.roo.rogueyard.shared.game.item.InventoryComponent;
 import com.roo.rogueyard.shared.game.npc.ecs.HuntBehaviourSystem;
 import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourSystem;
 import com.roo.rogueyard.shared.game.physics.PhysicsSystem;
@@ -33,6 +35,7 @@ import com.roo.rogueyard.shared.game.sound.MusicTrack;
 import com.roo.rogueyard.shared.game.statemachine.GraphBundleManager;
 import com.roo.rogueyard.shared.game.statemachine.StateMachineSystem;
 import com.roo.rogueyard.shared.game.visual.VisualSystem;
+import com.roo.rogueyard.shared.game.world.PreserveBetweenScenesComponent;
 import com.roo.rogueyard.shared.game.world.WorldManager;
 
 /** Holds the game state. */
@@ -44,8 +47,8 @@ public final class GameModel {
   private Vector2 movementInput = new Vector2();
   private Vector2 pointerPositionInput = new Vector2();
   private boolean pointerDownInput;
+  private boolean playerActionInput;
   private boolean dashInput;
-  private boolean descendInput;
 
   /** Creates a new game model. */
   public GameModel() {
@@ -73,8 +76,11 @@ public final class GameModel {
     ComponentManager.getInstance().registerComponent(TransformComponent.class);
     ComponentManager.getInstance().registerComponent(BulletComponent.class);
     ComponentManager.getInstance().registerComponent(BaseDamageComponent.class);
+    ComponentManager.getInstance().registerComponent(InventoryComponent.class);
     ComponentManager.getInstance().registerComponent(AllegianceComponent.class);
     ComponentManager.getInstance().registerComponent(AssetSourceComponent.class);
+    ComponentManager.getInstance().registerComponent(PreserveBetweenScenesComponent.class);
+    ComponentManager.getInstance().registerComponent(DeathComponent.class);
   }
 
   /** Sets up all ECS systems. */
@@ -125,13 +131,12 @@ public final class GameModel {
   }
 
   /** Set the input to try to descend the next update. */
-  public void descendInput() {
-    descendInput = true;
+  public void playerAction() {
+    playerActionInput = true;
   }
 
-  // TODO: Remove this, was only for testing
-  public void hurtPlayer() {
-    player.hurtPlayer();
+  public void playerSwapHotbar() {
+    player.getComponent(InventoryComponent.class).swapSlots(player, eventBus);
   }
 
   /**
@@ -163,7 +168,7 @@ public final class GameModel {
     player.update(movementInput, deltaTime);
 
     if (pointerDownInput) {
-      player.shoot(pointerPositionInput);
+      player.usePrimary(pointerPositionInput);
     }
 
     if (dashInput) {
@@ -171,13 +176,9 @@ public final class GameModel {
       player.dash(movementInput);
     }
 
-    if (descendInput) {
-      descendInput = false;
-
-      if (player.descendPlayer()) {
-        sendCreateVisualEvent();
-        player.positionPlayerInDescent(WorldManager.getInstance().getCurrentLayer());
-      }
+    if (playerActionInput) {
+      playerActionInput = false;
+      player.action(eventBus);
     }
   }
 
