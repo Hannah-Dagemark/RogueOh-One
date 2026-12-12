@@ -6,9 +6,9 @@ import com.badlogic.gdx.audio.Sound;
 import com.roo.rogueyard.Assets;
 import com.roo.rogueyard.shared.game.GameModel;
 import com.roo.rogueyard.shared.game.event.GameEventBus;
-import com.roo.rogueyard.shared.game.event.KillSoundEvent;
-import com.roo.rogueyard.shared.game.event.PlayMusicEvent;
-import com.roo.rogueyard.shared.game.event.PlaySoundEvent;
+import com.roo.rogueyard.shared.game.event.events.KillSoundEvent;
+import com.roo.rogueyard.shared.game.event.events.PlayMusicEvent;
+import com.roo.rogueyard.shared.game.event.events.PlaySoundEvent;
 import java.util.HashMap;
 import java.util.Map;
 

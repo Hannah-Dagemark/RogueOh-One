@@ -10,15 +10,18 @@ import com.roo.rogueyard.shared.game.combat.AllegianceComponent;
 import com.roo.rogueyard.shared.game.combat.AllegianceType;
 import com.roo.rogueyard.shared.game.combat.CollisionMask;
 import com.roo.rogueyard.shared.game.combat.CollisionMask.CategoryBits;
+import com.roo.rogueyard.shared.game.combat.DeathComponent;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
 import com.roo.rogueyard.shared.game.combat.damage.DamageTypes;
+import com.roo.rogueyard.shared.game.item.items.Rifle;
 import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourComponent;
 import com.roo.rogueyard.shared.game.physics.BodyBlueprint;
 import com.roo.rogueyard.shared.game.physics.PhysicsBodyComponent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.visual.VisualComponent;
 import com.roo.rogueyard.shared.game.visual.VisualType;
+import com.roo.rogueyard.shared.game.world.WorldManager;
 
 /**
  * Generic enemy Npc factory, which produces an enemy somewhere in the middle of the screen ( when
@@ -43,6 +46,13 @@ public class EnemyNpcFactory implements NpcFactory {
     enemy.addComponent(new TrackingBehaviourComponent(200));
     enemy.addComponent(new VisualComponent(VisualType.ENEMY, true));
     enemy.addComponent(new AllegianceComponent(AllegianceType.HOSTILE));
+    enemy.addComponent(
+        new DeathComponent(() -> {
+          WorldManager.getInstance()
+              .getCurrentLayer()
+              .dropItemOntoLayer(
+                  new Rifle(), enemy.getComponent(TransformComponent.class).position);
+        }));
     return enemy;
   }
 

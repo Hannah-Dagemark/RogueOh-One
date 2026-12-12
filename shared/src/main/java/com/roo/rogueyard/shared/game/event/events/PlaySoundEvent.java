@@ -1,9 +1,10 @@
 /* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
-package com.roo.rogueyard.shared.game.event;
+package com.roo.rogueyard.shared.game.event.events;
 
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.game.asset.AssetSource;
 import com.roo.rogueyard.shared.game.asset.AssetSourceComponent;
+import com.roo.rogueyard.shared.game.event.GameEvent;
 import com.roo.rogueyard.shared.game.sound.SoundCue;
 
 /** Represents the event that a sound needs to be played. */

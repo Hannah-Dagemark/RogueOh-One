@@ -5,6 +5,7 @@ import com.roo.rogueyard.shared.engine.HasStaticState;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointEntity;
+import java.util.Set;
 
 /**
  * The Manager which handles the playable world. This is the main interface to use when referencing
@@ -46,7 +47,7 @@ public final class WorldManager implements HasStaticState {
 
   /** Initialise the currently generated map */
   public void initializeMap() {
-    currentMap.getCurrentLayer().activateLayer();
+    currentMap.getCurrentLayer().activateLayer(currentMap);
   }
 
   /** Clear current map, and generate a new one with increased layer amount */
@@ -109,5 +110,9 @@ public final class WorldManager implements HasStaticState {
    */
   public int getCurrentMapSize() {
     return currentMapSize;
+  }
+
+  public Set<Entity> getCurrentDroppedItems() {
+    return currentMap.getCurrentLayer().getItems();
   }
 }

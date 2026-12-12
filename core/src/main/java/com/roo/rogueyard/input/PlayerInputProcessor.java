@@ -10,7 +10,7 @@ import com.roo.rogueyard.shared.game.GameModel;
 
 /**
  * Processor for the Player class. Used for movement and combat input. Should be lowest in input
- * multiplexor, as user input to player character should take the least precedent.
+ * multiplexer, as user input to player character should take the least precedent.
  */
 public class PlayerInputProcessor extends InputAdapter {
   private static final Vector2 leftVector = new Vector2(-1f, 0);
@@ -23,8 +23,8 @@ public class PlayerInputProcessor extends InputAdapter {
   private static final int upKey = Input.Keys.W;
   private static final int downKey = Input.Keys.S;
   private static final int dashKey = Input.Keys.SHIFT_LEFT;
-  private static final int hurtKey = Input.Keys.H;
-  private static final int descendKey = Input.Keys.E;
+  private static final int actionKey = Input.Keys.E;
+  private static final int swapHotbarKey = Input.Keys.TAB;
 
   private final GameModel gameModel;
   private final OrthographicCamera camera;
@@ -85,12 +85,12 @@ public class PlayerInputProcessor extends InputAdapter {
         gameModel.dashInput();
         yield true;
       }
-      case hurtKey -> {
-        gameModel.hurtPlayer();
+      case actionKey -> {
+        gameModel.playerAction();
         yield true;
       }
-      case descendKey -> {
-        gameModel.descendInput();
+      case swapHotbarKey -> {
+        gameModel.playerSwapHotbar();
         yield true;
       }
       default -> false;
