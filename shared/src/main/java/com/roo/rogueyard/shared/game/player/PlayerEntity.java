@@ -105,9 +105,7 @@ public class PlayerEntity extends Entity {
   }
 
   private float distanceToPlayer(Vector2 position) {
-    return new Vector2(position)
-        .sub(this.getComponent(TransformComponent.class).position)
-        .len();
+    return new Vector2(position).sub(this.getComponent(TransformComponent.class).position).len();
   }
 
   public Entity getClosestEntity(Set<Entity> entitySet, Vector2 positionToApproximate) {
