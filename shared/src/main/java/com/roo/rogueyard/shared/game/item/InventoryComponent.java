@@ -57,7 +57,8 @@ public class InventoryComponent implements Component {
    * @param entity entity whose Inventory was effected
    */
   public void expendPrimary(Entity entity) {
-    this.primary = null;
+    this.primary = this.secondary;
+    this.secondary = null;
     eventBus.external.publish(new UpdateInventoryEvent(entity, this));
   }
 
