@@ -7,6 +7,7 @@ import com.roo.rogueyard.shared.engine.ecs.EntityManager;
 import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
 import com.roo.rogueyard.shared.game.combat.damage.DamageTypes;
 import com.roo.rogueyard.shared.game.item.InventoryComponent;
+import com.roo.rogueyard.shared.game.combat.BulletComponent;
 import com.roo.rogueyard.shared.game.item.Item;
 import com.roo.rogueyard.shared.game.item.Usable;
 import com.roo.rogueyard.shared.game.physics.BodyBlueprint;
@@ -57,6 +58,7 @@ public class Rock extends Item implements Usable {
                 .build()));
     rockProjectile.addComponent(new BaseDamageComponent(new DamageTypes(0, 0, 50f, 0, 0)));
     rockProjectile.addComponent(new VisualComponent(VisualType.BULLET));
+    rockProjectile.addComponent(new BulletComponent());
 
     usedByEntity.getComponent(InventoryComponent.class).expendPrimary(usedByEntity);
     return true;

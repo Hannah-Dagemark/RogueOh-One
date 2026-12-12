@@ -178,13 +178,7 @@ public final class GameModel {
 
     if (playerActionInput) {
       playerActionInput = false;
-
-      if (player.descendPlayer()) {
-        sendCreateVisualEvent();
-        player.positionPlayerInDescent(WorldManager.getInstance().getCurrentLayer());
-      } else {
-        player.action(eventBus);
-      }
+      player.action(eventBus);
     }
   }
 

@@ -5,6 +5,7 @@ import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
+import com.roo.rogueyard.shared.game.event.events.CreateVisualLayerEvent;
 import com.roo.rogueyard.shared.game.item.InventoryComponent;
 import com.roo.rogueyard.shared.game.item.Item;
 import com.roo.rogueyard.shared.game.item.Usable;
@@ -57,20 +58,6 @@ public class PlayerEntity extends Entity {
     movement.dash(movementInput);
   }
 
-  public boolean descendPlayer() {
-    DescendPointEntity[] descendPoints = WorldManager.getInstance().getCurrentLayerDescendPoints();
-    for (DescendPointEntity descendPoint : descendPoints) {
-      Vector2 playerPosition = this.getComponent(TransformComponent.class).position;
-      Vector2 descendPointPosition = descendPoint.getComponent(TransformComponent.class).position;
-      float distance = new Vector2(descendPointPosition).sub(playerPosition).len();
-      if (distance < descendRange) {
-        descendPoint.map.descendLayer();
-        return true;
-      }
-    }
-    return false;
-  }
-
   /**
    * Method called when the player user has inputted an "action" keypress. This checks relevant user
    * items and surroundings for the ability to perform an action, such as using an ability.
@@ -79,21 +66,89 @@ public class PlayerEntity extends Entity {
    *     interacted-with surroundings.
    */
   public void action(CompositeEventBus eventBus) {
-    Set<Entity> itemEntities = WorldManager.getInstance().getCurrentDroppedItems();
-    for (Entity itemEntity : itemEntities) {
-      Vector2 itemPosition = itemEntity.getComponent(TransformComponent.class).position;
-      Vector2 playerPosition = this.getComponent(TransformComponent.class).position;
-      float distance = new Vector2(itemPosition).sub(playerPosition).len();
-      if (distance < pickupRange) {
-        Item item = WorldManager.getInstance().getCurrentLayer().pickUpItemEntity(itemEntity);
+    Entity closestItemEntity = getClosestValidItemEntity();
+    DescendPointEntity closestDescendPointEntity = getClosestValidDescendPoint();
+
+    if (closestItemEntity != null) {
+      if (closestDescendPointEntity == null
+          || distanceToPlayer(closestItemEntity.getComponent(TransformComponent.class).position)
+              < distanceToPlayer(
+                  closestDescendPointEntity.getComponent(TransformComponent.class).position)) {
+        Item item =
+            WorldManager.getInstance().getCurrentLayer().pickUpItemEntity(closestItemEntity);
         this.getComponent(InventoryComponent.class).addItem(this, item, eventBus);
-        return;
+      } else {
+        descendPlayer(closestDescendPointEntity, eventBus);
+      }
+    } else {
+      if (closestDescendPointEntity != null) {
+        descendPlayer(closestDescendPointEntity, eventBus);
       }
     }
   }
 
+  public DescendPointEntity getClosestValidDescendPoint() {
+    DescendPointEntity[] descendPoints = WorldManager.getInstance().getCurrentLayerDescendPoints();
+    Set<Entity> descendPointEntitySet = Set.of(descendPoints);
+    return (DescendPointEntity)
+        getClosestEntity(
+            descendPointEntitySet,
+            this.getComponent(TransformComponent.class).position,
+            descendRange);
+  }
+
+  public Entity getClosestValidItemEntity() {
+    return getClosestEntity(
+        WorldManager.getInstance().getCurrentDroppedItems(),
+        this.getComponent(TransformComponent.class).position,
+        pickupRange);
+  }
+
+  private float distanceToPlayer(Vector2 position) {
+    return new Vector2(position)
+        .sub(this.getComponent(TransformComponent.class).position)
+        .len();
+  }
+
+  public Entity getClosestEntity(Set<Entity> entitySet, Vector2 positionToApproximate) {
+    return getClosestEntity(entitySet, positionToApproximate, 100000);
+  }
+
+  public Entity getClosestEntity(
+      Set<Entity> entitySet, Vector2 positionToApproximate, float maximumDistance) {
+    Vector2 closestEntityPosition = null;
+    Entity closestEntity = null;
+
+    for (Entity entity : entitySet) {
+      Vector2 entityPosition = entity.getComponent(TransformComponent.class).position;
+      float distance = new Vector2(entityPosition).sub(positionToApproximate).len();
+
+      if (distance < maximumDistance) {
+
+        if (closestEntityPosition != null) {
+          float closestEntityDistance =
+              new Vector2(closestEntityPosition).sub(positionToApproximate).len();
+          if (distance < closestEntityDistance) {
+            closestEntityPosition = entityPosition;
+            closestEntity = entity;
+          }
+        } else {
+          closestEntityPosition = entityPosition;
+          closestEntity = entity;
+        }
+      }
+    }
+    return closestEntity;
+  }
+
+  private void descendPlayer(DescendPointEntity descendPointEntity, CompositeEventBus eventBus) {
+    descendPointEntity.map.descendLayer();
+    eventBus.external.publish(
+        new CreateVisualLayerEvent(WorldManager.getInstance().getCurrentLayer()));
+    positionPlayerInDescent(WorldManager.getInstance().getCurrentLayer());
+  }
+
   public void positionPlayerInDescent(WalkableLayer layer) {
-    System.out.println("Generating player in descend");
     Vector2 playerPosition = this.getComponent(PhysicsBodyComponent.class).body.getPosition();
     if (playerPosition != null) {
       Vector2 availablePosition = layer.getPositionWithSpace(50);
