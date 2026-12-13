@@ -2,19 +2,27 @@
 package com.roo.rogueyard.render.element.elements;
 
 /* (C)2026 */
+
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Shape2D;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.scenes.scene2d.ui.Stack;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.Value;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.roo.rogueyard.Assets;
-import com.roo.rogueyard.render.element.GameRenderableElement;
 import com.roo.rogueyard.screens.GameControllerScreen;
 import com.roo.rogueyard.shared.game.event.CreateAmmoEvent;
-import com.roo.rogueyard.shared.game.event.UpdateAmmoEvent;
+import com.roo.rogueyard.shared.game.event.events.UpdateAmmoEvent;
 import com.roo.rogueyard.shared.game.item.Ammo;
 import com.roo.rogueyard.shared.game.player.PlayerEntity;
+import com.roo.rogueyard.shared.game.visual.VisualType;
+
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -23,28 +31,40 @@ import java.util.function.Consumer;
  * Element on the HUD which displays the player's health. Listens to health update events, updating
  * itself based on the health change if the event belongs to the player entity.
  */
-public class AmmoStockpileElement extends GameRenderableElement {
+public class AmmoCountTable extends Table {
+
+  private static final Map<VisualType, String> shellIcons =
+    new HashMap<>() {
+      {
+        put(VisualType.SHOTGUN_SHELL, "items/shotgun-shell.png");
+      }
+    };
+
   private static Map<Class<? extends Ammo>, TextureRegion> spriteMap = new HashMap<>();
   private static Class<? extends Ammo> currentAmmoType;
   private static final Vector2 scale = new Vector2(4, 4);
   private static Sprite sprite;
   private static int ammoAmount;
+  private ArrayList<Table> ammoUnitTables;
 
   private static final Consumer<UpdateAmmoEvent> updateAmmoListener =
-      AmmoStockpileElement::onUpdateAmmoEvent;
+      AmmoCountTable::onUpdateAmmoEvent;
   private static final Consumer<CreateAmmoEvent> createAmmoListener =
-      AmmoStockpileElement::onCreateAmmoEvent;
+      AmmoCountTable::onCreateAmmoEvent;
 
-  public AmmoStockpileElement(GameControllerScreen gameControllerScreen, Vector2 position) {
-    super(gameControllerScreen, UpdateAmmoEvent.class, updateAmmoListener);
-    super.subscribeToModelEvent(gameControllerScreen, CreateAmmoEvent.class, createAmmoListener);
+  public AmmoCountTable() {
     ammoAmount = 0;
     sprite = new Sprite(Assets.getTexture("items/shotgun-shell.png"));
-    sprite.setPosition(position.x - sprite.getWidth() / 2, position.y - sprite.getHeight() / 2);
-    sprite.setScale(scale.x, scale.y);
+
+    Stack ammoCountStack = new Stack();
+    this.add(ammoCountStack).grow().center();
   }
 
-  @Override
+  public void addSubscribers(GameControllerScreen gameControllerScreen) {
+    gameControllerScreen.subscribeToModelEvent(UpdateAmmoEvent.class, updateAmmoListener);
+    gameControllerScreen.subscribeToModelEvent(CreateAmmoEvent.class, createAmmoListener);
+  }
+
   public void draw(SpriteBatch batch) {
     for (int i = 0; i < ammoAmount; i++) {
       Sprite ammoIterative = new Sprite(sprite);
@@ -53,24 +73,20 @@ public class AmmoStockpileElement extends GameRenderableElement {
     }
   }
 
-  @Override
   public void updateRelativeSize(int width, int height) {
     float spriteY = sprite.getY();
     sprite.setY(spriteY + height);
   }
 
-  @Override
   public Vector2 getPosition() {
     return new Vector2(sprite.getX(), sprite.getY());
   }
 
-  @Override
   public Vector2 getSize() {
     return new Vector2(
         sprite.getHeight() * sprite.getScaleX(), sprite.getWidth() * sprite.getScaleY());
   }
 
-  @Override
   public Shape2D getHitbox() {
     return new Rectangle(
         sprite.getX() - sprite.getWidth() / 2,
@@ -87,12 +103,15 @@ public class AmmoStockpileElement extends GameRenderableElement {
    */
   private static void onUpdateAmmoEvent(UpdateAmmoEvent event) {
     System.out.println("Updating ammo" + event);
+    /*
     if (event.entity().getClass() == PlayerEntity.class) {
       ammoAmount = event.ammoCount();
+
       if (event.ammoType() != currentAmmoType) {
         selectSpriteOnMap(event.ammoType());
       }
     }
+     */
   }
 
   private static void onCreateAmmoEvent(CreateAmmoEvent event) {

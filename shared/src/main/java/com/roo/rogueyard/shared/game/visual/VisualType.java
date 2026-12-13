@@ -12,4 +12,5 @@ public enum VisualType {
   BULLET, // NOTE: Placeholder
   ROCK,
   RIFLE,
+  SHOTGUN_SHELL,
 }

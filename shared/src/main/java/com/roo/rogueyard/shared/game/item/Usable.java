@@ -9,5 +9,5 @@ import com.roo.rogueyard.shared.engine.ecs.Entity;
  * used at.
  */
 public interface Usable {
-  public boolean use(Entity usedByEntity, Vector2 usedDirectionPosition);
+  boolean use(Entity usedByEntity, Vector2 usedDirectionPosition);
 }

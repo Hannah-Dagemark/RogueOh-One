@@ -8,9 +8,12 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.roo.rogueyard.render.element.GameRenderableElement;
+import com.roo.rogueyard.render.element.elements.AmmoCountTable;
 import com.roo.rogueyard.render.element.elements.HealthBarTable;
 import com.roo.rogueyard.render.element.elements.InventoryTable;
 import com.roo.rogueyard.screens.GameControllerScreen;
+import com.roo.rogueyard.shared.game.item.Ammo;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,6 +29,7 @@ public class UIView implements View {
   private final Table uiTable;
   private InventoryTable inventoryTable;
   private HealthBarTable healthBarTable;
+  private AmmoCountTable ammoCountTable;
   private final Viewport uiViewport;
 
   private final List<GameRenderableElement> renderableElementsHover = new ArrayList<>();
@@ -55,6 +59,7 @@ public class UIView implements View {
   public void addSubscribers(GameControllerScreen gameController) {
     this.healthBarTable.addSubscribers(gameController);
     this.inventoryTable.addSubscribers(gameController);
+    this.ammoCountTable.addSubscribers(gameController);
   }
 
   @Override
@@ -91,7 +96,9 @@ public class UIView implements View {
   private void setupUIElements() {
     this.inventoryTable = new InventoryTable();
     this.healthBarTable = new HealthBarTable();
+    this.ammoCountTable = new AmmoCountTable();
 
+    uiTable.add(ammoCountTable).expand().top().right().minSize(128,128);
     uiTable.add(healthBarTable).expand().top().left().minSize(128, 128);
     uiTable.add(inventoryTable).expand().bottom().right().minSize(128, 128);
   }

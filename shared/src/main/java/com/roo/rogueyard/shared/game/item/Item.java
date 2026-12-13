@@ -26,4 +26,6 @@ public abstract class Item {
    *     or index text.
    */
   public abstract String getItemDescription();
+
+  public abstract InventoryType getInventoryType();
 }
