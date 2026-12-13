@@ -7,8 +7,8 @@ import com.roo.rogueyard.shared.engine.ecs.ComponentRemovedListener;
 import com.roo.rogueyard.shared.engine.ecs.ECSSystemSingle;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
-import com.roo.rogueyard.shared.game.event.CreateVisualEntityEvent;
-import com.roo.rogueyard.shared.game.event.DestroyVisualEntityEvent;
+import com.roo.rogueyard.shared.game.event.events.CreateVisualEntityEvent;
+import com.roo.rogueyard.shared.game.event.events.DestroyVisualEntityEvent;
 
 /** Handles sending events to the GameView whenever a VisualComponent is added. */
 public class VisualSystem extends ECSSystemSingle<VisualComponent>
