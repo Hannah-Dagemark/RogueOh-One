@@ -2,8 +2,6 @@
 package com.roo.rogueyard.shared.game.item.items;
 
 import com.roo.rogueyard.shared.game.item.Ammo;
-import com.roo.rogueyard.shared.game.item.InventoryType;
-import com.roo.rogueyard.shared.game.item.Item;
 import com.roo.rogueyard.shared.game.visual.VisualType;
 
 public class ShotgunShell extends Ammo {

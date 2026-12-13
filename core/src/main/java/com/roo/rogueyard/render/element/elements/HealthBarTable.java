@@ -7,6 +7,7 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.Value;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.roo.rogueyard.Assets;
 import com.roo.rogueyard.screens.GameControllerScreen;
@@ -36,12 +37,11 @@ public class HealthBarTable extends Table {
     labelStyle.font = Assets.getFont("inter.ttf", Assets.FontSize.MEDIUM);
     labelStyle.fontColor = Color.BLACK;
 
-    hitpointLabel =
-        new Label("Health currently at %s out of %s".formatted(health, maxHealth), labelStyle);
+    hitpointLabel = new Label("%s / %s".formatted(health, maxHealth), labelStyle);
 
-    this.add(healthBarImage).minSize(64, 64).prefSize(128, 128);
+    this.add(healthBarImage).size(Value.percentWidth(1f, this), Value.percentHeight(0.5f, this));
     this.row();
-    this.add(hitpointLabel);
+    this.add(hitpointLabel).width(Value.percentWidth(1f, this)).center();
   }
 
   public void addSubscribers(GameControllerScreen gameControllerScreen) {
@@ -52,7 +52,7 @@ public class HealthBarTable extends Table {
     if (event.entity().getClass() == PlayerEntity.class) {
       health = event.healthComponent().health;
       maxHealth = event.healthComponent().maxHealth;
-      hitpointLabel.setText("Health currently at %s out of %s".formatted(health, maxHealth));
+      hitpointLabel.setText("%s / %s".formatted(health, maxHealth));
       float healthFactor = health / maxHealth;
       Vector2 spriteRegion;
       if (healthFactor > 0.9) {

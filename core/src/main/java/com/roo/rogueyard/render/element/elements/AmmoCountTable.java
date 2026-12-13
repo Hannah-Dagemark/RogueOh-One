@@ -9,19 +9,14 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Shape2D;
 import com.badlogic.gdx.math.Vector2;
-import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Stack;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.ui.Value;
-import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.roo.rogueyard.Assets;
 import com.roo.rogueyard.screens.GameControllerScreen;
 import com.roo.rogueyard.shared.game.event.CreateAmmoEvent;
 import com.roo.rogueyard.shared.game.event.events.UpdateAmmoEvent;
 import com.roo.rogueyard.shared.game.item.Ammo;
-import com.roo.rogueyard.shared.game.player.PlayerEntity;
 import com.roo.rogueyard.shared.game.visual.VisualType;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -34,11 +29,11 @@ import java.util.function.Consumer;
 public class AmmoCountTable extends Table {
 
   private static final Map<VisualType, String> shellIcons =
-    new HashMap<>() {
-      {
-        put(VisualType.SHOTGUN_SHELL, "items/shotgun-shell.png");
-      }
-    };
+      new HashMap<>() {
+        {
+          put(VisualType.SHOTGUN_SHELL, "items/shotgun-shell.png");
+        }
+      };
 
   private static Map<Class<? extends Ammo>, TextureRegion> spriteMap = new HashMap<>();
   private static Class<? extends Ammo> currentAmmoType;

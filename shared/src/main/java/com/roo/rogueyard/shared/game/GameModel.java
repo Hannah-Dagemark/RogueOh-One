@@ -18,13 +18,13 @@ import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
 import com.roo.rogueyard.shared.game.combat.weapon.WeaponComponent;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
 import com.roo.rogueyard.shared.game.event.GameEventBus;
-import com.roo.rogueyard.shared.game.event.events.UpdateAmmoEvent;
 import com.roo.rogueyard.shared.game.event.events.CreateVisualLayerEvent;
 import com.roo.rogueyard.shared.game.event.events.GameOverEvent;
 import com.roo.rogueyard.shared.game.event.events.PlayMusicEvent;
+import com.roo.rogueyard.shared.game.event.events.UpdateAmmoEvent;
 import com.roo.rogueyard.shared.game.event.events.UpdateHealthEvent;
-import com.roo.rogueyard.shared.game.item.items.ShotgunShell;
 import com.roo.rogueyard.shared.game.item.InventoryComponent;
+import com.roo.rogueyard.shared.game.item.items.ShotgunShell;
 import com.roo.rogueyard.shared.game.npc.ecs.HuntBehaviourSystem;
 import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourSystem;
 import com.roo.rogueyard.shared.game.physics.PhysicsSystem;
@@ -117,8 +117,7 @@ public final class GameModel {
   }
 
   private void initItems() {
-    eventBus.external.publish(
-        new UpdateAmmoEvent(player, ShotgunShell.class, temporaryAmmoCount));
+    eventBus.external.publish(new UpdateAmmoEvent(player, ShotgunShell.class, temporaryAmmoCount));
   }
 
   /** Set the input vector that controls which direction the player moves. */

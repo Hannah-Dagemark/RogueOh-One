@@ -1,19 +1,21 @@
 /* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
 package com.roo.rogueyard.views;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Stack;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.Value;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.roo.rogueyard.render.element.GameRenderableElement;
 import com.roo.rogueyard.render.element.elements.AmmoCountTable;
 import com.roo.rogueyard.render.element.elements.HealthBarTable;
 import com.roo.rogueyard.render.element.elements.InventoryTable;
+import com.roo.rogueyard.render.element.elements.PauseButtonTable;
+import com.roo.rogueyard.render.element.elements.PauseMenuTable;
 import com.roo.rogueyard.screens.GameControllerScreen;
-import com.roo.rogueyard.shared.game.item.Ammo;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,26 +28,32 @@ public class UIView implements View {
 
   private final SpriteBatch batch;
   private final Stage gameUIStage;
+  private final Stack uiStack;
   private final Table uiTable;
+  private PauseMenuTable pauseMenuTable;
   private InventoryTable inventoryTable;
   private HealthBarTable healthBarTable;
   private AmmoCountTable ammoCountTable;
+  private PauseButtonTable pauseButtonTable;
   private final Viewport uiViewport;
 
   private final List<GameRenderableElement> renderableElementsHover = new ArrayList<>();
 
-  public UIView(Stage gameUIStage, boolean debugMode) {
-    this.gameUIStage = gameUIStage;
-
-    uiTable = new Table();
-    uiTable.setFillParent(true);
-    gameUIStage.addActor(uiTable);
-    gameUIStage.setDebugAll(debugMode);
-
+  public UIView(Stage gameUIStage, boolean debugMode, Vector2 defaultViewportSize) {
     batch = new SpriteBatch();
 
     uiViewport = new ScreenViewport();
-    uiViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
+
+    this.uiStack = new Stack();
+    uiStack.setFillParent(true);
+
+    uiTable = new Table();
+    uiStack.add(uiTable);
+
+    this.gameUIStage = gameUIStage;
+    gameUIStage.setViewport(uiViewport);
+    gameUIStage.addActor(uiStack);
+    gameUIStage.setDebugAll(debugMode);
 
     setupUIElements();
   }
@@ -60,11 +68,13 @@ public class UIView implements View {
     this.healthBarTable.addSubscribers(gameController);
     this.inventoryTable.addSubscribers(gameController);
     this.ammoCountTable.addSubscribers(gameController);
+    this.pauseButtonTable.addSubscribers(gameController);
+    this.pauseMenuTable.addSubscribers(gameController);
   }
 
   @Override
   public void resize(int width, int height) {
-    uiViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
+    uiViewport.update(width, height, true);
   }
 
   @Override
@@ -88,6 +98,14 @@ public class UIView implements View {
     gameUIStage.draw();
   }
 
+  public void pause() {
+    uiStack.addActorBefore(uiTable, pauseMenuTable);
+  }
+
+  public void unPause() {
+    uiStack.removeActor(pauseMenuTable);
+  }
+
   /**
    * Function ran at the end of the constructor to initialise the various sub-tables composing the
    * different UI elements. Add any new desired UI elements here. To be able to add subscribers,
@@ -97,9 +115,31 @@ public class UIView implements View {
     this.inventoryTable = new InventoryTable();
     this.healthBarTable = new HealthBarTable();
     this.ammoCountTable = new AmmoCountTable();
+    this.pauseButtonTable = new PauseButtonTable();
+    this.pauseMenuTable = new PauseMenuTable();
 
-    uiTable.add(ammoCountTable).expand().top().right().minSize(128,128);
-    uiTable.add(healthBarTable).expand().top().left().minSize(128, 128);
-    uiTable.add(inventoryTable).expand().bottom().right().minSize(128, 128);
+    uiTable
+        .add(healthBarTable)
+        .size(Value.percentWidth(0.07f, uiTable), Value.percentWidth(0.14f, uiTable))
+        .top()
+        .left();
+    uiTable
+        .add(pauseButtonTable)
+        .size(Value.percentWidth(0.06f, uiTable), Value.percentWidth(0.06f, uiTable))
+        .top()
+        .right();
+    uiTable.row();
+    uiTable
+        .add(ammoCountTable)
+        .size(Value.percentWidth(0.12f, uiTable), Value.percentWidth(0.12f, uiTable))
+        .expand()
+        .top()
+        .right();
+    uiTable
+        .add(inventoryTable)
+        .size(Value.percentWidth(0.12f, uiTable), Value.percentWidth(0.12f, uiTable))
+        .expand()
+        .bottom()
+        .right();
   }
 }
