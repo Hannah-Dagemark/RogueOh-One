@@ -1,7 +1,7 @@
+/* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
 package com.roo.rogueyard.render.element.elements;
 
 /* (C)2026 */
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -13,11 +13,8 @@ import com.roo.rogueyard.render.element.GameRenderableElement;
 import com.roo.rogueyard.screens.GameControllerScreen;
 import com.roo.rogueyard.shared.game.event.CreateAmmoEvent;
 import com.roo.rogueyard.shared.game.event.UpdateAmmoEvent;
-import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
 import com.roo.rogueyard.shared.game.item.Ammo;
 import com.roo.rogueyard.shared.game.player.PlayerEntity;
-
-import javax.management.modelmbean.InvalidTargetObjectTypeException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -34,9 +31,9 @@ public class AmmoStockpileElement extends GameRenderableElement {
   private static int ammoAmount;
 
   private static final Consumer<UpdateAmmoEvent> updateAmmoListener =
-    AmmoStockpileElement::onUpdateAmmoEvent;
+      AmmoStockpileElement::onUpdateAmmoEvent;
   private static final Consumer<CreateAmmoEvent> createAmmoListener =
-    AmmoStockpileElement::onCreateAmmoEvent;
+      AmmoStockpileElement::onCreateAmmoEvent;
 
   public AmmoStockpileElement(GameControllerScreen gameControllerScreen, Vector2 position) {
     super(gameControllerScreen, UpdateAmmoEvent.class, updateAmmoListener);
@@ -51,7 +48,7 @@ public class AmmoStockpileElement extends GameRenderableElement {
   public void draw(SpriteBatch batch) {
     for (int i = 0; i < ammoAmount; i++) {
       Sprite ammoIterative = new Sprite(sprite);
-      ammoIterative.setX(sprite.getX() - i*(10+sprite.getWidth()));
+      ammoIterative.setX(sprite.getX() - i * (10 + sprite.getWidth()));
       ammoIterative.draw(batch);
     }
   }
@@ -70,16 +67,16 @@ public class AmmoStockpileElement extends GameRenderableElement {
   @Override
   public Vector2 getSize() {
     return new Vector2(
-      sprite.getHeight() * sprite.getScaleX(), sprite.getWidth() * sprite.getScaleY());
+        sprite.getHeight() * sprite.getScaleX(), sprite.getWidth() * sprite.getScaleY());
   }
 
   @Override
   public Shape2D getHitbox() {
     return new Rectangle(
-      sprite.getX() - sprite.getWidth() / 2,
-      sprite.getY() - sprite.getWidth(),
-      getSize().x / 2,
-      getSize().y);
+        sprite.getX() - sprite.getWidth() / 2,
+        sprite.getY() - sprite.getWidth(),
+        getSize().x / 2,
+        getSize().y);
   }
 
   /**

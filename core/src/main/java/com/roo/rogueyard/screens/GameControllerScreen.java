@@ -10,7 +10,6 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.roo.rogueyard.CameraController;
 import com.roo.rogueyard.audio.SoundManager;
 import com.roo.rogueyard.input.PlayerInputProcessor;
-import com.roo.rogueyard.render.element.elements.AmmoStockpileElement;
 import com.roo.rogueyard.shared.game.GameModel;
 import com.roo.rogueyard.shared.game.event.GameEvent;
 import com.roo.rogueyard.shared.game.event.events.CreateVisualEntityEvent;
