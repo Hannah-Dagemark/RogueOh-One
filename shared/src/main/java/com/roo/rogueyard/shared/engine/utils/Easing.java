@@ -1,3 +1,4 @@
+/* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
 package com.roo.rogueyard.shared.engine.utils;
 
 /**
@@ -27,8 +28,8 @@ public interface Easing {
   }
 
   /**
-   * Takes an Easing and inverts the time. This makes an easeInOut curve that previously went slow -> fast -> slow
-   * now go fast -> slow -> fast.
+   * Takes an Easing and inverts the time. This makes an easeInOut curve that previously went slow
+   * -> fast -> slow now go fast -> slow -> fast.
    *
    * @param easing The original easing.
    * @return The time inverted easing.
