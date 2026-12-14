@@ -51,9 +51,8 @@ public final class GameRenderableFactory {
     return new GameRenderableEntity(sprite, entity);
   }
 
-  // NOTE: Placeholder
   private GameRenderable createBullet(VisualComponent visual, Entity entity) {
-    var sprite = new Sprite(Assets.getTexture("placeholder-bullet.png"));
+    var sprite = new Sprite(Assets.getTexture("bullet.png"));
     return new GameRenderableEntity(sprite, entity);
   }
 }
