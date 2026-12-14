@@ -29,7 +29,7 @@ import com.roo.rogueyard.shared.game.world.WorldManager;
  * and template for expansion. Maybe a good future superclass to unify 'enemy' functionality and
  * structuring.
  */
-public class EnemyNpcFactory implements NpcFactory {
+public class BulkerNpcFactory implements NpcFactory {
   private static final float radius = 3f;
   private static final float linearDamping = 1f;
   private static final float density = 3f;
@@ -40,7 +40,7 @@ public class EnemyNpcFactory implements NpcFactory {
     Entity enemy = EntityManager.getInstance().createEntity();
     enemy.addComponent(new TransformComponent(position, scale, 0f));
     enemy.addComponent(new PhysicsBodyComponent(bodyBlueprint()));
-    enemy.addComponent(new AssetSourceComponent(AssetSource.GOOBER));
+    enemy.addComponent(new AssetSourceComponent(AssetSource.BULKER));
     enemy.addComponent(new HealthComponent(100));
     enemy.addComponent(new BaseDamageComponent(new DamageTypes(0, 15, 0, 0, 0)));
     enemy.addComponent(new TrackingBehaviourComponent(200));
