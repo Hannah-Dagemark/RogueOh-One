@@ -6,17 +6,14 @@ import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.roo.rogueyard.render.MapTexturing.BandedWallStyle;
 import com.roo.rogueyard.render.MapTexturing.SandstoneWallStyle;
 import com.roo.rogueyard.render.MapTexturing.WallStyle;
-
-// TODO: textures
 
 /** A renderable Map */
 public class GameRenderableLayer implements GameRenderable {
 
-  private static Color WALL_COLOR = new Color(0x33272AFF);
-  private static Color GROUND_COLOR = new Color(0xbda499FF);
+  private static Color WALL_COLOR = new Color(0x4f342fFF);
+  private static Color GROUND_COLOR = new Color(0xb28b78FF);
 
   private final int[][] layerLayout;
   private final float layerSpriteScale;
@@ -32,7 +29,7 @@ public class GameRenderableLayer implements GameRenderable {
   /**
    * Creates a GameRenderableMap with the given map layout and scale.
    *
-   * @param layerLayout      The layer layout.
+   * @param layerLayout The layer layout.
    * @param layerSpriteScale The scale applied to the generated sprite.
    */
   public GameRenderableLayer(int[][] layerLayout, float layerSpriteScale) {
@@ -106,7 +103,7 @@ public class GameRenderableLayer implements GameRenderable {
   }
 
   private void updateSprites() {
-    Sprite[] sprites = { groundSprite, wallSprite, wallOverlaySprite };
+    Sprite[] sprites = {groundSprite, wallSprite, wallOverlaySprite};
 
     for (Sprite sprite : sprites) {
       sprite.setOrigin(sprite.getWidth() / 2f, sprite.getHeight() / 2f);
@@ -114,7 +111,8 @@ public class GameRenderableLayer implements GameRenderable {
       sprite.setScale(layerSpriteScale);
 
       sprite.setPosition(
-          -sprite.getWidth() / 2f, -sprite.getHeight() / 2f + wallStyle.getWallHeightPx() * layerSpriteScale);
+          -sprite.getWidth() / 2f,
+          -sprite.getHeight() / 2f + wallStyle.getWallHeightPx() * layerSpriteScale);
     }
   }
 
