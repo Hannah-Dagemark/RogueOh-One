@@ -10,8 +10,7 @@ import com.roo.rogueyard.shared.game.visual.VisualComponent;
 import com.roo.rogueyard.views.GameView;
 
 /**
- * Holds a sprite thats represents an entity. It keeps the sprite up to date
- * according to the entity
+ * Holds a sprite thats represents an entity. It keeps the sprite up to date according to the entity
  * position, scale and so on.
  */
 class GameRenderableEntity implements GameRenderable {

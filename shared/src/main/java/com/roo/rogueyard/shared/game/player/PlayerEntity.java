@@ -17,14 +17,10 @@ import com.roo.rogueyard.shared.game.world.entities.DescendPointEntity;
 import java.util.Set;
 
 /**
- * Core Player variant of the Entity class. This class holds the functionality
- * unique to player
- * characters, currently being controlled by users. It is a subclass of the
- * Entity class, making it
- * able to interface with the ECS system. This class should however only hold
- * non-ECS functionality,
- * as ECS functions should be left to systems and components, which are attached
- * in runtime using a
+ * Core Player variant of the Entity class. This class holds the functionality unique to player
+ * characters, currently being controlled by users. It is a subclass of the Entity class, making it
+ * able to interface with the ECS system. This class should however only hold non-ECS functionality,
+ * as ECS functions should be left to systems and components, which are attached in runtime using a
  * factory / wrapper.
  */
 public class PlayerEntity extends Entity {
@@ -38,15 +34,16 @@ public class PlayerEntity extends Entity {
 
   /** Call when all starting components have been added to the player. */
   public void setup() {
-    movement = new PlayerMovement(
-        getComponent(PhysicsBodyComponent.class).body, getComponent(HealthComponent.class));
+    movement =
+        new PlayerMovement(
+            getComponent(PhysicsBodyComponent.class).body, getComponent(HealthComponent.class));
   }
 
   /**
    * Update the player.
    *
    * @param movementInput The normalized input vector to accelerate according to.
-   * @param deltaTime     The time since last update.
+   * @param deltaTime The time since last update.
    */
   public void update(Vector2 movementInput, float deltaTime) {
     movement.update(movementInput, deltaTime);
@@ -62,14 +59,11 @@ public class PlayerEntity extends Entity {
   }
 
   /**
-   * Method called when the player user has inputted an "action" keypress. This
-   * checks relevant user
-   * items and surroundings for the ability to perform an action, such as using an
-   * ability.
+   * Method called when the player user has inputted an "action" keypress. This checks relevant user
+   * items and surroundings for the ability to perform an action, such as using an ability.
    *
-   * @param eventBus the eventBus to be used in the case of event dispatches from
-   *                 used items or
-   *                 interacted-with surroundings.
+   * @param eventBus the eventBus to be used in the case of event dispatches from used items or
+   *     interacted-with surroundings.
    */
   public void action(CompositeEventBus eventBus) {
     Entity closestItemEntity = getClosestValidItemEntity();
@@ -77,9 +71,11 @@ public class PlayerEntity extends Entity {
 
     if (closestItemEntity != null) {
       if (closestDescendPointEntity == null
-          || distanceToPlayer(closestItemEntity.getComponent(TransformComponent.class).position) < distanceToPlayer(
-              closestDescendPointEntity.getComponent(TransformComponent.class).position)) {
-        Item item = WorldManager.getInstance().getCurrentLayer().pickUpItemEntity(closestItemEntity);
+          || distanceToPlayer(closestItemEntity.getComponent(TransformComponent.class).position)
+              < distanceToPlayer(
+                  closestDescendPointEntity.getComponent(TransformComponent.class).position)) {
+        Item item =
+            WorldManager.getInstance().getCurrentLayer().pickUpItemEntity(closestItemEntity);
         this.getComponent(InventoryComponent.class).addItem(this, item, eventBus);
       } else {
         descendPlayer(closestDescendPointEntity, eventBus);
@@ -94,10 +90,11 @@ public class PlayerEntity extends Entity {
   public DescendPointEntity getClosestValidDescendPoint() {
     DescendPointEntity[] descendPoints = WorldManager.getInstance().getCurrentLayerDescendPoints();
     Set<Entity> descendPointEntitySet = Set.of(descendPoints);
-    return (DescendPointEntity) getClosestEntity(
-        descendPointEntitySet,
-        this.getComponent(TransformComponent.class).position,
-        descendRange);
+    return (DescendPointEntity)
+        getClosestEntity(
+            descendPointEntitySet,
+            this.getComponent(TransformComponent.class).position,
+            descendRange);
   }
 
   public Entity getClosestValidItemEntity() {
@@ -127,7 +124,8 @@ public class PlayerEntity extends Entity {
       if (distance < maximumDistance) {
 
         if (closestEntityPosition != null) {
-          float closestEntityDistance = new Vector2(closestEntityPosition).sub(positionToApproximate).len();
+          float closestEntityDistance =
+              new Vector2(closestEntityPosition).sub(positionToApproximate).len();
           if (distance < closestEntityDistance) {
             closestEntityPosition = entityPosition;
             closestEntity = entity;
@@ -157,14 +155,11 @@ public class PlayerEntity extends Entity {
   }
 
   /**
-   * Method called when the player user inputs a "primary" keypress ( typically
-   * left mouse button /
-   * right trigger ). Any things which may be triggered by a primary click by the
-   * user should go
+   * Method called when the player user inputs a "primary" keypress ( typically left mouse button /
+   * right trigger ). Any things which may be triggered by a primary click by the user should go
    * here.
    *
-   * @param pointerPosition the mouse / joystick pointer Position at the time of
-   *                        the input event
+   * @param pointerPosition the mouse / joystick pointer Position at the time of the input event
    */
   public void usePrimary(Vector2 pointerPosition) {
     if (this.getComponent(InventoryComponent.class).getPrimary() != null) {
