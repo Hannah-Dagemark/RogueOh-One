@@ -38,9 +38,12 @@ public final class Assets {
 
   // which sizes a font should generate
   public enum FontSize { // NOTE: sizes subject to change
+    SMALL_TEN(10),
     SMALL(12),
     MEDIUM(18),
-    BIG(36);
+    MEDIUM_TEN(20),
+    BIG(36),
+    BIG_TEN(40);
 
     private int pxSize;
 
