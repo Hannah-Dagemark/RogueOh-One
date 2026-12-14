@@ -22,7 +22,7 @@ import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.roo.rogueyard.Assets;
-import java.util.Objects;
+import java.util.Random;
 
 /** The main menu screen. */
 public class MainMenuScreen extends BaseScreen {
@@ -30,7 +30,7 @@ public class MainMenuScreen extends BaseScreen {
   private final Stage menuStage;
   private Table menuTable;
   private boolean devMode = false;
-  private int seed = 0;
+  private int seed = new Random().nextInt();
 
   TextureRegion title;
   SpriteBatch batch;
@@ -177,20 +177,16 @@ public class MainMenuScreen extends BaseScreen {
     TextField seedInputField = new TextField("", seedInputStyle);
     seedInputField.setAlignment(Align.center);
     seedInputField.setTextFieldListener((textField, c) -> {
-      if (!Objects.equals(textField.getText(), "")) {
-        try {
-          setSeed(Integer.parseInt(textField.getText()));
-        } catch (NumberFormatException e) {
-          if (seed > 1) {
-            int pos = textField.getCursorPosition();
-            textField.setText(String.valueOf(seed));
-            textField.setCursorPosition(pos - 1);
-          } else {
-            textField.setText("");
-          }
-        }
-      } else {
-        setSeed(0);
+      if (textField.getText().isEmpty()) {
+        return;
+      }
+
+      try {
+        setSeed(Integer.parseInt(textField.getText()));
+      } catch (NumberFormatException e) {
+        StringBuilder textBuilder = new StringBuilder(textField.getText());
+        textBuilder.deleteCharAt(textField.getCursorPosition() - 1);
+        textField.setText(textBuilder.toString());
       }
     });
     return seedInputField;
