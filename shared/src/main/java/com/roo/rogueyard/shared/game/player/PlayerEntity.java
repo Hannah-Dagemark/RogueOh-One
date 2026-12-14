@@ -25,8 +25,8 @@ import java.util.Set;
  */
 public class PlayerEntity extends Entity {
   private PlayerMovement movement;
-  private static final float pickupRange = 15;
-  private static final float descendRange = 15;
+  private static final float pickupRange = 5;
+  private static final float descendRange = 5;
 
   public PlayerEntity(int id) {
     super(id);
