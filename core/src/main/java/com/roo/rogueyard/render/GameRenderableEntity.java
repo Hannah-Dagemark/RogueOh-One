@@ -4,6 +4,7 @@ package com.roo.rogueyard.render;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
+import com.roo.rogueyard.shared.game.physics.PhysicsBodyComponent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.visual.VisualComponent;
 import com.roo.rogueyard.views.GameView;
@@ -17,12 +18,14 @@ class GameRenderableEntity implements GameRenderable {
   private Entity entity;
   private TransformComponent transform;
   private VisualComponent visual;
+  private PhysicsBodyComponent physicsBody;
 
   public GameRenderableEntity(Sprite sprite, Entity entity) {
     this.sprite = sprite;
     this.entity = entity;
     this.transform = entity.getComponent(TransformComponent.class);
     this.visual = entity.getComponent(VisualComponent.class);
+    this.physicsBody = entity.getComponent(PhysicsBodyComponent.class);
   }
 
   @Override
@@ -32,6 +35,14 @@ class GameRenderableEntity implements GameRenderable {
     }
     update();
 
+    if (physicsBody != null) {
+      float vx = physicsBody.body.getLinearVelocity().x;
+      if (vx > 0) {
+        sprite.setFlip(true, false);
+      } else if (vx < 0) {
+        sprite.setFlip(false, false);
+      }
+    }
     sprite.draw(batch);
   }
 
