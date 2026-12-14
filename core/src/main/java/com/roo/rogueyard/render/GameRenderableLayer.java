@@ -21,17 +21,19 @@ public class GameRenderableLayer implements GameRenderable {
   private Sprite wallOverlaySprite;
 
   // temporary hardcoded colors for ground 'n' walls
-  private Color WALL_COLOR = new Color(0x090C08FF);
-  private Color GROUND_COLOR = new Color(0x8A95A5FF);
-  private Color WALL_TEXTURED_COLOR = new Color(0x757083FF);
-  private int WALL_HEIGHT_PX = 15;
+  private static Color WALL_COLOR = new Color(0x33272AFF);
+  private static Color GROUND_COLOR = new Color(0xbda499FF);
+  private static Color WALL_TEXTURED_COLOR = new Color(0x594D4DFF);
+  private static int WALL_HEIGHT_PX = 15;
+  private static int SHADE_COUNT = 8;
 
   /**
    * Creates a GameRenderableMap with the given map layout and scale.
    *
-   * @param layerLayout The layer layout.
+   * @param layerLayout      The layer layout.
    * @param layerSpriteScale The scale applied to the generated sprite.
    */
+
   public GameRenderableLayer(int[][] layerLayout, float layerSpriteScale) {
     this.layerLayout = layerLayout;
     this.layerSpriteScale = layerSpriteScale;
@@ -41,56 +43,33 @@ public class GameRenderableLayer implements GameRenderable {
   }
 
   // FIX: this is cpu based, should be GPU!
-  private void createMapTexture(int[][] mapLayout) {
-    int height = mapLayout.length;
-    int width = mapLayout[0].length;
+  private void createMapTexture(int[][] map) {
+    int height = map.length;
+    int width = map[0].length;
 
-    Pixmap ground = new Pixmap(width, height, Pixmap.Format.RGBA8888);
-    Pixmap walls = new Pixmap(width, height, Pixmap.Format.RGBA8888);
-    Pixmap wallOverlay = new Pixmap(width, height, Pixmap.Format.RGBA8888);
+    Pixmap ground = newLayer(width, height);
+    Pixmap walls = newLayer(width, height);
+    Pixmap wallOverlay = newLayer(width, height);
 
-    ground.setBlending(Pixmap.Blending.None);
-    walls.setBlending(Pixmap.Blending.None);
-    wallOverlay.setBlending(Pixmap.Blending.None);
-
-    ground.setColor(0, 0, 0, 0);
-    ground.fill();
-
-    walls.setColor(0, 0, 0, 0);
-    walls.fill();
-
-    wallOverlay.setColor(0, 0, 0, 0);
-    wallOverlay.fill();
-
-    // GROUND and WALLS
-    for (int y = 0; y < height; ++y) {
-      for (int x = 0; x < width; ++x) {
-        if (mapLayout[x][y] == 0) {
-          ground.drawPixel(x, y, Color.rgba8888(GROUND_COLOR));
-        } else {
-          walls.drawPixel(x, y, Color.rgba8888(WALL_COLOR));
-        }
-      }
-    }
+    final int groundRGBA = Color.rgba8888(GROUND_COLOR);
+    final int wallRGBA = Color.rgba8888(WALL_COLOR);
+    final int[] shades = buildShades();
 
     // separate wall into textured and untextured areas
-    for (int x = 0; x < width; ++x) {
-      for (int y = height - 1; y > 0; --y) {
-        // wall over ground pixel
-        if (mapLayout[x][y - 1] == 1 && mapLayout[x][y] == 0) {
-          for (int i = 0; i < WALL_HEIGHT_PX; ++i) {
-            int targetY = y + i;
-            // out of bounds
-            if (targetY < 0 || targetY >= height) {
-              break;
+    for (int y = 0; y < height; ++y) {
+      for (int x = 0; x < width; ++x) {
+        if (map[x][y] == 0) {
+          ground.drawPixel(x, y, groundRGBA);
+
+          if (y > 0 && map[x][y - 1] != 0) {
+            int maxY = Math.min(y + WALL_HEIGHT_PX, height);
+            for (int ty = y; ty < maxY && map[x][ty] == 0; ++ty) {
+              wallOverlay.drawPixel(x, ty, shades[(ty - y) % SHADE_COUNT]);
             }
-            // dont texture walls over walls
-            if (mapLayout[x][targetY] != 0) {
-              break;
-            }
-            Color clr = new Color(WALL_TEXTURED_COLOR).sub(new Color(0x130410FF * (i % 8)));
-            wallOverlay.drawPixel(x, targetY, Color.argb8888(clr));
           }
+
+        } else {
+          walls.drawPixel(x, y, wallRGBA);
         }
       }
     }
@@ -106,6 +85,27 @@ public class GameRenderableLayer implements GameRenderable {
     wallOverlay.dispose();
   }
 
+  private static Pixmap newLayer(int w, int h) {
+    Pixmap p = new Pixmap(w, h, Pixmap.Format.RGBA8888);
+    p.setBlending(Pixmap.Blending.None);
+    p.setColor(0, 0, 0, 0);
+    p.fill();
+    return p;
+  }
+
+  private int[] buildShades() {
+    int[] shades = new int[SHADE_COUNT];
+    for (int i = 0; i < SHADE_COUNT; ++i) {
+      Color c = new Color(WALL_TEXTURED_COLOR);
+      float d = i * 0.04f; // tweak to taste
+      c.r = Math.max(0f, c.r - d);
+      c.g = Math.max(0f, c.g - d);
+      c.b = Math.max(0f, c.b - d); // alpha untouched
+      shades[i] = Color.rgba8888(c);
+    }
+    return shades;
+  }
+
   private void createSprites() {
     groundSprite = new Sprite(groundTexture);
     wallSprite = new Sprite(wallTexture);
@@ -113,7 +113,7 @@ public class GameRenderableLayer implements GameRenderable {
   }
 
   private void updateSprites() {
-    Sprite[] sprites = {groundSprite, wallSprite, wallOverlaySprite};
+    Sprite[] sprites = { groundSprite, wallSprite, wallOverlaySprite };
 
     for (Sprite sprite : sprites) {
       sprite.setOrigin(sprite.getWidth() / 2f, sprite.getHeight() / 2f);
