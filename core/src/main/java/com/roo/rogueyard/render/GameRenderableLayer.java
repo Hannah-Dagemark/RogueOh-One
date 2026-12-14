@@ -6,13 +6,22 @@ import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.roo.rogueyard.render.MapTexturing.BandedWallStyle;
+import com.roo.rogueyard.render.MapTexturing.SandstoneWallStyle;
+import com.roo.rogueyard.render.MapTexturing.WallStyle;
 
 // TODO: textures
 
 /** A renderable Map */
 public class GameRenderableLayer implements GameRenderable {
+
+  private static Color WALL_COLOR = new Color(0x33272AFF);
+  private static Color GROUND_COLOR = new Color(0xbda499FF);
+
   private final int[][] layerLayout;
   private final float layerSpriteScale;
+  private final WallStyle wallStyle;
+
   private Texture groundTexture;
   private Texture wallTexture;
   private Texture wallOverlayTexture;
@@ -20,23 +29,16 @@ public class GameRenderableLayer implements GameRenderable {
   private Sprite wallSprite;
   private Sprite wallOverlaySprite;
 
-  // temporary hardcoded colors for ground 'n' walls
-  private static Color WALL_COLOR = new Color(0x33272AFF);
-  private static Color GROUND_COLOR = new Color(0xbda499FF);
-  private static Color WALL_TEXTURED_COLOR = new Color(0x594D4DFF);
-  private static int WALL_HEIGHT_PX = 15;
-  private static int SHADE_COUNT = 8;
-
   /**
    * Creates a GameRenderableMap with the given map layout and scale.
    *
    * @param layerLayout      The layer layout.
    * @param layerSpriteScale The scale applied to the generated sprite.
    */
-
   public GameRenderableLayer(int[][] layerLayout, float layerSpriteScale) {
     this.layerLayout = layerLayout;
     this.layerSpriteScale = layerSpriteScale;
+    this.wallStyle = new SandstoneWallStyle();
     createMapTexture(this.layerLayout);
     createSprites();
     updateSprites();
@@ -44,8 +46,8 @@ public class GameRenderableLayer implements GameRenderable {
 
   // FIX: this is cpu based, should be GPU!
   private void createMapTexture(int[][] map) {
-    int height = map.length;
-    int width = map[0].length;
+    int height = map[0].length;
+    int width = map.length;
 
     Pixmap ground = newLayer(width, height);
     Pixmap walls = newLayer(width, height);
@@ -53,7 +55,6 @@ public class GameRenderableLayer implements GameRenderable {
 
     final int groundRGBA = Color.rgba8888(GROUND_COLOR);
     final int wallRGBA = Color.rgba8888(WALL_COLOR);
-    final int[] shades = buildShades();
 
     // separate wall into textured and untextured areas
     for (int y = 0; y < height; ++y) {
@@ -62,10 +63,7 @@ public class GameRenderableLayer implements GameRenderable {
           ground.drawPixel(x, y, groundRGBA);
 
           if (y > 0 && map[x][y - 1] != 0) {
-            int maxY = Math.min(y + WALL_HEIGHT_PX, height);
-            for (int ty = y; ty < maxY && map[x][ty] == 0; ++ty) {
-              wallOverlay.drawPixel(x, ty, shades[(ty - y) % SHADE_COUNT]);
-            }
+            paintWallFace(wallOverlay, map, x, y);
           }
 
         } else {
@@ -93,17 +91,12 @@ public class GameRenderableLayer implements GameRenderable {
     return p;
   }
 
-  private int[] buildShades() {
-    int[] shades = new int[SHADE_COUNT];
-    for (int i = 0; i < SHADE_COUNT; ++i) {
-      Color c = new Color(WALL_TEXTURED_COLOR);
-      float d = i * 0.04f; // tweak to taste
-      c.r = Math.max(0f, c.r - d);
-      c.g = Math.max(0f, c.g - d);
-      c.b = Math.max(0f, c.b - d); // alpha untouched
-      shades[i] = Color.rgba8888(c);
+  private void paintWallFace(Pixmap overlay, int[][] map, int x, int topY) {
+    int bottomY = Math.min(topY + wallStyle.getWallHeightPx(), map[x].length);
+    for (int y = topY; y < bottomY && map[x][y] == 0; ++y) {
+      int row = y - topY;
+      overlay.drawPixel(x, y, wallStyle.getPixel(x, row));
     }
-    return shades;
   }
 
   private void createSprites() {
@@ -121,7 +114,7 @@ public class GameRenderableLayer implements GameRenderable {
       sprite.setScale(layerSpriteScale);
 
       sprite.setPosition(
-          -sprite.getWidth() / 2f, -sprite.getHeight() / 2f + WALL_HEIGHT_PX * layerSpriteScale);
+          -sprite.getWidth() / 2f, -sprite.getHeight() / 2f + wallStyle.getWallHeightPx() * layerSpriteScale);
     }
   }
 
