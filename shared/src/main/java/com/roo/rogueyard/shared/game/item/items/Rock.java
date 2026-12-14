@@ -57,7 +57,7 @@ public class Rock extends Item implements Usable {
                 .maskBits((short) 0b111111111111101)
                 .build()));
     rockProjectile.addComponent(new BaseDamageComponent(new DamageTypes(0, 0, 50f, 0, 0)));
-    rockProjectile.addComponent(new VisualComponent(VisualType.BULLET));
+    rockProjectile.addComponent(new VisualComponent(VisualType.ROCK));
     rockProjectile.addComponent(new BulletComponent());
 
     usedByEntity.getComponent(InventoryComponent.class).expendPrimary(usedByEntity);
