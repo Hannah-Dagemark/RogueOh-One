@@ -64,7 +64,7 @@ public class MainMenuScreen extends BaseScreen {
     menuViewport = new ScreenViewport();
     menuViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
 
-    backgroundViewport = new FillViewport(256,256);
+    backgroundViewport = new FillViewport(256, 256);
     backgroundViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
 
     addUiElements();
@@ -110,7 +110,7 @@ public class MainMenuScreen extends BaseScreen {
     devButtonStyle.checkedDown = new TextureRegionDrawable(devButtonSpriteSheet[1][2]);
 
     TextureRegion[][] startButtonSpriteSheet =
-      TextureRegion.split(Assets.getTexture("element/start-button.png"), 32, 16);
+        TextureRegion.split(Assets.getTexture("element/start-button.png"), 32, 16);
     Button.ButtonStyle startButtonStyle = new Button.ButtonStyle();
     startButtonStyle.up = new TextureRegionDrawable(startButtonSpriteSheet[0][0]);
     startButtonStyle.over = new TextureRegionDrawable(startButtonSpriteSheet[0][1]);
@@ -138,7 +138,7 @@ public class MainMenuScreen extends BaseScreen {
     seedInputStyle.font = Assets.getFont("inter.ttf", Assets.FontSize.MEDIUM);
     seedInputStyle.fontColor = Color.WHITE;
     seedInputStyle.background =
-      new TextureRegionDrawable(Assets.getTexture("element/text-input.png"));
+        new TextureRegionDrawable(Assets.getTexture("element/text-input.png"));
     seedInputStyle.cursor = new TextureRegionDrawable(Assets.getTexture("element/cursor.png"));
 
     TextField seedInputField = createSeedInputField(seedInputStyle);
@@ -152,19 +152,31 @@ public class MainMenuScreen extends BaseScreen {
 
     Table seedInputElement = new Table();
     seedInputElement.add(seedInputLabel);
-    seedInputElement.add(seedInputField).size(Value.percentHeight(1.9f, seedInputElement), Value.percentHeight(0.95f, seedInputElement)).bottom();
+    seedInputElement
+        .add(seedInputField)
+        .size(
+            Value.percentHeight(1.9f, seedInputElement),
+            Value.percentHeight(0.95f, seedInputElement))
+        .bottom();
     menuTable.add(seedInputElement).height(Value.percentHeight(0.15f, menuTable));
 
     menuTable.row();
 
     Table debugButtonElement = new Table();
     debugButtonElement.add(infoLabel).top();
-    debugButtonElement.add(devButton).size(Value.percentHeight(0.95f, debugButtonElement), Value.percentHeight(0.95f, debugButtonElement)).left();
+    debugButtonElement
+        .add(devButton)
+        .size(
+            Value.percentHeight(0.95f, debugButtonElement),
+            Value.percentHeight(0.95f, debugButtonElement))
+        .left();
     menuTable.add(debugButtonElement).height(Value.percentHeight(0.15f, menuTable));
 
     menuTable.row();
 
-    menuTable.add(startButton).size(Value.percentHeight(0.4f, menuTable), Value.percentHeight(0.2f, menuTable));
+    menuTable
+        .add(startButton)
+        .size(Value.percentHeight(0.4f, menuTable), Value.percentHeight(0.2f, menuTable));
   }
 
   @Override

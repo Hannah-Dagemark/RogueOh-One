@@ -5,7 +5,6 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Actor;
-import com.badlogic.gdx.scenes.scene2d.ui.Button;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.Value;
@@ -57,11 +56,20 @@ public class PauseMenuTable extends Table {
           }
         });
 
-    this.add(unpauseButton).size(Value.percentWidth(0.24f, this), Value.percentWidth(0.12f, this)).expand().center();
+    this.add(unpauseButton)
+        .size(Value.percentWidth(0.24f, this), Value.percentWidth(0.12f, this))
+        .expand()
+        .center();
     this.row();
-    this.add(returnToMenuButton).size(Value.percentWidth(0.24f, this), Value.percentWidth(0.12f, this)).expand().center();
+    this.add(returnToMenuButton)
+        .size(Value.percentWidth(0.24f, this), Value.percentWidth(0.12f, this))
+        .expand()
+        .center();
     this.row();
-    this.add(exitGameButton).size(Value.percentWidth(0.24f, this), Value.percentWidth(0.12f, this)).expand().center();
+    this.add(exitGameButton)
+        .size(Value.percentWidth(0.24f, this), Value.percentWidth(0.12f, this))
+        .expand()
+        .center();
   }
 
   public void addSubscribers(GameControllerScreen gameControllerScreen) {
