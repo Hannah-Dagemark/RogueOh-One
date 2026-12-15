@@ -69,12 +69,12 @@ public class LayerBodyFactory {
         }
       }
 
-      if (loop.length < 2) {
+      if (loop.length < 3) {
         continue;
       }
 
       var shape = new ChainShape();
-      shape.createChain(loop);
+      shape.createLoop(loop);
 
       short categoryMask = CollisionMask.builder().only(CategoryBits.STATIC).build().getMask();
 
