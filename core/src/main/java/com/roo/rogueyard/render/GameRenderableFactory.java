@@ -20,7 +20,14 @@ public final class GameRenderableFactory {
       case VisualType.DESCENDPOINT -> createDescendPoint(visual, entity);
       case VisualType.BULLET -> createBullet(visual, entity);
       case VisualType.ROCK -> createRock(visual, entity);
+      case VisualType.THE_FIRST_ROCK -> createTheFirstRock(visual, entity);
+      case VisualType.SCRAPPY_REVOLVER -> createScrappyRevolver(visual, entity);
+      case VisualType.SACRED_REVOLVER -> createSacredRevolver(visual, entity);
       case VisualType.RIFLE -> createRifle(visual, entity);
+      case VisualType.ULTRA_RIFLE -> createUltraRifle(visual, entity);
+      case VisualType.DOUBLE_BARREL_SHOTGUN -> createDoubleBarrelShotgun(visual, entity);
+      case VisualType.SAWED_OFF_DOUBLE_BARREL_SHOTGUN ->
+          createSawedOffDoubleBarrelShotgun(visual, entity);
       default -> throw new RuntimeException("Unimplemented visual type.");
     };
   }
@@ -46,8 +53,38 @@ public final class GameRenderableFactory {
     return new GameRenderableEntity(sprite, entity);
   }
 
+  private GameRenderable createTheFirstRock(VisualComponent visual, Entity entity) {
+    var sprite = new Sprite(Assets.getTexture("items/the-first-rock.png"));
+    return new GameRenderableEntity(sprite, entity);
+  }
+
+  private GameRenderable createScrappyRevolver(VisualComponent visual, Entity entity) {
+    var sprite = new Sprite(Assets.getTexture("items/scrappy-revolver.png"));
+    return new GameRenderableEntity(sprite, entity);
+  }
+
+  private GameRenderable createSacredRevolver(VisualComponent visual, Entity entity) {
+    var sprite = new Sprite(Assets.getTexture("items/sacred-revolver.png"));
+    return new GameRenderableEntity(sprite, entity);
+  }
+
   private GameRenderable createRifle(VisualComponent visual, Entity entity) {
     var sprite = new Sprite(Assets.getTexture("items/rifle.png"));
+    return new GameRenderableEntity(sprite, entity);
+  }
+
+  private GameRenderable createUltraRifle(VisualComponent visual, Entity entity) {
+    var sprite = new Sprite(Assets.getTexture("items/ultra-rifle.png"));
+    return new GameRenderableEntity(sprite, entity);
+  }
+
+  private GameRenderable createDoubleBarrelShotgun(VisualComponent visual, Entity entity) {
+    var sprite = new Sprite(Assets.getTexture("items/double-barrel-shotgun.png"));
+    return new GameRenderableEntity(sprite, entity);
+  }
+
+  private GameRenderable createSawedOffDoubleBarrelShotgun(VisualComponent visual, Entity entity) {
+    var sprite = new Sprite(Assets.getTexture("items/sawed-off-double-barrel-shotgun.png"));
     return new GameRenderableEntity(sprite, entity);
   }
 

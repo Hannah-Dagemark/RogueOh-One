@@ -5,7 +5,6 @@ import com.roo.rogueyard.shared.game.item.Ammo;
 import com.roo.rogueyard.shared.game.visual.VisualType;
 
 public class ShotgunShell extends Ammo {
-
   @Override
   public VisualType getItemEntityVisualType() {
     return VisualType.SHOTGUN_SHELL;
