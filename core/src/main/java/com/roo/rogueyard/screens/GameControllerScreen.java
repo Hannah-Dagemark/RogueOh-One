@@ -153,8 +153,13 @@ public class GameControllerScreen extends BaseScreen {
 
   @Override
   public void hide() {
-    // TODO: Add back
-    // gameView.dispose();
+    gameView.dispose();
+    gameModel.dispose();
+  }
+
+  @Override
+  public void dispose() {
+    // TODO: something probably
   }
 
   /**
