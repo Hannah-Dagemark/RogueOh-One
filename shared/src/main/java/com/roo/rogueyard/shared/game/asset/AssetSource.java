@@ -11,7 +11,9 @@ public enum AssetSource {
   GAME,
   MAP,
   ROCK,
+  THE_FIRST_ROCK,
   SCRAP,
+  REVOLVER,
   RIFLE,
   DOUBLE_BARREL_SHOTGUN,
 }

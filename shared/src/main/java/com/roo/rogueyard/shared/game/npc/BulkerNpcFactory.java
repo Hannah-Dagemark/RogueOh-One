@@ -17,9 +17,12 @@ import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
 import com.roo.rogueyard.shared.game.combat.damage.DamageTypes;
 import com.roo.rogueyard.shared.game.item.Item;
 import com.roo.rogueyard.shared.game.item.items.DoubleBarrelShotgun;
-import com.roo.rogueyard.shared.game.item.items.Revolver;
 import com.roo.rogueyard.shared.game.item.items.Rifle;
-import com.roo.rogueyard.shared.game.item.items.RifleLegendary;
+import com.roo.rogueyard.shared.game.item.items.SacredRevolver;
+import com.roo.rogueyard.shared.game.item.items.SawedOffDoubleBarrelShotgun;
+import com.roo.rogueyard.shared.game.item.items.ScrappyRevolver;
+import com.roo.rogueyard.shared.game.item.items.TheFirstRock;
+import com.roo.rogueyard.shared.game.item.items.UltraRifle;
 import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourComponent;
 import com.roo.rogueyard.shared.game.physics.BodyBlueprint;
 import com.roo.rogueyard.shared.game.physics.PhysicsBodyComponent;
@@ -54,15 +57,17 @@ public class BulkerNpcFactory implements NpcFactory {
     enemy.addComponent(new AllegianceComponent(AllegianceType.HOSTILE));
     enemy.addComponent(
         new DeathComponent(() -> {
+          int layer = WorldManager.getInstance().getCurrentLayerNumber();
           var rc =
               new RandomCollection<Optional<Item>>()
-                  .add(100, Optional.empty())
-                  .add(40, Optional.of(new DoubleBarrelShotgun()))
-                  .add(40, Optional.of(new Rifle()))
-                  .add(1000, Optional.of(new RifleLegendary()));
-          if (WorldManager.getInstance().getCurrentLayerNumber() <= 5) {
-            rc.add(40, Optional.of(new Revolver()));
-          }
+                  .add(1000, Optional.empty())
+                  .add(10 * layer, Optional.of(new DoubleBarrelShotgun()))
+                  .add(10 * layer, Optional.of(new Rifle()))
+                  .add(2 * (layer - 5), Optional.of(new SawedOffDoubleBarrelShotgun()))
+                  .add(2 * (layer - 5), Optional.of(new UltraRifle()))
+                  .add(500 - 100 * layer, Optional.of(new ScrappyRevolver()))
+                  .add(2 * (layer - 5), Optional.of(new SacredRevolver()))
+                  .add(2 * (layer - 5), Optional.of(new TheFirstRock()));
           Optional<Item> item = rc.next();
           if (item.isPresent()) {
             WorldManager.getInstance()

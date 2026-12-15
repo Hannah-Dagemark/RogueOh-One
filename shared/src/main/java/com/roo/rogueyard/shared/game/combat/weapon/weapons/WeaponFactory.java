@@ -6,14 +6,15 @@ import com.roo.rogueyard.shared.engine.ecs.Entity;
 /** Used for creating weapons. */
 public class WeaponFactory {
   protected static final SimpleRangedWeaponFactory rockFactory = new RockFactory();
-  protected static final SimpleRangedWeaponFactory revolverFactory = new RevolverFactory(10f);
-  protected static final SimpleRangedWeaponFactory revolverLegendaryFactory =
-      new RevolverFactory(20f);
+  protected static final SimpleRangedWeaponFactory theFirstRockFactory = new TheFirstRockFactory();
+  protected static final SimpleRangedWeaponFactory scrappyRevolverFactory =
+      new RevolverFactory(10f);
+  protected static final SimpleRangedWeaponFactory sacredRevolverFactory = new RevolverFactory(20f);
   protected static final SimpleRangedWeaponFactory rifleFactory = new RifleFactory(1, 10f);
-  protected static final SimpleRangedWeaponFactory rifleLegendaryFactory = new RifleFactory(5, 10f);
+  protected static final SimpleRangedWeaponFactory ultraRifleFactory = new RifleFactory(5, 10f);
   protected static final SimpleRangedWeaponFactory doubleBarrelShotgunFactory =
       new DoubleBarrelShotgunFactory(12, 15f, 0.05f);
-  protected static final SimpleRangedWeaponFactory doubleBarrelShotgunLegendaryFactory =
+  protected static final SimpleRangedWeaponFactory sawedOffDoubleBarrelShotgunFactory =
       new DoubleBarrelShotgunFactory(48, 10f, 0.15f);
 
   private WeaponFactory() {}
@@ -22,31 +23,31 @@ public class WeaponFactory {
     return rockFactory.create();
   }
 
-  public static Entity createRockLegendary() {
-    return rockFactory.create();
+  public static Entity createTheFirstRock() {
+    return theFirstRockFactory.create();
   }
 
-  public static Entity createRevolver() {
-    return revolverFactory.create();
+  public static Entity createScrappyRevolver() {
+    return scrappyRevolverFactory.create();
   }
 
-  public static Entity createRevolverLegendary() {
-    return revolverFactory.create();
+  public static Entity createSacredRevolver() {
+    return sacredRevolverFactory.create();
   }
 
   public static Entity createRifle() {
     return rifleFactory.create();
   }
 
-  public static Entity createRifleLegendary() {
-    return rifleLegendaryFactory.create();
+  public static Entity createUltraRifle() {
+    return ultraRifleFactory.create();
   }
 
   public static Entity createDoubleBarrelShotgun() {
     return doubleBarrelShotgunFactory.create();
   }
 
-  public static Entity createDoubleBarrelShotgunLegendary() {
-    return doubleBarrelShotgunLegendaryFactory.create();
+  public static Entity createSawedOffDoubleBarrelShotgun() {
+    return sawedOffDoubleBarrelShotgunFactory.create();
   }
 }

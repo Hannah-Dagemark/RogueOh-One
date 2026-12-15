@@ -9,14 +9,21 @@ import com.roo.rogueyard.shared.game.combat.weapon.ProjectileSize;
 import com.roo.rogueyard.shared.game.visual.VisualType;
 
 class RockFactory extends SimpleRangedWeaponFactory {
+  private static final float cooldownTime = 0.5f;
+  private static final int projectileCount = 1;
+  private static final float projectileDamage = 50f;
+  private static final float positionOffset = 2f;
+  private static final float speed = 100f;
+  private static final boolean singleUse = true;
+
   public RockFactory() {
     super(
         AssetSource.ROCK,
-        0.5f,
-        1,
-        ProjectileFactory.simple(ProjectileSize.MEDIUM, new DamageTypes(0, 0, 50f, 0, 0), VisualType.ROCK),
-        ProjectilePositionGiver.simple(2f),
-        ProjectileVelocityGiver.simple(100f),
-        true);
+        cooldownTime,
+        projectileCount,
+        ProjectileFactory.simple(ProjectileSize.MEDIUM, new DamageTypes(0, 0, projectileDamage, 0, 0), VisualType.ROCK),
+        ProjectilePositionGiver.simple(positionOffset),
+        ProjectileVelocityGiver.simple(speed),
+        singleUse);
   }
 }

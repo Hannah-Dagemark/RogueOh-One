@@ -11,6 +11,11 @@ import com.roo.rogueyard.shared.game.visual.VisualType;
 import java.util.Random;
 
 class RifleFactory extends SimpleRangedWeaponFactory {
+  private static final float cooldownTime = 0.05f;
+  private static final float positionOffset = 2f;
+  private static final float speed = 100f;
+  private static final float spread = 0.02f;
+
   /**
    * Creates a rifle factory.
    *
@@ -20,11 +25,13 @@ class RifleFactory extends SimpleRangedWeaponFactory {
   public RifleFactory(int projectileCount, float projectileDamage) {
     super(
         AssetSource.RIFLE,
-        0.05f,
+        cooldownTime,
         projectileCount,
         ProjectileFactory.simple(
-            ProjectileSize.MEDIUM, new DamageTypes(0, 0, projectileDamage, 0, 0), VisualType.BULLET),
-        ProjectilePositionGiver.simple(2f),
-        ProjectileVelocityGiver.withSpread(100f, 0.02f, new Random()));
+            ProjectileSize.MEDIUM,
+            new DamageTypes(0, 0, projectileDamage, 0, 0),
+            VisualType.BULLET),
+        ProjectilePositionGiver.simple(positionOffset),
+        ProjectileVelocityGiver.withSpread(speed, spread, new Random()));
   }
 }

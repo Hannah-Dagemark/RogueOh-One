@@ -5,24 +5,24 @@ import com.roo.rogueyard.shared.game.combat.weapon.weapons.WeaponFactory;
 import com.roo.rogueyard.shared.game.item.WeaponEntityItem;
 import com.roo.rogueyard.shared.game.visual.VisualType;
 
-/** Generic rifle item which shoots many low-damage ranged projectiles at a high rate of fire */
-public class RevolverLegendary extends WeaponEntityItem {
-  public RevolverLegendary() {
-    super(WeaponFactory::createRevolverLegendary);
+/** Ultra rifle item which shoots many low-damage ranged projectiles at a high rate of fire. */
+public class UltraRifle extends WeaponEntityItem {
+  public UltraRifle() {
+    super(WeaponFactory::createUltraRifle);
   }
 
   @Override
   public VisualType getItemEntityVisualType() {
-    return VisualType.RIFLE;
+    return VisualType.ULTRA_RIFLE;
   }
 
   @Override
   public String getItemName() {
-    return "Sacred Revolver";
+    return "Ultra-Rapid-Fire Shooty";
   }
 
   @Override
   public String getItemDescription() {
-    return "This is power.";
+    return "Look at you. Even you could not escape the wrath of Boolet.";
   }
 }

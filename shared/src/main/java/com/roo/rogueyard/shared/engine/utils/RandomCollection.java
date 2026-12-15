@@ -33,7 +33,7 @@ public class RandomCollection<E> {
   }
 
   /**
-   * Adds an element to the collection.
+   * Adds an element to the collection. If weight is less than or equal to 0 it is ignored.
    *
    * @param weight The weight for this item.
    * @param result The item.

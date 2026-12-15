@@ -5,23 +5,23 @@ import com.roo.rogueyard.shared.game.combat.weapon.weapons.WeaponFactory;
 import com.roo.rogueyard.shared.game.item.WeaponEntityItem;
 import com.roo.rogueyard.shared.game.visual.VisualType;
 
-public class Revolver extends WeaponEntityItem {
-  public Revolver() {
-    super(WeaponFactory::createRevolver);
+public class SawedOffDoubleBarrelShotgun extends WeaponEntityItem {
+  public SawedOffDoubleBarrelShotgun() {
+    super(WeaponFactory::createSawedOffDoubleBarrelShotgun);
   }
 
   @Override
   public VisualType getItemEntityVisualType() {
-    return VisualType.RIFLE;
+    return VisualType.SAWED_OFF_DOUBLE_BARREL_SHOTGUN;
   }
 
   @Override
   public String getItemName() {
-    return "Scrappy Revolver";
+    return "Sawed-Off Double Barrel Shotty";
   }
 
   @Override
   public String getItemDescription() {
-    return "I guess this is useful.";
+    return "This is pure destruction.";
   }
 }

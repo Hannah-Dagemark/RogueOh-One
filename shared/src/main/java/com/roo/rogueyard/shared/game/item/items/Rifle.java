@@ -5,7 +5,7 @@ import com.roo.rogueyard.shared.game.combat.weapon.weapons.WeaponFactory;
 import com.roo.rogueyard.shared.game.item.WeaponEntityItem;
 import com.roo.rogueyard.shared.game.visual.VisualType;
 
-/** Generic rifle item which shoots many low-damage ranged projectiles at a high rate of fire */
+/** A rifle which shoots many low-damage ranged projectiles at a high rate of fire. */
 public class Rifle extends WeaponEntityItem {
   public Rifle() {
     super(WeaponFactory::createRifle);

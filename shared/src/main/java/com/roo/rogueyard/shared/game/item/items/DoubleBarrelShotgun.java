@@ -12,7 +12,7 @@ public class DoubleBarrelShotgun extends WeaponEntityItem {
 
   @Override
   public VisualType getItemEntityVisualType() {
-    return VisualType.RIFLE;
+    return VisualType.DOUBLE_BARREL_SHOTGUN;
   }
 
   @Override

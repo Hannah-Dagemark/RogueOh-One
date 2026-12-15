@@ -33,7 +33,15 @@ public class InventoryTable extends Table {
       new HashMap<>() {
         {
           put(VisualType.ROCK, "items/rock.png");
+          put(VisualType.THE_FIRST_ROCK, "items/the-first-rock.png");
+          put(VisualType.SCRAPPY_REVOLVER, "items/scrappy-revolver.png");
+          put(VisualType.SACRED_REVOLVER, "items/sacred-revolver.png");
           put(VisualType.RIFLE, "items/rifle.png");
+          put(VisualType.ULTRA_RIFLE, "items/ultra-rifle.png");
+          put(VisualType.DOUBLE_BARREL_SHOTGUN, "items/double-barrel-shotgun.png");
+          put(
+              VisualType.SAWED_OFF_DOUBLE_BARREL_SHOTGUN,
+              "items/sawed-off-double-barrel-shotgun.png");
         }
       };
 

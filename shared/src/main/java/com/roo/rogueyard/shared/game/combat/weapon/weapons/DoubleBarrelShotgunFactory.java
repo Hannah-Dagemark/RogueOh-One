@@ -17,6 +17,10 @@ import com.roo.rogueyard.shared.game.visual.VisualType;
 import java.util.Random;
 
 class DoubleBarrelShotgunFactory extends SimpleRangedWeaponFactory {
+  private static final float cooldownTime = 0.35f;
+  private static final float positionOffset = 2f;
+  private static final float speed = 100f;
+
   protected final float reloadTime = 1f;
 
   /**
@@ -29,14 +33,14 @@ class DoubleBarrelShotgunFactory extends SimpleRangedWeaponFactory {
   public DoubleBarrelShotgunFactory(int projectileCount, float projectileDamage, float spread) {
     super(
         AssetSource.DOUBLE_BARREL_SHOTGUN,
-        0.3f,
+        cooldownTime,
         projectileCount,
         ProjectileFactory.simple(
             ProjectileSize.MEDIUM,
             new DamageTypes(0, 0, projectileDamage, 0, 0),
             VisualType.BULLET),
-        ProjectilePositionGiver.simple(2f),
-        ProjectileVelocityGiver.withSpread(100f, spread, new Random()));
+        ProjectilePositionGiver.simple(positionOffset),
+        ProjectileVelocityGiver.withSpread(speed, spread, new Random()));
   }
 
   @Override
