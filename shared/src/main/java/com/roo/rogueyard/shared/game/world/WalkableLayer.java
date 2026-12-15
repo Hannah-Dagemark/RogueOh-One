@@ -9,7 +9,7 @@ import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
 import com.roo.rogueyard.shared.engine.utils.seed.RandomRef;
 import com.roo.rogueyard.shared.game.item.Item;
 import com.roo.rogueyard.shared.game.item.items.Rock;
-import com.roo.rogueyard.shared.game.npc.EnemyNpcFactory;
+import com.roo.rogueyard.shared.game.npc.BulkerNpcFactory;
 import com.roo.rogueyard.shared.game.physics.LayerBodyFactory;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.visual.VisualComponent;
@@ -110,7 +110,7 @@ public class WalkableLayer {
    * @return A fixed array of the generated enemies
    */
   private Entity[] generateEnemies(Random randomNumberGenerator, int difficultyFactor) {
-    EnemyNpcFactory standardEnemyFactory = new EnemyNpcFactory();
+    BulkerNpcFactory standardEnemyFactory = new BulkerNpcFactory();
     int amountOfEnemies = randomNumberGenerator.nextInt(difficultyFactor, difficultyFactor * 2);
     Entity[] enemies = new Entity[amountOfEnemies];
     for (int i = 0; i < amountOfEnemies; i++) {

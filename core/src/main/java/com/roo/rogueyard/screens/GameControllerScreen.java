@@ -20,6 +20,7 @@ import com.roo.rogueyard.shared.game.event.events.GameOverEvent;
 import com.roo.rogueyard.shared.game.event.events.PlayerCreatedEvent;
 import com.roo.rogueyard.views.GameView;
 import com.roo.rogueyard.views.UIView;
+import java.util.Random;
 import java.util.function.Consumer;
 
 /** The main screen where the game is played. Acts as the controller part of MVC. */
@@ -40,14 +41,17 @@ public class GameControllerScreen extends BaseScreen {
 
   private Stage gameUIStage;
 
+  /** Creates a GameControllerScreen with the given game and a random seed. */
   public GameControllerScreen(Game game) {
-    this(game, 1234);
+    this(game, new Random().nextInt());
   }
 
+  /** Creates a GameControllerScreen with the given game and the given seed. */
   public GameControllerScreen(Game game, int gameSeed) {
     this(game, gameSeed, false);
   }
 
+  /** Creates a GameControllerScreen with the given game the given seed, and specified dev mode. */
   public GameControllerScreen(Game game, int gameSeed, boolean devMode) {
     super(game);
     seed = gameSeed;

@@ -25,8 +25,8 @@ import java.util.Set;
  */
 public class PlayerEntity extends Entity {
   private PlayerMovement movement;
-  private static final float pickupRange = 15;
-  private static final float descendRange = 15;
+  private static final float pickupRange = 5;
+  private static final float descendRange = 5;
 
   public PlayerEntity(int id) {
     super(id);
@@ -159,13 +159,16 @@ public class PlayerEntity extends Entity {
    * right trigger ). Any things which may be triggered by a primary click by the user should go
    * here.
    *
-   * @param pointerPosition the mouse / joystick pointer Position at the time of the input event
+   * @param relativePointerPosition the mouse / joystick pointer Position relative to the player at
+   *     the time of the input event.
    */
-  public void usePrimary(Vector2 pointerPosition) {
+  public void usePrimary(Vector2 relativePointerPosition) {
     if (this.getComponent(InventoryComponent.class).getPrimary() != null) {
       if (this.getComponent(InventoryComponent.class).getPrimary() instanceof Usable) {
         Usable primary = (Usable) this.getComponent(InventoryComponent.class).getPrimary();
-        primary.use(this, pointerPosition);
+        var transform = getComponent(TransformComponent.class);
+        var worldPosition = new Vector2(transform.position).add(relativePointerPosition);
+        primary.use(this, worldPosition);
       }
     }
   }

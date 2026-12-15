@@ -48,6 +48,7 @@ public final class GameModel {
   private final PseudoSeed seed;
   private Vector2 movementInput = new Vector2();
   private Vector2 pointerPositionInput = new Vector2();
+  private Vector2 relatvePointerPosition = new Vector2();
   private boolean pointerDownInput;
   private boolean playerActionInput;
   private boolean dashInput;
@@ -128,6 +129,9 @@ public final class GameModel {
   /** Set the input vector that controls where the pointer is. */
   public void setPointerPositionInput(Vector2 pointerPositionInput) {
     this.pointerPositionInput = new Vector2(pointerPositionInput);
+
+    var playerTransform = player.getComponent(TransformComponent.class);
+    relatvePointerPosition = new Vector2(pointerPositionInput).sub(playerTransform.position);
   }
 
   /** Set the pointer down input. */
@@ -186,7 +190,7 @@ public final class GameModel {
     player.update(movementInput, deltaTime);
 
     if (pointerDownInput) {
-      player.usePrimary(pointerPositionInput);
+      player.usePrimary(relatvePointerPosition);
     }
 
     if (dashInput) {
