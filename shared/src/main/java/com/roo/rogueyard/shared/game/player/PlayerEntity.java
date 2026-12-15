@@ -4,6 +4,7 @@ package com.roo.rogueyard.shared.game.player;
 import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
+import com.roo.rogueyard.shared.game.combat.weapon.UseInput;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
 import com.roo.rogueyard.shared.game.event.events.DescendEvent;
 import com.roo.rogueyard.shared.game.item.InventoryComponent;
@@ -167,7 +168,7 @@ public class PlayerEntity extends Entity {
         Usable primary = (Usable) this.getComponent(InventoryComponent.class).getPrimary();
         var transform = getComponent(TransformComponent.class);
         var worldPosition = new Vector2(transform.position).add(relativePointerPosition);
-        primary.use(this, worldPosition);
+        primary.use(new UseInput(this, worldPosition));
       }
     }
   }

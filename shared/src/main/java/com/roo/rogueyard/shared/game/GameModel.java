@@ -35,7 +35,6 @@ import com.roo.rogueyard.shared.game.physics.VelocitySystem;
 import com.roo.rogueyard.shared.game.player.PlayerEntity;
 import com.roo.rogueyard.shared.game.player.PlayerFactory;
 import com.roo.rogueyard.shared.game.sound.MusicTrack;
-import com.roo.rogueyard.shared.game.statemachine.GraphBundleManager;
 import com.roo.rogueyard.shared.game.statemachine.StateMachineSystem;
 import com.roo.rogueyard.shared.game.visual.VisualSystem;
 import com.roo.rogueyard.shared.game.world.PreserveBetweenScenesComponent;
@@ -43,7 +42,7 @@ import com.roo.rogueyard.shared.game.world.WorldManager;
 
 /** Holds the game state. */
 public final class GameModel {
-  private final CompositeEventBus eventBus = new CompositeEventBus();
+  private static final CompositeEventBus eventBus = new CompositeEventBus();
 
   private final PlayerEntity player;
   private final PseudoSeed seed;
@@ -247,8 +246,12 @@ public final class GameModel {
     ComponentManager.getInstance().reset();
     SystemManager.getInstance().reset();
     ECSManager.getInstance().reset();
-    GraphBundleManager.getInstance().reset();
     WorldManager.getInstance().reset();
+  }
+
+  // TODO: Ugly hack for now
+  public static CompositeEventBus getEventBus() {
+    return eventBus;
   }
 
   /** Clears everything to do with the game model. Including managers. */
