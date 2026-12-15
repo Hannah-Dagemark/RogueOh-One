@@ -31,6 +31,7 @@ public class PlayerEntity extends Entity {
   private PlayerMovement movement;
   private static final float pickupRange = 5;
   private static final float descendRange = 5;
+  private static final float healtingPerSecond = 1.5f;
 
   public PlayerEntity(int id) {
     super(id);
@@ -51,6 +52,8 @@ public class PlayerEntity extends Entity {
    */
   public void update(Vector2 movementInput, float deltaTime) {
     movement.update(movementInput, deltaTime);
+
+    getComponent(HealthComponent.class).accumulatedHealing += deltaTime * healtingPerSecond;
   }
 
   /**

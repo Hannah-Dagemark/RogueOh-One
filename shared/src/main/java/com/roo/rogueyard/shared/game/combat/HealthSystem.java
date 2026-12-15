@@ -31,6 +31,8 @@ public class HealthSystem extends ECSSystemSingle<HealthComponent> {
     component.accumulatedHealing = 0;
     component.accumulatedDamage = DamageTypes.zero();
 
+    component.health = Math.clamp(component.health, 0, component.maxHealth);
+
     component.invincibilityTimer =
         Math.max(0, component.invincibilityTimer - ECSManager.getInstance().getDeltaTime());
 
