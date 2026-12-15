@@ -93,10 +93,6 @@ public class PlayerInputProcessor extends InputAdapter {
         gameModel.playerSwapHotbar();
         yield true;
       }
-      case Input.Keys.F -> {
-        gameModel.fireBullet();
-        yield true;
-      }
       default -> false;
     };
   }

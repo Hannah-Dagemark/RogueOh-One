@@ -55,7 +55,6 @@ public final class GameModel {
   private boolean dashInput;
   private boolean paused;
   private boolean descendNextFrame;
-  private int temporaryAmmoCount = 5;
 
   /** Creates a new game model. */
   public GameModel() {
@@ -155,14 +154,6 @@ public final class GameModel {
 
   public void playerSwapHotbar() {
     player.getComponent(InventoryComponent.class).swapSlots(player, eventBus);
-  }
-
-  // TODO: Move into gun / player concern
-  public void fireBullet() {
-    temporaryAmmoCount = (temporaryAmmoCount > 1) ? temporaryAmmoCount - 1 : 5;
-    UpdateAmmoEvent fireBulletEvent =
-        new UpdateAmmoEvent(player, ShotgunShell.class, temporaryAmmoCount);
-    eventBus.external.publish(fireBulletEvent);
   }
 
   /**

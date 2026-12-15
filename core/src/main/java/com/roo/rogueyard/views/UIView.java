@@ -9,15 +9,12 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.Value;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
-import com.roo.rogueyard.render.element.GameRenderableElement;
-import com.roo.rogueyard.render.element.elements.AmmoCountTable;
-import com.roo.rogueyard.render.element.elements.HealthBarTable;
-import com.roo.rogueyard.render.element.elements.InventoryTable;
-import com.roo.rogueyard.render.element.elements.PauseButtonTable;
-import com.roo.rogueyard.render.element.elements.PauseMenuTable;
+import com.roo.rogueyard.render.tables.AmmoCountTable;
+import com.roo.rogueyard.render.tables.HealthBarTable;
+import com.roo.rogueyard.render.tables.InventoryTable;
+import com.roo.rogueyard.render.tables.PauseButtonTable;
+import com.roo.rogueyard.render.tables.PauseMenuTable;
 import com.roo.rogueyard.screens.GameControllerScreen;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * The View responsible for rendering the User Interface during the main gameplay loop. This
@@ -36,8 +33,6 @@ public class UIView implements View {
   private AmmoCountTable ammoCountTable;
   private PauseButtonTable pauseButtonTable;
   private final Viewport uiViewport;
-
-  private final List<GameRenderableElement> renderableElementsHover = new ArrayList<>();
 
   public UIView(Stage gameUIStage, boolean debugMode, Vector2 defaultViewportSize) {
     batch = new SpriteBatch();
