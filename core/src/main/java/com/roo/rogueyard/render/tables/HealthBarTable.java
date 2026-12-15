@@ -41,7 +41,7 @@ public class HealthBarTable extends BarTable {
     HealthComponent healthComponent = event.healthComponent();
     float health = healthComponent.health;
     float maxHealth = healthComponent.maxHealth;
-    setLabelText("%s / %s".formatted(health, maxHealth));
+    setLabelText("%.1f / %.1f".formatted(health, maxHealth));
 
     float filled = health / maxHealth;
     reselectSprite(filled);
