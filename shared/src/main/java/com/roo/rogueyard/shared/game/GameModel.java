@@ -4,17 +4,20 @@ package com.roo.rogueyard.shared.game;
 import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.shared.engine.ecs.ComponentManager;
 import com.roo.rogueyard.shared.engine.ecs.ECSManager;
+import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
 import com.roo.rogueyard.shared.engine.ecs.SystemManager;
 import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
 import com.roo.rogueyard.shared.game.asset.AssetSourceComponent;
 import com.roo.rogueyard.shared.game.combat.AllegianceComponent;
 import com.roo.rogueyard.shared.game.combat.BulletComponent;
+import com.roo.rogueyard.shared.game.combat.CreatedByComponent;
 import com.roo.rogueyard.shared.game.combat.DeathComponent;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.combat.HealthSystem;
 import com.roo.rogueyard.shared.game.combat.ResistanceSystem;
 import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
+import com.roo.rogueyard.shared.game.combat.damage.DamageFactorsComponent;
 import com.roo.rogueyard.shared.game.combat.weapon.WeaponComponent;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
 import com.roo.rogueyard.shared.game.event.GameEventBus;
@@ -28,10 +31,12 @@ import com.roo.rogueyard.shared.game.item.InventoryComponent;
 import com.roo.rogueyard.shared.game.item.items.ShotgunShell;
 import com.roo.rogueyard.shared.game.npc.ecs.HuntBehaviourSystem;
 import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourSystem;
+import com.roo.rogueyard.shared.game.npc.ecs.XpComponent;
 import com.roo.rogueyard.shared.game.physics.PhysicsSystem;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.physics.VelocityFactorSystem;
 import com.roo.rogueyard.shared.game.physics.VelocitySystem;
+import com.roo.rogueyard.shared.game.player.LevelSystem;
 import com.roo.rogueyard.shared.game.player.PlayerEntity;
 import com.roo.rogueyard.shared.game.player.PlayerFactory;
 import com.roo.rogueyard.shared.game.sound.MusicTrack;
@@ -44,6 +49,7 @@ import com.roo.rogueyard.shared.game.world.WorldManager;
 public final class GameModel {
   private static final CompositeEventBus eventBus = new CompositeEventBus();
 
+  private Entity[] enemies;
   private final PlayerEntity player;
   private final PseudoSeed seed;
   private Vector2 movementInput = new Vector2();
@@ -69,7 +75,7 @@ public final class GameModel {
     player = PlayerFactory.createPlayer(eventBus);
     initItems();
 
-    eventBus.external.publish(new PlayMusicEvent(MusicTrack.BANJOES, true)); // adds music :D
+    eventBus.external.publish(new PlayMusicEvent(MusicTrack.BANJOES, 0.3f, true)); // adds music :D
 
     eventBus.internal.subscribe(DescendEvent.class, this::onDescend);
 
@@ -88,8 +94,11 @@ public final class GameModel {
     ComponentManager.getInstance().registerComponent(InventoryComponent.class);
     ComponentManager.getInstance().registerComponent(AllegianceComponent.class);
     ComponentManager.getInstance().registerComponent(AssetSourceComponent.class);
+    ComponentManager.getInstance().registerComponent(XpComponent.class);
+    ComponentManager.getInstance().registerComponent(DamageFactorsComponent.class);
     ComponentManager.getInstance().registerComponent(PreserveBetweenScenesComponent.class);
     ComponentManager.getInstance().registerComponent(DeathComponent.class);
+    ComponentManager.getInstance().registerComponent(CreatedByComponent.class);
   }
 
   /** Sets up all ECS systems. */
@@ -104,6 +113,7 @@ public final class GameModel {
     new VelocitySystem();
     new VelocityFactorSystem();
     new VisualSystem(eventBus);
+    new LevelSystem(eventBus);
   }
 
   private void initWorld() {

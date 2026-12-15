@@ -24,6 +24,7 @@ import com.roo.rogueyard.shared.game.item.items.ScrappyRevolver;
 import com.roo.rogueyard.shared.game.item.items.TheFirstRock;
 import com.roo.rogueyard.shared.game.item.items.UltraRifle;
 import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourComponent;
+import com.roo.rogueyard.shared.game.npc.ecs.XpComponent;
 import com.roo.rogueyard.shared.game.physics.BodyBlueprint;
 import com.roo.rogueyard.shared.game.physics.PhysicsBodyComponent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
@@ -40,6 +41,12 @@ import java.util.Random;
  * structuring.
  */
 public class BulkerNpcFactory implements NpcFactory {
+  private static final float baseHealth = 100f;
+  private static final float layerHealthFactor = 1.1f;
+  private static final float baseXp = 25;
+  private static final float layerXpFactor = 1.1f;
+  private static final float baseDamage = 15;
+  private static final float layerDamageFactor = 1.05f;
   private static final float radius = 3f;
   private static final float linearDamping = 1f;
   private static final float density = 3f;
@@ -58,14 +65,20 @@ public class BulkerNpcFactory implements NpcFactory {
 
   @Override
   public Entity createNPC(Vector2 position) {
+    int layer = WorldManager.getInstance().getCurrentLayerNumber();
+    float health = baseHealth * (float) Math.pow(layerHealthFactor, layer);
+    int xp = Math.round(baseXp * (float) Math.pow(layerXpFactor, layer));
+    int damage = Math.round(baseDamage * (float) Math.pow(layerDamageFactor, layer));
+
     Entity enemy = EntityManager.getInstance().createEntity();
     enemy.addComponent(new TransformComponent(position, scale, 0f));
     enemy.addComponent(new PhysicsBodyComponent(bodyBlueprint()));
     enemy.addComponent(new AssetSourceComponent(AssetSource.BULKER));
-    enemy.addComponent(new HealthComponent(100));
-    enemy.addComponent(new BaseDamageComponent(new DamageTypes(0, 15, 0, 0, 0)));
+    enemy.addComponent(new HealthComponent(health));
+    enemy.addComponent(new BaseDamageComponent(DamageTypes.melee(damage)));
     enemy.addComponent(new TrackingBehaviourComponent(200));
     enemy.addComponent(new VisualComponent(VisualType.ENEMY, true));
+    enemy.addComponent(new XpComponent(xp));
     enemy.addComponent(new AllegianceComponent(AllegianceType.HOSTILE));
     enemy.addComponent(new DeathComponent(onDeath(enemy)));
     return enemy;

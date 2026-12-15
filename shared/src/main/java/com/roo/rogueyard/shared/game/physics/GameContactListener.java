@@ -10,8 +10,12 @@ import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
 import com.roo.rogueyard.shared.game.combat.AllegianceComponent;
 import com.roo.rogueyard.shared.game.combat.BulletComponent;
+import com.roo.rogueyard.shared.game.combat.CreatedByComponent;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
+import com.roo.rogueyard.shared.game.combat.damage.DamageFactorsComponent;
+import com.roo.rogueyard.shared.game.combat.damage.DamageTypes;
+import java.util.Optional;
 
 /**
  * Box2D contact listener that resolves combat damage and projectile lifecycle events on entity
@@ -61,22 +65,38 @@ class GameContactListener implements ContactListener {
       return;
     }
 
-    var targetHealth = target.getComponent(HealthComponent.class);
-    var attackerDamage = attacker.getComponent(BaseDamageComponent.class);
-
-    if (targetHealth != null && attackerDamage != null && targetHealth.invincibilityTimer <= 0) {
-      targetHealth.accumulatedDamage.add(attackerDamage.baseDamage);
-      targetHealth.invincibilityTimer += targetHealth.invincibilityDuration;
-    }
-
     var bullet = attacker.getComponent(BulletComponent.class);
     if (bullet != null) {
       if (bullet.pierce > 0) {
         bullet.pierce--;
-        // TODO: reduce damage with damage factor here
       } else {
         EntityManager.getInstance().destroyEntity(attacker);
       }
     }
+
+    var targetHealth = target.getComponent(HealthComponent.class);
+    var attackerDamage = attacker.getComponent(BaseDamageComponent.class);
+
+    if (targetHealth == null || attackerDamage == null || targetHealth.invincibilityTimer > 0) {
+      return;
+    }
+
+    // NOTE: Invincibility added here to avoid double collisions on the same frame.
+    targetHealth.invincibilityTimer =
+        Math.max(targetHealth.invincibilityTimer, targetHealth.invincibilityDuration);
+
+    var createdBy = attacker.getComponent(CreatedByComponent.class);
+    Entity effectiveAttacker = createdBy != null ? createdBy.entity : attacker;
+
+    targetHealth.mostRecentAttacker = Optional.of(effectiveAttacker);
+
+    var damageFactors = effectiveAttacker.getComponent(DamageFactorsComponent.class);
+
+    DamageTypes baseDamage = attacker.getComponent(BaseDamageComponent.class).baseDamage;
+    if (damageFactors != null) {
+      baseDamage = baseDamage.mul(damageFactors.damageFactors);
+    }
+
+    targetHealth.accumulatedDamage = targetHealth.accumulatedDamage.add(attackerDamage.baseDamage);
   }
 }

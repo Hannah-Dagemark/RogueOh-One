@@ -60,6 +60,9 @@ public class GameControllerScreen extends BaseScreen {
     setDevMode = devMode;
 
     this.defaultViewportSize = defaultAspectRatio.scl(defaultViewportWidth / defaultAspectRatio.x);
+
+    gameUIStage = new Stage();
+    uiView = new UIView(gameUIStage, setDevMode, defaultViewportSize);
   }
 
   @Override
@@ -72,11 +75,8 @@ public class GameControllerScreen extends BaseScreen {
 
   @Override
   public void show() {
-    gameUIStage = new Stage();
-
     gameModel = new GameModel(seed);
     gameView = new GameView(setDevMode, defaultViewportSize);
-    uiView = new UIView(gameUIStage, setDevMode, defaultViewportSize);
     sceneTransitionView = new SceneTransitionView();
     sceneTransitionView.startDescend(1); // Show layer 1 when the game starts.
     sceneTransitionView.setProgress(0.5f); // Start half way through.

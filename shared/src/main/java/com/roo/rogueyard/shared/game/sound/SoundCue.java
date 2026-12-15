@@ -21,6 +21,8 @@ public enum SoundCue {
   NEW_ROUND,
   EQUIP,
   UNEQUIP,
+  SHOOT,
+  DESCEND,
   USE,
   RELOAD,
 }

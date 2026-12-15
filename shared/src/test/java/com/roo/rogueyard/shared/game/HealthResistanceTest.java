@@ -9,6 +9,7 @@ import com.roo.rogueyard.shared.game.asset.AssetSourceComponent;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.combat.ResistanceComponent;
 import com.roo.rogueyard.shared.game.combat.damage.DamageResistance;
+import com.roo.rogueyard.shared.game.combat.damage.DamageTypes;
 import org.junit.jupiter.api.Test;
 
 class HealthResistanceTest extends IntegrationTest {
@@ -22,7 +23,7 @@ class HealthResistanceTest extends IntegrationTest {
     entity.addComponent(new HealthComponent(maxHealth));
 
     var health = entity.getComponent(HealthComponent.class);
-    health.accumulatedDamage.basic += damage;
+    health.accumulatedDamage = health.accumulatedDamage.add(DamageTypes.basic(damage));
 
     assertEquals(maxHealth, health.health);
 
@@ -42,8 +43,8 @@ class HealthResistanceTest extends IntegrationTest {
     entity.addComponent(new HealthComponent(maxHealth));
 
     var health = entity.getComponent(HealthComponent.class);
-    health.accumulatedDamage.basic += basicDamage;
-    health.accumulatedDamage.ranged += rangedDamage;
+    health.accumulatedDamage =
+        health.accumulatedDamage.add(new DamageTypes(basicDamage, 0, rangedDamage, 0, 0));
 
     assertEquals(maxHealth, health.health);
 
@@ -64,7 +65,7 @@ class HealthResistanceTest extends IntegrationTest {
     entity.addComponent(new ResistanceComponent(new DamageResistance(resistance, 1f, 1f, 1f, 1f)));
 
     var health = entity.getComponent(HealthComponent.class);
-    health.accumulatedDamage.basic += damage;
+    health.accumulatedDamage = health.accumulatedDamage.add(DamageTypes.basic(damage));
 
     assertEquals(maxHealth, health.health);
 

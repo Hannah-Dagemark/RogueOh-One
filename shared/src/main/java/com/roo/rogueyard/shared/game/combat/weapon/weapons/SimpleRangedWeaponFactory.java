@@ -6,6 +6,7 @@ import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
 import com.roo.rogueyard.shared.game.GameModel;
 import com.roo.rogueyard.shared.game.asset.AssetSource;
+import com.roo.rogueyard.shared.game.combat.CreatedByComponent;
 import com.roo.rogueyard.shared.game.combat.projectile.ProjectileFactory;
 import com.roo.rogueyard.shared.game.combat.projectile.ProjectilePositionGiver;
 import com.roo.rogueyard.shared.game.combat.projectile.ProjectileVelocityGiver;
@@ -110,11 +111,12 @@ class SimpleRangedWeaponFactory {
   }
 
   protected void action(WeaponContext ctx) {
-    Vector2 initialPosition =
-        ctx.useInput.usedByEntity().getComponent(TransformComponent.class).position;
+    Entity usedByEntity = ctx.useInput.usedByEntity();
+
+    Vector2 initialPosition = usedByEntity.getComponent(TransformComponent.class).position;
     Vector2 direction = new Vector2(ctx.useInput.direction()).sub(initialPosition).nor();
 
-    createProjectiles(initialPosition, direction);
+    createProjectiles(initialPosition, direction, usedByEntity);
 
     if (singleUse) {
       ctx.useInput
@@ -128,12 +130,15 @@ class SimpleRangedWeaponFactory {
     ctx.useInput = null;
   }
 
-  protected void createProjectiles(Vector2 initialPosition, Vector2 direction) {
+  protected void createProjectiles(
+      Vector2 initialPosition, Vector2 direction, Entity usedByEntity) {
     for (int i = 0; i < projectileCount; i++) {
       Vector2 position = projectilePositionGiver.position(initialPosition, direction);
       Vector2 velocity = projectileVelocityGiver.velocity(direction);
 
-      projectileFactory.create(position, velocity);
+      Entity projectile = projectileFactory.create(position, velocity);
+
+      projectile.addComponent(new CreatedByComponent(usedByEntity));
     }
   }
 }
