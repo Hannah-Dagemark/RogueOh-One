@@ -8,6 +8,7 @@ import com.roo.rogueyard.shared.game.combat.BulletComponent;
 import com.roo.rogueyard.shared.game.combat.CollisionMask;
 import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
 import com.roo.rogueyard.shared.game.combat.damage.DamageTypes;
+import com.roo.rogueyard.shared.game.item.InventoryType;
 import com.roo.rogueyard.shared.game.item.Item;
 import com.roo.rogueyard.shared.game.item.Usable;
 import com.roo.rogueyard.shared.game.physics.BodyBlueprint;
@@ -32,6 +33,11 @@ public class Rifle extends Item implements Usable {
   @Override
   public String getItemDescription() {
     return "There are those who think they can outsmart you. Maybe, maybe. But you've yet to meet someone who can outsmart Boolet";
+  }
+
+  @Override
+  public InventoryType getInventoryType() {
+    return InventoryType.HELD;
   }
 
   @Override

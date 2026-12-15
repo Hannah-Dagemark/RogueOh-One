@@ -1,6 +1,9 @@
 /* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
 package com.roo.rogueyard.views;
 
+import static com.roo.rogueyard.screens.GameControllerScreen.defaultAspectRatio;
+import static com.roo.rogueyard.screens.GameControllerScreen.defaultViewportWidth;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -35,12 +38,6 @@ public class GameView {
 
   /** The scale factor for the sprite of all objects from model. */
   public static final float modelSpriteScaleFactor = 1f / hitboxToSpriteScaleFactor;
-
-  /** The default aspect ratio of the game viewport. */
-  public static final Vector2 defaultAspectRatio = new Vector2(16f, 9f);
-
-  /** The default viewport width in pixels. */
-  public static final float defaultViewportWidth = 1920f;
 
   /** The base amount of zoom on the camera. */
   private static final float baseCameraZoom = 0.25f;
@@ -87,20 +84,19 @@ public class GameView {
   public final Consumer<CreateVisualLayerEvent> createVisualMapListener =
       this::onCreateVisualLayerEvent;
 
-  public GameView(boolean devMode) {
+  public GameView(boolean devMode, Vector2 defaultViewportSize) {
     this.debug = devMode;
 
     batch = new SpriteBatch();
     renderableFactory = new GameRenderableFactory();
 
-    Vector2 viewportSize = defaultAspectRatio.scl(defaultViewportWidth / defaultAspectRatio.x);
-    camera = new OrthographicCamera(viewportSize.x, viewportSize.y);
+    camera = new OrthographicCamera(defaultViewportSize.x, defaultViewportSize.y);
     camera.zoom = baseCameraZoom * GameView.modelSpriteScaleFactor;
     camera.update();
 
     cameraController = new CameraController(camera);
 
-    gameViewport = new FillViewport(viewportSize.x, viewportSize.y, camera);
+    gameViewport = new FillViewport(defaultViewportSize.x, defaultViewportSize.y, camera);
     gameViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
   }
 

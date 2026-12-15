@@ -8,6 +8,7 @@ import com.roo.rogueyard.shared.game.combat.BulletComponent;
 import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
 import com.roo.rogueyard.shared.game.combat.damage.DamageTypes;
 import com.roo.rogueyard.shared.game.item.InventoryComponent;
+import com.roo.rogueyard.shared.game.item.InventoryType;
 import com.roo.rogueyard.shared.game.item.Item;
 import com.roo.rogueyard.shared.game.item.Usable;
 import com.roo.rogueyard.shared.game.physics.BodyBlueprint;
@@ -35,6 +36,11 @@ public class Rock extends Item implements Usable {
   @Override
   public String getItemDescription() {
     return "It may just be a rock, but a rock can do a lot. Pretty good for throwing at things.";
+  }
+
+  @Override
+  public InventoryType getInventoryType() {
+    return InventoryType.HELD;
   }
 
   @Override
