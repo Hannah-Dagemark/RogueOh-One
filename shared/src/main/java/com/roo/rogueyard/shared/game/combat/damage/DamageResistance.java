@@ -15,9 +15,4 @@ public class DamageResistance extends DamageTypes {
   public DamageResistance(float basic, float melee, float ranged, float bleed, float poison) {
     super(basic, melee, ranged, bleed, poison);
   }
-
-  /** Applies the resistances to the given accumulated damage. */
-  public void apply(AccumulatedDamage damage) {
-    damage.mul(this);
-  }
 }

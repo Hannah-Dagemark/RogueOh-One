@@ -11,6 +11,7 @@ import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
 import com.roo.rogueyard.shared.game.asset.AssetSourceComponent;
 import com.roo.rogueyard.shared.game.combat.AllegianceComponent;
 import com.roo.rogueyard.shared.game.combat.BulletComponent;
+import com.roo.rogueyard.shared.game.combat.CreatedByComponent;
 import com.roo.rogueyard.shared.game.combat.DeathComponent;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.combat.HealthSystem;
@@ -97,6 +98,7 @@ public final class GameModel {
     ComponentManager.getInstance().registerComponent(DamageFactorsComponent.class);
     ComponentManager.getInstance().registerComponent(PreserveBetweenScenesComponent.class);
     ComponentManager.getInstance().registerComponent(DeathComponent.class);
+    ComponentManager.getInstance().registerComponent(CreatedByComponent.class);
   }
 
   /** Sets up all ECS systems. */

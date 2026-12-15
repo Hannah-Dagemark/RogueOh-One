@@ -12,6 +12,7 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 import com.roo.rogueyard.render.tables.AmmoCountTable;
 import com.roo.rogueyard.render.tables.HealthBarTable;
 import com.roo.rogueyard.render.tables.InventoryTable;
+import com.roo.rogueyard.render.tables.LevelBarTable;
 import com.roo.rogueyard.render.tables.PauseButtonTable;
 import com.roo.rogueyard.render.tables.PauseMenuTable;
 import com.roo.rogueyard.screens.GameControllerScreen;
@@ -30,6 +31,7 @@ public class UIView implements View {
   private PauseMenuTable pauseMenuTable;
   private InventoryTable inventoryTable;
   private HealthBarTable healthBarTable;
+  private LevelBarTable levelBarTable;
   private AmmoCountTable ammoCountTable;
   private PauseButtonTable pauseButtonTable;
   private final Viewport uiViewport;
@@ -61,6 +63,7 @@ public class UIView implements View {
    */
   public void addSubscribers(GameControllerScreen gameController) {
     this.healthBarTable.addSubscribers(gameController);
+    this.levelBarTable.addSubscribers(gameController);
     this.inventoryTable.addSubscribers(gameController);
     this.ammoCountTable.addSubscribers(gameController);
     this.pauseButtonTable.addSubscribers(gameController);
@@ -109,6 +112,7 @@ public class UIView implements View {
   private void setupUIElements() {
     this.inventoryTable = new InventoryTable();
     this.healthBarTable = new HealthBarTable();
+    this.levelBarTable = new LevelBarTable();
     this.ammoCountTable = new AmmoCountTable();
     this.pauseButtonTable = new PauseButtonTable();
     this.pauseMenuTable = new PauseMenuTable();
@@ -123,6 +127,12 @@ public class UIView implements View {
         .size(Value.percentWidth(0.06f, uiTable), Value.percentWidth(0.06f, uiTable))
         .top()
         .right();
+    uiTable.row();
+    uiTable
+        .add(levelBarTable)
+        .size(Value.percentWidth(0.07f, uiTable), Value.percentWidth(0.14f, uiTable))
+        .top()
+        .left();
     uiTable.row();
     uiTable
         .add(ammoCountTable)

@@ -7,12 +7,10 @@ import com.roo.rogueyard.shared.game.asset.AssetSource;
 import com.roo.rogueyard.shared.game.combat.damage.DamageFactorsComponent;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
 import com.roo.rogueyard.shared.game.event.events.PlaySoundEvent;
+import com.roo.rogueyard.shared.game.event.events.UpdateXpEvent;
 import com.roo.rogueyard.shared.game.sound.SoundCue;
 
-/**
- * if youre wondering why this is written like a system that can work for ANY entity instead of just
- * being a singleton, the idea is that it would be easier to use when converting to multiplayer.
- */
+/** Handles triggering level ups for enties and modifies their stats. */
 public class LevelSystem extends ECSSystemSingle<LevelComponent> {
   private final CompositeEventBus eventBus;
   private float levelUpStatMultiplier = 1.1f;
@@ -24,9 +22,12 @@ public class LevelSystem extends ECSSystemSingle<LevelComponent> {
 
   @Override
   protected void updateSingle(Entity entity, LevelComponent level) {
-    level.accumulatedXp = 1;
-
     level.xp += level.accumulatedXp;
+
+    if (level.accumulatedXp > 0) {
+      eventBus.external.publish(new UpdateXpEvent(entity, level));
+    }
+
     level.accumulatedXp = 0;
 
     int levels = 0;
@@ -45,12 +46,10 @@ public class LevelSystem extends ECSSystemSingle<LevelComponent> {
     levelComponent.level += levels;
     eventBus.external.publish(new PlaySoundEvent(AssetSource.PLAYER, SoundCue.LEVEL_UP));
     updateStats(entity, levels, levelComponent);
-    /** #TODO Needs some visual effects and a number showing what level you are */
   }
 
   private void updateStats(Entity entity, int levels, LevelComponent levelComponent) {
     float totalStatGain = (float) Math.pow(levelUpStatMultiplier, levels);
     entity.getComponent(DamageFactorsComponent.class).damageFactors.scl(totalStatGain);
-    System.out.println(levels);
   }
 }

@@ -6,8 +6,7 @@ import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
 import com.roo.rogueyard.shared.game.GameModel;
 import com.roo.rogueyard.shared.game.asset.AssetSource;
-import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
-import com.roo.rogueyard.shared.game.combat.damage.DamageFactorsComponent;
+import com.roo.rogueyard.shared.game.combat.CreatedByComponent;
 import com.roo.rogueyard.shared.game.combat.projectile.ProjectileFactory;
 import com.roo.rogueyard.shared.game.combat.projectile.ProjectilePositionGiver;
 import com.roo.rogueyard.shared.game.combat.projectile.ProjectileVelocityGiver;
@@ -138,13 +137,7 @@ class SimpleRangedWeaponFactory {
 
       Entity projectile = projectileFactory.create(position, velocity);
 
-      var damageFactors = usedByEntity.getComponent(DamageFactorsComponent.class);
-      if (damageFactors != null) {
-        projectile
-            .getComponent(BaseDamageComponent.class)
-            .baseDamage
-            .mul(damageFactors.damageFactors);
-      }
+      projectile.addComponent(new CreatedByComponent(usedByEntity));
     }
   }
 }

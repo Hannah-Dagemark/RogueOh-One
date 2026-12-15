@@ -5,9 +5,12 @@ import com.roo.rogueyard.shared.engine.ecs.ECSManager;
 import com.roo.rogueyard.shared.engine.ecs.ECSSystemSingle;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
+import com.roo.rogueyard.shared.game.combat.damage.DamageTypes;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
 import com.roo.rogueyard.shared.game.event.events.PlaySoundEvent;
 import com.roo.rogueyard.shared.game.event.events.UpdateHealthEvent;
+import com.roo.rogueyard.shared.game.npc.ecs.XpComponent;
+import com.roo.rogueyard.shared.game.player.LevelComponent;
 import com.roo.rogueyard.shared.game.sound.SoundCue;
 
 public class HealthSystem extends ECSSystemSingle<HealthComponent> {
@@ -24,6 +27,9 @@ public class HealthSystem extends ECSSystemSingle<HealthComponent> {
     float previousHealth = component.health;
     component.health += component.accumulatedHealing;
     component.health -= component.accumulatedDamage.total();
+
+    component.accumulatedHealing = 0;
+    component.accumulatedDamage = DamageTypes.zero();
 
     component.invincibilityTimer =
         Math.max(0, component.invincibilityTimer - ECSManager.getInstance().getDeltaTime());
@@ -42,11 +48,15 @@ public class HealthSystem extends ECSSystemSingle<HealthComponent> {
       if (entity.getComponent(DeathComponent.class) != null) {
         entity.getComponent(DeathComponent.class).triggerDeathEffect();
       }
+
+      var attackerLevel = component.mostRecentAttacker.get().getComponent(LevelComponent.class);
+      var targetXp = entity.getComponent(XpComponent.class);
+      if (attackerLevel != null && targetXp != null) {
+        attackerLevel.accumulatedXp += targetXp.xp;
+      }
+
       eventBus.external.publish(new PlaySoundEvent(entity, SoundCue.DIE));
       EntityManager.getInstance().destroyEntity(entity);
     }
-
-    component.accumulatedHealing = 0;
-    component.accumulatedDamage.reset();
   }
 }
