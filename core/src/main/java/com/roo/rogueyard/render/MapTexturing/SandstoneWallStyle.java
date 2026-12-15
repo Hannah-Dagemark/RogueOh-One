@@ -18,7 +18,7 @@ public final class SandstoneWallStyle implements WallStyle {
 
   private static final int DEFAULT_COURSE_HEIGHT_PX = 5;
   private static final int DEFAULT_BLOCK_WIDTH_PX = 8;
-  private static final int DEFAULT_WALL_HEIGHT_PX = 15;
+  private static final int DEFAULT_WALL_HEIGHT_PX = 35;
 
   private final int[] ramp;
   private final int courseHeightPx;
