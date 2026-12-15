@@ -2,7 +2,7 @@
 package com.roo.rogueyard.shared.engine.utils;
 
 /**
- * A function that can a t-value between 0 and 1 to a new t-value between 0 and 1 using an easing
+ * A function that remaps a t-value between 0 and 1 to a new t-value between 0 and 1 using an easing
  * function. All math functions taken from {@link https://easings.net/}.
  */
 @FunctionalInterface
