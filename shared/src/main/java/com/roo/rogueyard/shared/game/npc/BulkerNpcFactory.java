@@ -65,7 +65,7 @@ public class BulkerNpcFactory implements NpcFactory {
                   .add(10 * layer, Optional.of(new Rifle()))
                   .add(2 * (layer - 5), Optional.of(new SawedOffDoubleBarrelShotgun()))
                   .add(2 * (layer - 5), Optional.of(new UltraRifle()))
-                  .add(500 - 100 * layer, Optional.of(new ScrappyRevolver()))
+                  .add(1000 - 100 * layer, Optional.of(new ScrappyRevolver()))
                   .add(2 * (layer - 5), Optional.of(new SacredRevolver()))
                   .add(2 * (layer - 5), Optional.of(new TheFirstRock()));
           Optional<Item> item = rc.next();
