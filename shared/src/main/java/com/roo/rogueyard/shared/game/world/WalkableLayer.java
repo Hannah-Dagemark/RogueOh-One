@@ -110,7 +110,7 @@ public class WalkableLayer {
    * @return A fixed array of the generated enemies
    */
   private Entity[] generateEnemies(Random randomNumberGenerator, int difficultyFactor) {
-    BulkerNpcFactory standardEnemyFactory = new BulkerNpcFactory();
+    BulkerNpcFactory standardEnemyFactory = new BulkerNpcFactory(randomNumberGenerator);
     int amountOfEnemies = randomNumberGenerator.nextInt(difficultyFactor, difficultyFactor * 2);
     Entity[] enemies = new Entity[amountOfEnemies];
     for (int i = 0; i < amountOfEnemies; i++) {

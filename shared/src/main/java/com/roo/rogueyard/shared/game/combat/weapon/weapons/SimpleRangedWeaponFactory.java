@@ -47,13 +47,14 @@ class SimpleRangedWeaponFactory {
       ProjectileFactory projectileFactory,
       ProjectilePositionGiver projectilePositionGiver,
       ProjectileVelocityGiver projectileVelocityGiver) {
-    this.assetSource = assetSource;
-    this.cooldownTime = cooldownTime;
-    this.projectileCount = projectileCount;
-    this.projectileFactory = projectileFactory;
-    this.projectilePositionGiver = projectilePositionGiver;
-    this.projectileVelocityGiver = projectileVelocityGiver;
-    this.singleUse = false;
+    this(
+        assetSource,
+        cooldownTime,
+        projectileCount,
+        projectileFactory,
+        projectilePositionGiver,
+        projectileVelocityGiver,
+        false);
   }
 
   /**
