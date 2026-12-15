@@ -28,8 +28,8 @@ public abstract class Item {
   public abstract String getItemDescription();
 
   /** Run when this item is equipped. */
-  public void onEquip() {};
+  public void onEquip() {}
 
   /** Run when this item is unequipped. */
-  public void onUnequip() {};
+  public void onUnequip() {}
 }

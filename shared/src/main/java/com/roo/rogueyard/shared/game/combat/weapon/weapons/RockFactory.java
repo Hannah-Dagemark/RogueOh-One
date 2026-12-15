@@ -1,3 +1,4 @@
+/* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
 package com.roo.rogueyard.shared.game.combat.weapon.weapons;
 
 import com.badlogic.gdx.math.Vector2;
