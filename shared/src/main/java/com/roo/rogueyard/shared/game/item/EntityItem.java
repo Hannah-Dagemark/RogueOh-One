@@ -10,6 +10,11 @@ public abstract class EntityItem extends Item {
   private final EntityFactory factory;
   protected Entity entity;
 
+  /**
+   * Create an EntityItem.
+   *
+   * @param factory The factory to used to create the entity this item represents.
+   */
   public EntityItem(EntityFactory factory) {
     this.factory = factory;
   }

@@ -9,4 +9,8 @@ public class WeaponFactory {
   public static Entity createRifle() {
     return RifleFactory.create();
   }
+
+  public static Entity createRock() {
+    return RockFactory.create();
+  }
 }
