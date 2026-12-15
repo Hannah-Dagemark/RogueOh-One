@@ -31,6 +31,7 @@ import com.roo.rogueyard.shared.game.visual.VisualComponent;
 import com.roo.rogueyard.shared.game.visual.VisualType;
 import com.roo.rogueyard.shared.game.world.WorldManager;
 import java.util.Optional;
+import java.util.Random;
 
 /**
  * Generic enemy Npc factory, which produces an enemy somewhere in the middle of the screen ( when
@@ -43,6 +44,17 @@ public class BulkerNpcFactory implements NpcFactory {
   private static final float linearDamping = 1f;
   private static final float density = 3f;
   private static final Vector2 scale = new Vector2(1f, 1f);
+
+  private final Random random;
+
+  /**
+   * Creates a new BulkerNpcFactory.
+   *
+   * @param random The random generator to use.
+   */
+  public BulkerNpcFactory(Random random) {
+    this.random = random;
+  }
 
   @Override
   public Entity createNPC(Vector2 position) {
@@ -78,7 +90,7 @@ public class BulkerNpcFactory implements NpcFactory {
     return () -> {
       int layer = WorldManager.getInstance().getCurrentLayerNumber();
       var rc =
-          new RandomCollection<Optional<Item>>()
+          new RandomCollection<Optional<Item>>(random)
               .add(1000, Optional.empty())
               .add(10 * layer, Optional.of(new DoubleBarrelShotgun()))
               .add(10 * layer, Optional.of(new Rifle()))
