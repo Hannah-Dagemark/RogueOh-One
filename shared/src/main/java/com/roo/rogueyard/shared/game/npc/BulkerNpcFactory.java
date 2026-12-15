@@ -4,6 +4,7 @@ package com.roo.rogueyard.shared.game.npc;
 import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
+import com.roo.rogueyard.shared.engine.utils.RandomCollection;
 import com.roo.rogueyard.shared.game.asset.AssetSource;
 import com.roo.rogueyard.shared.game.asset.AssetSourceComponent;
 import com.roo.rogueyard.shared.game.combat.AllegianceComponent;
@@ -14,7 +15,11 @@ import com.roo.rogueyard.shared.game.combat.DeathComponent;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
 import com.roo.rogueyard.shared.game.combat.damage.DamageTypes;
+import com.roo.rogueyard.shared.game.item.Item;
 import com.roo.rogueyard.shared.game.item.items.DoubleBarrelShotgun;
+import com.roo.rogueyard.shared.game.item.items.Revolver;
+import com.roo.rogueyard.shared.game.item.items.Rifle;
+import com.roo.rogueyard.shared.game.item.items.RifleLegendary;
 import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourComponent;
 import com.roo.rogueyard.shared.game.physics.BodyBlueprint;
 import com.roo.rogueyard.shared.game.physics.PhysicsBodyComponent;
@@ -22,6 +27,7 @@ import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.visual.VisualComponent;
 import com.roo.rogueyard.shared.game.visual.VisualType;
 import com.roo.rogueyard.shared.game.world.WorldManager;
+import java.util.Optional;
 
 /**
  * Generic enemy Npc factory, which produces an enemy somewhere in the middle of the screen ( when
@@ -48,17 +54,28 @@ public class BulkerNpcFactory implements NpcFactory {
     enemy.addComponent(new AllegianceComponent(AllegianceType.HOSTILE));
     enemy.addComponent(
         new DeathComponent(() -> {
-          WorldManager.getInstance()
-              .getCurrentLayer()
-              .dropItemOntoLayer(
-                  new DoubleBarrelShotgun(), enemy.getComponent(TransformComponent.class).position);
+          var rc =
+              new RandomCollection<Optional<Item>>()
+                  .add(100, Optional.empty())
+                  .add(40, Optional.of(new DoubleBarrelShotgun()))
+                  .add(40, Optional.of(new Rifle()))
+                  .add(1000, Optional.of(new RifleLegendary()));
+          if (WorldManager.getInstance().getCurrentLayerNumber() <= 5) {
+            rc.add(40, Optional.of(new Revolver()));
+          }
+          Optional<Item> item = rc.next();
+          if (item.isPresent()) {
+            WorldManager.getInstance()
+                .getCurrentLayer()
+                .dropItemOntoLayer(
+                    item.get(), enemy.getComponent(TransformComponent.class).position);
+          }
         }));
     return enemy;
   }
 
   /** Returns the enemy body blueprint. */
   private static BodyBlueprint bodyBlueprint() {
-
     short categoryMask = CollisionMask.builder().only(CategoryBits.HOSTILES).build().getMask();
 
     short collideMask = CollisionMask.builder().build().getMask();
