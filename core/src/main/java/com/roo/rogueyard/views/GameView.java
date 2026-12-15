@@ -42,6 +42,20 @@ public class GameView {
   /** The maximum player velocity the camera will zoom out for. */
   private static final float cameraZoomMaxPlayerVelocity = 10f;
 
+  /**
+   * The approximate amount of pixels along the width of the window. Used to match fullscreen
+   * graphics to the sprites.
+   */
+  public static final int horizontalPixelResolution =
+      Math.round(defaultViewportWidth * modelSpriteScaleFactor);
+
+  /**
+   * The approximate amount of pixels along the height of the window. Calculated using the base
+   * camera zoom and sprite scale factor.
+   */
+  public static final int verticalPixelResolution =
+      Math.round(horizontalPixelResolution * (defaultAspectRatio.y / defaultAspectRatio.x));
+
   /** Render debug views. */
   private final boolean debug;
 

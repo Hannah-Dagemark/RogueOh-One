@@ -86,7 +86,7 @@ public class PlayerInputProcessor extends InputAdapter {
         yield true;
       }
       case actionKey -> {
-        gameModel.playerAction();
+        gameModel.playerActionInput();
         yield true;
       }
       case swapHotbarKey -> {
