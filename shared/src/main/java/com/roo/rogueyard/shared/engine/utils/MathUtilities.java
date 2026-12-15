@@ -9,12 +9,11 @@ public class MathUtilities {
    * Gives a delta time adjusted t value that can be used for a lerp to move a constant factor from
    * a to b every second.
    *
-   * @param f How quickly a goes to b in percentage from a to b per second if a is set to this lerp
-   *     every deltaTime seconds.
+   * @param decay How fast to move from a to b. Useful range around 1 to 25. deltaTime seconds.
    * @param deltaTime The time since last call to this method.
    */
-  public static float tDTAdjusted(float f, float deltaTime) {
-    return 1f - (float) Math.pow((1f - f), deltaTime);
+  public static float tDTAdjusted(float decay, float deltaTime) {
+    return (float) Math.exp(-decay * deltaTime);
   }
 
   /**
@@ -22,13 +21,12 @@ public class MathUtilities {
    *
    * @param a The first value.
    * @param b The second value.
-   * @param f How quickly a goes to b in percentage per second if a is set to this lerp every
-   *     deltaTime seconds.
+   * @param decay How fast to move from a to b. Useful range around 1 to 25. deltaTime seconds.
    * @param deltaTime The time since last call to this method.
    * @return The interpolated value.
    */
-  public static float lerpDTAdjusted(float a, float b, float f, float deltaTime) {
-    return lerp(a, b, tDTAdjusted(f, deltaTime));
+  public static float lerpDTAdjusted(float a, float b, float decay, float deltaTime) {
+    return lerp(b, a, tDTAdjusted(decay, deltaTime));
   }
 
   /**
@@ -40,7 +38,7 @@ public class MathUtilities {
    * @return The interpolated value.
    */
   public static float lerp(float a, float b, float t) {
-    return a + t * (b - a);
+    return a + (b - a) * t;
   }
 
   /**
@@ -48,13 +46,12 @@ public class MathUtilities {
    *
    * @param a The first value.
    * @param b The second value.
-   * @param f How quickly a goes to b in percentage per second if a is set to this lerp every
-   *     deltaTime seconds.
+   * @param decay How fast to move from a to b. Useful range around 1 to 25. deltaTime seconds.
    * @param deltaTime The time since last call to this method.
    * @return The interpolated value.
    */
-  public static Vector2 lerpVector2DTAdjusted(Vector2 a, Vector2 b, float f, float deltaTime) {
-    return lerpVector2(a, b, tDTAdjusted(f, deltaTime));
+  public static Vector2 lerpDTAdjusted(Vector2 a, Vector2 b, float decay, float deltaTime) {
+    return lerp(b, a, tDTAdjusted(decay, deltaTime));
   }
 
   /**
@@ -65,7 +62,7 @@ public class MathUtilities {
    * @param t How far from a to b where 0 is a and 1 is b.
    * @return The interpolated value.
    */
-  public static Vector2 lerpVector2(Vector2 a, Vector2 b, float t) {
+  public static Vector2 lerp(Vector2 a, Vector2 b, float t) {
     return new Vector2(lerp(a.x, b.x, t), lerp(a.y, b.y, t));
   }
 

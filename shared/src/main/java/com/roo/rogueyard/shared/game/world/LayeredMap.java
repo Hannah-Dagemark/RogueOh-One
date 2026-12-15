@@ -42,7 +42,7 @@ public class LayeredMap {
       EntityManager.getInstance().cleanUpEntities();
       this.layers[currentLayerPosition] = null;
       this.currentLayerPosition++;
-      getCurrentLayer().activateLayer();
+      getCurrentLayer().activateLayer(this);
     } else {
       WorldManager.getInstance().newGamePlus();
     }

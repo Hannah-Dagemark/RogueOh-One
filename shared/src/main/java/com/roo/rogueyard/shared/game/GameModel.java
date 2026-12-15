@@ -8,8 +8,10 @@ import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
 import com.roo.rogueyard.shared.engine.ecs.SystemManager;
 import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
-import com.roo.rogueyard.shared.game.asset.AssetSource;
 import com.roo.rogueyard.shared.game.asset.AssetSourceComponent;
+import com.roo.rogueyard.shared.game.combat.AllegianceComponent;
+import com.roo.rogueyard.shared.game.combat.BulletComponent;
+import com.roo.rogueyard.shared.game.combat.DeathComponent;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.combat.HealthSystem;
 import com.roo.rogueyard.shared.game.combat.ResistanceSystem;
@@ -17,16 +19,18 @@ import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
 import com.roo.rogueyard.shared.game.combat.damage.DamageFactorsComponent;
 import com.roo.rogueyard.shared.game.combat.weapon.WeaponComponent;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
-import com.roo.rogueyard.shared.game.event.CreateVisualLayerEvent;
 import com.roo.rogueyard.shared.game.event.GameEventBus;
-import com.roo.rogueyard.shared.game.event.GameOverEvent;
-import com.roo.rogueyard.shared.game.event.PlayMusicEvent;
-import com.roo.rogueyard.shared.game.event.PlaySoundEvent;
-import com.roo.rogueyard.shared.game.event.UpdateHealthEvent;
+import com.roo.rogueyard.shared.game.event.events.CreateVisualLayerEvent;
+import com.roo.rogueyard.shared.game.event.events.DescendEvent;
+import com.roo.rogueyard.shared.game.event.events.GameOverEvent;
+import com.roo.rogueyard.shared.game.event.events.PlayMusicEvent;
+import com.roo.rogueyard.shared.game.event.events.UpdateAmmoEvent;
+import com.roo.rogueyard.shared.game.event.events.UpdateHealthEvent;
+import com.roo.rogueyard.shared.game.item.InventoryComponent;
+import com.roo.rogueyard.shared.game.item.items.ShotgunShell;
 import com.roo.rogueyard.shared.game.npc.ecs.HuntBehaviourSystem;
-import com.roo.rogueyard.shared.game.npc.ecs.XpComponent;
 import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourSystem;
-import com.roo.rogueyard.shared.game.physics.LayerBodyFactory;
+import com.roo.rogueyard.shared.game.npc.ecs.XpComponent;
 import com.roo.rogueyard.shared.game.physics.PhysicsSystem;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.physics.VelocityFactorSystem;
@@ -35,10 +39,10 @@ import com.roo.rogueyard.shared.game.player.LevelSystem;
 import com.roo.rogueyard.shared.game.player.PlayerEntity;
 import com.roo.rogueyard.shared.game.player.PlayerFactory;
 import com.roo.rogueyard.shared.game.sound.MusicTrack;
-import com.roo.rogueyard.shared.game.sound.SoundCue;
 import com.roo.rogueyard.shared.game.statemachine.GraphBundleManager;
 import com.roo.rogueyard.shared.game.statemachine.StateMachineSystem;
 import com.roo.rogueyard.shared.game.visual.VisualSystem;
+import com.roo.rogueyard.shared.game.world.PreserveBetweenScenesComponent;
 import com.roo.rogueyard.shared.game.world.WorldManager;
 
 /** Holds the game state. */
@@ -50,9 +54,12 @@ public final class GameModel {
   private final PseudoSeed seed;
   private Vector2 movementInput = new Vector2();
   private Vector2 pointerPositionInput = new Vector2();
+  private Vector2 relatvePointerPosition = new Vector2();
   private boolean pointerDownInput;
-  private boolean sprintInput;
-  private boolean descendInput;
+  private boolean playerActionInput;
+  private boolean dashInput;
+  private boolean paused;
+  private boolean descendNextFrame;
 
   /** Creates a new game model. */
   public GameModel() {
@@ -66,7 +73,11 @@ public final class GameModel {
     initWorld();
 
     player = PlayerFactory.createPlayer(eventBus);
+    initItems();
+
     eventBus.external.publish(new PlayMusicEvent(MusicTrack.BANJOES, 0.3f, true)); // adds music :D
+
+    eventBus.internal.subscribe(DescendEvent.class, this::onDescend);
 
     player.positionPlayerInDescent(WorldManager.getInstance().getCurrentLayer());
 
@@ -78,10 +89,15 @@ public final class GameModel {
   /** Sets up all ECS components that don't have a primary system that initialises them. */
   private void initComponents() {
     ComponentManager.getInstance().registerComponent(TransformComponent.class);
+    ComponentManager.getInstance().registerComponent(BulletComponent.class);
     ComponentManager.getInstance().registerComponent(BaseDamageComponent.class);
+    ComponentManager.getInstance().registerComponent(InventoryComponent.class);
+    ComponentManager.getInstance().registerComponent(AllegianceComponent.class);
     ComponentManager.getInstance().registerComponent(AssetSourceComponent.class);
     ComponentManager.getInstance().registerComponent(XpComponent.class);
     ComponentManager.getInstance().registerComponent(DamageFactorsComponent.class);
+    ComponentManager.getInstance().registerComponent(PreserveBetweenScenesComponent.class);
+    ComponentManager.getInstance().registerComponent(DeathComponent.class);
   }
 
   /** Sets up all ECS systems. */
@@ -112,6 +128,10 @@ public final class GameModel {
         new CreateVisualLayerEvent(WorldManager.getInstance().getCurrentLayer()));
   }
 
+  private void initItems() {
+    eventBus.external.publish(new UpdateAmmoEvent(player, ShotgunShell.class, 5));
+  }
+
   /** Set the input vector that controls which direction the player moves. */
   public void setMovementInput(Vector2 movementInput) {
     this.movementInput = new Vector2(movementInput).nor();
@@ -120,6 +140,9 @@ public final class GameModel {
   /** Set the input vector that controls where the pointer is. */
   public void setPointerPositionInput(Vector2 pointerPositionInput) {
     this.pointerPositionInput = new Vector2(pointerPositionInput);
+
+    var playerTransform = player.getComponent(TransformComponent.class);
+    relatvePointerPosition = new Vector2(pointerPositionInput).sub(playerTransform.position);
   }
 
   /** Set the pointer down input. */
@@ -127,19 +150,18 @@ public final class GameModel {
     this.pointerDownInput = pointerDownInput;
   }
 
-  /** Set the input for sprinting. */
-  public void setSprintInput(boolean sprintInput) {
-    this.sprintInput = sprintInput;
+  /** Set the input to try to dash the next update. */
+  public void dashInput() {
+    dashInput = true;
   }
 
-  /** Set the input to try to descend the next update. */
-  public void descendInput() {
-    descendInput = true;
+  /** Set the input to try to do a player action the next update. */
+  public void playerActionInput() {
+    playerActionInput = true;
   }
 
-  // TODO: Remove this, was only for testing
-  public void hurtPlayer() {
-    player.hurtPlayer();
+  public void playerSwapHotbar() {
+    player.getComponent(InventoryComponent.class).swapSlots(player, eventBus);
   }
 
   /**
@@ -152,13 +174,22 @@ public final class GameModel {
 
   /** Update the game state. */
   public void update(float deltaTime) {
+    if (paused) {
+      return;
+    }
+
     if (player.getComponent(TransformComponent.class) == null) {
       eventBus.external.publish(new GameOverEvent());
       eventBus.external.dispatch();
       return;
     }
 
-    applyInput();
+    if (descendNextFrame) {
+      descendNextFrame = false;
+      descend();
+    }
+
+    applyInput(deltaTime);
 
     ECSManager.getInstance().update(deltaTime);
 
@@ -166,28 +197,55 @@ public final class GameModel {
     eventBus.external.dispatch();
   }
 
+  /**
+   * Pauses the game model. Calls to update will not do anything while paused. Does nothing if it is
+   * already paused.
+   */
+  public void pause() {
+    paused = true;
+  }
+
+  /** Unpauses the game model. Does nothing if it is not paused. */
+  public void unpause() {
+    paused = false;
+  }
+
+  /**
+   * If the game model is paused.
+   *
+   * @return If it is paused.
+   */
+  public boolean paused() {
+    return paused;
+  }
+
+  private void onDescend(DescendEvent event) {
+    descendNextFrame = true;
+  }
+
+  private void descend() {
+    WorldManager.getInstance().getCurrentMap().descendLayer();
+    eventBus.external.publish(
+        new CreateVisualLayerEvent(WorldManager.getInstance().getCurrentLayer()));
+    player.positionPlayerInDescent(WorldManager.getInstance().getCurrentLayer());
+  }
+
   /** Apply the current input to the game state. */
-  private void applyInput() {
-    player.accelerate(movementInput);
+  private void applyInput(float deltaTime) {
+    player.update(movementInput, deltaTime);
 
     if (pointerDownInput) {
-      player.shoot(pointerPositionInput);
+      player.usePrimary(relatvePointerPosition);
     }
 
-    if (sprintInput) {
-      player.sprint();
-    } else {
-      player.stopSprint();
+    if (dashInput) {
+      dashInput = false;
+      player.dash(movementInput);
     }
 
-    if (descendInput) {
-      descendInput = false;
-
-      if (player.descendPlayer()) {
-        sendCreateVisualEvent();
-        eventBus.external.publish(new PlaySoundEvent(AssetSource.DESCEND_POINT, SoundCue.DESCEND));
-        player.positionPlayerInDescent(WorldManager.getInstance().getCurrentLayer());
-      }
+    if (playerActionInput) {
+      playerActionInput = false;
+      player.action(eventBus);
     }
   }
 

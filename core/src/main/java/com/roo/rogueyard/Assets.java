@@ -14,8 +14,8 @@ import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGeneratorLoader;
 import com.badlogic.gdx.graphics.g2d.freetype.FreetypeFontLoader;
 import com.badlogic.gdx.graphics.g2d.freetype.FreetypeFontLoader.FreeTypeFontLoaderParameter;
-import com.roo.rogueyard.shared.game.event.PlayMusicEvent;
-import com.roo.rogueyard.shared.game.event.PlaySoundEvent;
+import com.roo.rogueyard.shared.game.event.events.PlayMusicEvent;
+import com.roo.rogueyard.shared.game.event.events.PlaySoundEvent;
 import java.nio.file.Path;
 
 public final class Assets {
@@ -38,9 +38,12 @@ public final class Assets {
 
   // which sizes a font should generate
   public enum FontSize { // NOTE: sizes subject to change
+    SMALL_TEN(10),
     SMALL(12),
     MEDIUM(18),
-    BIG(36);
+    MEDIUM_TEN(20),
+    BIG(36),
+    BIG_TEN(40);
 
     private int pxSize;
 

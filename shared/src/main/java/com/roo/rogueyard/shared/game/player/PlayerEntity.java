@@ -2,22 +2,22 @@
 package com.roo.rogueyard.shared.game.player;
 
 import com.badlogic.gdx.math.Vector2;
-import com.badlogic.gdx.physics.box2d.Body;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
-import com.roo.rogueyard.shared.engine.ecs.EntityManager;
+import com.roo.rogueyard.shared.game.asset.AssetSource;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
-import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
-import com.roo.rogueyard.shared.game.combat.damage.DamageTypes;
-import com.roo.rogueyard.shared.game.physics.BodyBlueprint;
+import com.roo.rogueyard.shared.game.event.CompositeEventBus;
+import com.roo.rogueyard.shared.game.event.events.DescendEvent;
+import com.roo.rogueyard.shared.game.event.events.PlaySoundEvent;
+import com.roo.rogueyard.shared.game.item.InventoryComponent;
+import com.roo.rogueyard.shared.game.item.Item;
+import com.roo.rogueyard.shared.game.item.Usable;
 import com.roo.rogueyard.shared.game.physics.PhysicsBodyComponent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
-import com.roo.rogueyard.shared.game.visual.VisualComponent;
-import com.roo.rogueyard.shared.game.visual.VisualType;
+import com.roo.rogueyard.shared.game.sound.SoundCue;
 import com.roo.rogueyard.shared.game.world.WalkableLayer;
 import com.roo.rogueyard.shared.game.world.WorldManager;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointEntity;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Set;
 
 /**
  * Core Player variant of the Entity class. This class holds the functionality unique to player
@@ -27,54 +27,126 @@ import java.util.List;
  * factory / wrapper.
  */
 public class PlayerEntity extends Entity {
-  private static final float baseAcceleration = 1500f;
-  private static final float sprintAccelerationFactor = 5f;
-  private static final float baseMaxVelocity = 0.001f;
-  private static final float sprintMaxVelocityFactor = 3f;
-
-  // NOTE: Placeholder
-  private final List<Entity> bullets = new ArrayList<>();
-
-  private boolean sprint;
+  private PlayerMovement movement;
+  private static final float pickupRange = 5;
+  private static final float descendRange = 5;
 
   public PlayerEntity(int id) {
     super(id);
   }
 
-  /** Makes the player sprint, increasing movement speed. */
-  public void sprint() {
-    sprint = true;
+  /** Call when all starting components have been added to the player. */
+  public void setup() {
+    movement =
+        new PlayerMovement(
+            getComponent(PhysicsBodyComponent.class).body, getComponent(HealthComponent.class));
   }
 
-  /** Makes the player stop sprinting, setting movement speed to the default. */
-  public void stopSprint() {
-    sprint = false;
+  /**
+   * Update the player.
+   *
+   * @param movementInput The normalized input vector to accelerate according to.
+   * @param deltaTime The time since last update.
+   */
+  public void update(Vector2 movementInput, float deltaTime) {
+    movement.update(movementInput, deltaTime);
   }
 
-  // TODO: Remove was only used for testing
-  public void hurtPlayer() {
-    this.getComponent(HealthComponent.class).accumulatedDamage.basic = 8;
+  /**
+   * Makes the player dash if cooldown elapsed.
+   *
+   * @param movementInput The normalized input vector to dash according to.
+   */
+  public void dash(Vector2 movementInput) {
+    movement.dash(movementInput);
   }
 
-  public boolean descendPlayer() {
-    DescendPointEntity[] descendPoints = WorldManager.getInstance().getCurrentLayerDescendPoints();
-    for (DescendPointEntity descendPoint : descendPoints) {
-      Vector2 playerPosition = this.getComponent(TransformComponent.class).position;
-      Vector2 descendPointPosition = descendPoint.getComponent(TransformComponent.class).position;
-      float distance = new Vector2(descendPointPosition).sub(playerPosition).len();
-      if (distance < 50) {
-        descendPoint.map.descendLayer();
+  /**
+   * Method called when the player user has inputted an "action" keypress. This checks relevant user
+   * items and surroundings for the ability to perform an action, such as using an ability.
+   *
+   * @param eventBus the eventBus to be used in the case of event dispatches from used items or
+   *     interacted-with surroundings.
+   */
+  public void action(CompositeEventBus eventBus) {
+    Entity closestItemEntity = getClosestValidItemEntity();
+    DescendPointEntity closestDescendPointEntity = getClosestValidDescendPoint();
 
-        // NOTE: Placeholder
-        for (Entity entity : bullets) {
-          EntityManager.getInstance().destroyEntity(entity);
-        }
-        bullets.clear();
-
-        return true;
+    if (closestItemEntity != null) {
+      if (closestDescendPointEntity == null
+          || distanceToPlayer(closestItemEntity.getComponent(TransformComponent.class).position)
+              < distanceToPlayer(
+                  closestDescendPointEntity.getComponent(TransformComponent.class).position)) {
+        Item item =
+            WorldManager.getInstance().getCurrentLayer().pickUpItemEntity(closestItemEntity);
+        this.getComponent(InventoryComponent.class).addItem(this, item, eventBus);
+      } else {
+        publishDescendEvent(eventBus);
+      }
+    } else {
+      if (closestDescendPointEntity != null) {
+        publishDescendEvent(eventBus);
       }
     }
-    return false;
+  }
+
+  public DescendPointEntity getClosestValidDescendPoint() {
+    DescendPointEntity[] descendPoints = WorldManager.getInstance().getCurrentLayerDescendPoints();
+    Set<Entity> descendPointEntitySet = Set.of(descendPoints);
+    return (DescendPointEntity)
+        getClosestEntity(
+            descendPointEntitySet,
+            this.getComponent(TransformComponent.class).position,
+            descendRange);
+  }
+
+  public Entity getClosestValidItemEntity() {
+    return getClosestEntity(
+        WorldManager.getInstance().getCurrentDroppedItems(),
+        this.getComponent(TransformComponent.class).position,
+        pickupRange);
+  }
+
+  private float distanceToPlayer(Vector2 position) {
+    return new Vector2(position).sub(this.getComponent(TransformComponent.class).position).len();
+  }
+
+  public Entity getClosestEntity(Set<Entity> entitySet, Vector2 positionToApproximate) {
+    return getClosestEntity(entitySet, positionToApproximate, 100000);
+  }
+
+  public Entity getClosestEntity(
+      Set<Entity> entitySet, Vector2 positionToApproximate, float maximumDistance) {
+    Vector2 closestEntityPosition = null;
+    Entity closestEntity = null;
+
+    for (Entity entity : entitySet) {
+      Vector2 entityPosition = entity.getComponent(TransformComponent.class).position;
+      float distance = new Vector2(entityPosition).sub(positionToApproximate).len();
+
+      if (distance < maximumDistance) {
+
+        if (closestEntityPosition != null) {
+          float closestEntityDistance =
+              new Vector2(closestEntityPosition).sub(positionToApproximate).len();
+          if (distance < closestEntityDistance) {
+            closestEntityPosition = entityPosition;
+            closestEntity = entity;
+          }
+        } else {
+          closestEntityPosition = entityPosition;
+          closestEntity = entity;
+        }
+      }
+    }
+    return closestEntity;
+  }
+
+  private void publishDescendEvent(CompositeEventBus eventBus) {
+    var event = new DescendEvent(WorldManager.getInstance().getCurrentLayerNumber() + 1);
+    eventBus.external.publish(new PlaySoundEvent(AssetSource.DESCEND_POINT, SoundCue.DESCEND));
+    eventBus.internal.publish(event);
+    eventBus.external.publish(event);
   }
 
   public void positionPlayerInDescent(WalkableLayer layer) {
@@ -86,50 +158,21 @@ public class PlayerEntity extends Entity {
   }
 
   /**
-   * Accelerate the player.
+   * Method called when the player user inputs a "primary" keypress ( typically left mouse button /
+   * right trigger ). Any things which may be triggered by a primary click by the user should go
+   * here.
    *
-   * @param movementInput The normalized input vector to accelerate according to.
+   * @param relativePointerPosition the mouse / joystick pointer Position relative to the player at
+   *     the time of the input event.
    */
-  public void accelerate(Vector2 movementInput) {
-    Body body = getComponent(PhysicsBodyComponent.class).body;
-
-    Vector2 velocity = body.getLinearVelocity();
-
-    float maxVelocity = baseMaxVelocity * (sprint ? sprintMaxVelocityFactor : 1);
-    if (velocity.len() > maxVelocity) {
-      velocity.nor().scl(maxVelocity);
-      body.setLinearVelocity(velocity);
+  public void usePrimary(Vector2 relativePointerPosition) {
+    if (this.getComponent(InventoryComponent.class).getPrimary() != null) {
+      if (this.getComponent(InventoryComponent.class).getPrimary() instanceof Usable) {
+        Usable primary = (Usable) this.getComponent(InventoryComponent.class).getPrimary();
+        var transform = getComponent(TransformComponent.class);
+        var worldPosition = new Vector2(transform.position).add(relativePointerPosition);
+        primary.use(this, worldPosition);
+      }
     }
-
-    float acceleration = baseAcceleration * (sprint ? sprintAccelerationFactor : 1);
-    var force = new Vector2(movementInput).nor().scl(acceleration);
-
-    body.applyForceToCenter(force, true);
-  }
-
-  // TODO: Remove this just placeholder for MVP!
-  /** Shoot bullet. */
-  public void shoot(Vector2 pointerPosition) {
-    Vector2 position = getComponent(TransformComponent.class).position;
-    Vector2 direction = new Vector2(pointerPosition).sub(position).nor();
-
-    Entity bullet = EntityManager.getInstance().createEntity();
-    bullet.addComponent(
-        new TransformComponent(
-            new Vector2(position).add(direction.scl(2f)),
-            new Vector2(1f, 1f),
-            direction.angleDeg()));
-    bullet.addComponent(
-        new PhysicsBodyComponent(
-            BodyBlueprint.builderFromCircle(0.3f)
-                .bullet()
-                .initialVelocity(new Vector2(direction).scl(100f))
-                .categoryBits((short) 0b000000000000010)
-                .maskBits((short) 0b111111111111101)
-                .build()));
-    bullet.addComponent(new BaseDamageComponent(new DamageTypes(0, 0, 2f, 0, 0)));
-    bullet.addComponent(new VisualComponent(VisualType.BULLET));
-
-    bullets.add(bullet);
   }
 }
