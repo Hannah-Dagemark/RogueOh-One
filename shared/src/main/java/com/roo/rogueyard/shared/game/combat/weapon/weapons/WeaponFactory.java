@@ -6,11 +6,15 @@ import com.roo.rogueyard.shared.engine.ecs.Entity;
 public class WeaponFactory {
   private WeaponFactory() {}
 
+  public static Entity createRock() {
+    return RockFactory.create();
+  }
+
   public static Entity createRifle() {
     return RifleFactory.create();
   }
 
-  public static Entity createRock() {
-    return RockFactory.create();
+  public static Entity createDoubleBarrelShotgun() {
+    return DoubleBarrelShotgunFactory.create();
   }
 }

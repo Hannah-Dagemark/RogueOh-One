@@ -3,31 +3,37 @@ package com.roo.rogueyard.shared.game.combat.weapon.weapons;
 import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.ecs.EntityManager;
+import com.roo.rogueyard.shared.game.GameModel;
+import com.roo.rogueyard.shared.game.asset.AssetSource;
 import com.roo.rogueyard.shared.game.combat.BulletComponent;
 import com.roo.rogueyard.shared.game.combat.CollisionMask;
 import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
 import com.roo.rogueyard.shared.game.combat.damage.DamageTypes;
 import com.roo.rogueyard.shared.game.combat.weapon.WeaponComponent;
 import com.roo.rogueyard.shared.game.combat.weapon.WeaponContext;
+import com.roo.rogueyard.shared.game.event.events.PlaySoundEvent;
 import com.roo.rogueyard.shared.game.item.InventoryComponent;
 import com.roo.rogueyard.shared.game.physics.BodyBlueprint;
 import com.roo.rogueyard.shared.game.physics.PhysicsBodyComponent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
+import com.roo.rogueyard.shared.game.sound.SoundCue;
 import com.roo.rogueyard.shared.game.statemachine.GraphBundleBuilder;
 import com.roo.rogueyard.shared.game.statemachine.GraphBundleRef;
 import com.roo.rogueyard.shared.game.visual.VisualComponent;
 import com.roo.rogueyard.shared.game.visual.VisualType;
 
 class RockFactory {
-  private static GraphBundleRef<WeaponContext> graphBundleRef = createGraphBundle();
+  private static final GraphBundleRef<WeaponContext> graphBundleRef = createGraphBundle();
+  private static final AssetSource assetSource = AssetSource.ROCK;
+  private static final float cooldownTime = 0.5f;
 
   public static Entity create() {
-    Entity gun = EntityManager.getInstance().createEntity();
+    Entity entity = EntityManager.getInstance().createEntity();
 
-    gun.addComponent(new TransformComponent(new Vector2()));
-    gun.addComponent(new WeaponComponent(new WeaponContext(graphBundleRef, 0.5f, true)));
+    entity.addComponent(new TransformComponent(new Vector2()));
+    entity.addComponent(new WeaponComponent(new WeaponContext(graphBundleRef, cooldownTime, true)));
 
-    return gun;
+    return entity;
   }
 
   private static GraphBundleRef<WeaponContext> createGraphBundle() {
@@ -40,7 +46,7 @@ class RockFactory {
 
     idle.transition(WeaponConditions.used(), used, RockFactory::action);
 
-    used.transition(WeaponConditions.cooldown(), idle, ctx -> ctx.useInput = null);
+    used.transition(WeaponConditions.cooldown(), idle);
 
     main.initial(used);
 
@@ -60,7 +66,7 @@ class RockFactory {
     Entity rockProjectile = EntityManager.getInstance().createEntity();
     rockProjectile.addComponent(
         new TransformComponent(
-            new Vector2(position).add(direction.scl(2f)),
+            new Vector2(position).add(new Vector2(direction).scl(2f)),
             new Vector2(1f, 1f),
             direction.angleDeg()));
     rockProjectile.addComponent(
@@ -79,5 +85,9 @@ class RockFactory {
         .usedByEntity()
         .getComponent(InventoryComponent.class)
         .expendPrimary(ctx.useInput.usedByEntity());
+
+    GameModel.getEventBus().external.publish(new PlaySoundEvent(assetSource, SoundCue.USE));
+
+    ctx.useInput = null;
   }
 }

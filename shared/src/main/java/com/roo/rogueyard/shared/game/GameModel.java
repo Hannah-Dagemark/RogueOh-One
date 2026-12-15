@@ -40,7 +40,7 @@ import com.roo.rogueyard.shared.game.world.WorldManager;
 
 /** Holds the game state. */
 public final class GameModel {
-  private final CompositeEventBus eventBus = new CompositeEventBus();
+  private static final CompositeEventBus eventBus = new CompositeEventBus();
 
   private final PlayerEntity player;
   private final PseudoSeed seed;
@@ -190,6 +190,11 @@ public final class GameModel {
     ECSManager.getInstance().reset();
     GraphBundleManager.getInstance().reset();
     WorldManager.getInstance().reset();
+  }
+
+  // TODO: Ugly hack for now
+  public static CompositeEventBus getEventBus() {
+    return eventBus;
   }
 
   /** Clears everything to do with the game model. Including managers. */

@@ -75,6 +75,10 @@ public class InventoryComponent implements Component {
     return secondary;
   }
 
+  public CompositeEventBus getEventBus() {
+    return eventBus;
+  }
+
   private void setPrimary(Item primary) {
     if (this.primary != null) {
       this.primary.onUnequip();
