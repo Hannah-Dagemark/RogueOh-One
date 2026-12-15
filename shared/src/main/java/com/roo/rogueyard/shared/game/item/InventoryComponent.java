@@ -23,8 +23,8 @@ public class InventoryComponent implements Component {
    */
   public void swapSlots(Entity entity, CompositeEventBus eventBus) {
     Item temp = this.primary;
-    this.primary = this.secondary;
-    this.secondary = temp;
+    setPrimary(this.secondary);
+    setSecondary(temp);
     eventBus.external.publish(new UpdateInventoryEvent(entity, this));
   }
 
@@ -35,18 +35,17 @@ public class InventoryComponent implements Component {
    * item.
    */
   public void addItem(Entity entity, Item item, CompositeEventBus eventBus) {
-    if (primary != null) {
-      if (secondary == null) {
-        secondary = item;
-      } else {
-        WorldManager.getInstance()
-            .getCurrentLayer()
-            .dropItemOntoLayer(primary, entity.getComponent(TransformComponent.class).position);
-        primary = item;
-      }
+    if (primary == null) {
+      setPrimary(item);
+    } else if (secondary == null) {
+      setSecondary(item);
     } else {
-      primary = item;
+      WorldManager.getInstance()
+          .getCurrentLayer()
+          .dropItemOntoLayer(primary, entity.getComponent(TransformComponent.class).position);
+      setPrimary(item);
     }
+
     this.eventBus = eventBus;
     eventBus.external.publish(new UpdateInventoryEvent(entity, this));
   }
@@ -57,8 +56,8 @@ public class InventoryComponent implements Component {
    * @param entity entity whose Inventory was effected
    */
   public void expendPrimary(Entity entity) {
-    this.primary = this.secondary;
-    this.secondary = null;
+    setPrimary(secondary);
+    setSecondary(null);
     eventBus.external.publish(new UpdateInventoryEvent(entity, this));
   }
 
@@ -74,5 +73,19 @@ public class InventoryComponent implements Component {
    */
   public Item getSecondary() {
     return secondary;
+  }
+
+  private void setPrimary(Item primary) {
+    if (this.primary != null) {
+      this.primary.onUnequip();
+    }
+    if (primary != null) {
+      primary.onEquip();
+    }
+    this.primary = primary;
+  }
+
+  private void setSecondary(Item secondary) {
+    this.secondary = secondary;
   }
 }

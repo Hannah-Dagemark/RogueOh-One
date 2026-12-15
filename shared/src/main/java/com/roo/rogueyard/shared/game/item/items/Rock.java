@@ -21,7 +21,6 @@ import com.roo.rogueyard.shared.game.visual.VisualType;
  * enemies for great damage, but is used up when thrown.
  */
 public class Rock extends Item implements Usable {
-
   @Override
   public VisualType getItemEntityVisualType() {
     return VisualType.ROCK;

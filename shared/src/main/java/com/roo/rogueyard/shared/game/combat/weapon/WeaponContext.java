@@ -1,7 +1,6 @@
 /* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
 package com.roo.rogueyard.shared.game.combat.weapon;
 
-//
 import com.roo.rogueyard.shared.game.statemachine.GraphBundleRef;
 import com.roo.rogueyard.shared.game.statemachine.StateMachineContext;
 
@@ -11,6 +10,9 @@ public class WeaponContext extends StateMachineContext<WeaponContext> {
 
   /** If true the weapon continuously does its action while the input is held. */
   public boolean autoRepeat;
+
+  /** If not null the weapon is used the next update. */
+  public UseInput useInput;
 
   public WeaponContext(
       GraphBundleRef<WeaponContext> graphBundleRef, float cooldown, boolean autoRepeat) {

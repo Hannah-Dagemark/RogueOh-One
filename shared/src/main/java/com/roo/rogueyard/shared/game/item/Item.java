@@ -26,4 +26,10 @@ public abstract class Item {
    *     or index text.
    */
   public abstract String getItemDescription();
+
+  /** Run when this item is equipped. */
+  public void onEquip() {};
+
+  /** Run when this item is unequipped. */
+  public void onUnequip() {};
 }
