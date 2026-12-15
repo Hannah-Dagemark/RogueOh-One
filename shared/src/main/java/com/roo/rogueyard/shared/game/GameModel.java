@@ -19,6 +19,7 @@ import com.roo.rogueyard.shared.game.combat.weapon.WeaponComponent;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
 import com.roo.rogueyard.shared.game.event.GameEventBus;
 import com.roo.rogueyard.shared.game.event.events.CreateVisualLayerEvent;
+import com.roo.rogueyard.shared.game.event.events.DescendEvent;
 import com.roo.rogueyard.shared.game.event.events.GameOverEvent;
 import com.roo.rogueyard.shared.game.event.events.PlayMusicEvent;
 import com.roo.rogueyard.shared.game.event.events.UpdateHealthEvent;
@@ -50,6 +51,8 @@ public final class GameModel {
   private boolean pointerDownInput;
   private boolean playerActionInput;
   private boolean dashInput;
+  private boolean paused;
+  private boolean descendNextFrame;
 
   /** Creates a new game model. */
   public GameModel() {
@@ -64,6 +67,8 @@ public final class GameModel {
 
     player = PlayerFactory.createPlayer(eventBus);
     eventBus.external.publish(new PlayMusicEvent(MusicTrack.BANJOES, true)); // adds music :D
+
+    eventBus.internal.subscribe(DescendEvent.class, this::onDescend);
 
     player.positionPlayerInDescent(WorldManager.getInstance().getCurrentLayer());
 
@@ -134,8 +139,8 @@ public final class GameModel {
     dashInput = true;
   }
 
-  /** Set the input to try to descend the next update. */
-  public void playerAction() {
+  /** Set the input to try to do a player action the next update. */
+  public void playerActionInput() {
     playerActionInput = true;
   }
 
@@ -153,10 +158,19 @@ public final class GameModel {
 
   /** Update the game state. */
   public void update(float deltaTime) {
+    if (paused) {
+      return;
+    }
+
     if (player.getComponent(TransformComponent.class) == null) {
       eventBus.external.publish(new GameOverEvent());
       eventBus.external.dispatch();
       return;
+    }
+
+    if (descendNextFrame) {
+      descendNextFrame = false;
+      descend();
     }
 
     applyInput(deltaTime);
@@ -165,6 +179,39 @@ public final class GameModel {
 
     eventBus.internal.dispatch();
     eventBus.external.dispatch();
+  }
+
+  /**
+   * Pauses the game model. Calls to update will not do anything while paused. Does nothing if it is
+   * already paused.
+   */
+  public void pause() {
+    paused = true;
+  }
+
+  /** Unpauses the game model. Does nothing if it is not paused. */
+  public void unpause() {
+    paused = false;
+  }
+
+  /**
+   * If the game model is paused.
+   *
+   * @return If it is paused.
+   */
+  public boolean paused() {
+    return paused;
+  }
+
+  private void onDescend(DescendEvent event) {
+    descendNextFrame = true;
+  }
+
+  private void descend() {
+    WorldManager.getInstance().getCurrentMap().descendLayer();
+    eventBus.external.publish(
+        new CreateVisualLayerEvent(WorldManager.getInstance().getCurrentLayer()));
+    player.positionPlayerInDescent(WorldManager.getInstance().getCurrentLayer());
   }
 
   /** Apply the current input to the game state. */

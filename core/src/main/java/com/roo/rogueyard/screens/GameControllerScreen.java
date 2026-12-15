@@ -14,10 +14,12 @@ import com.roo.rogueyard.shared.game.GameModel;
 import com.roo.rogueyard.shared.game.event.GameEvent;
 import com.roo.rogueyard.shared.game.event.events.CreateVisualEntityEvent;
 import com.roo.rogueyard.shared.game.event.events.CreateVisualLayerEvent;
+import com.roo.rogueyard.shared.game.event.events.DescendEvent;
 import com.roo.rogueyard.shared.game.event.events.DestroyVisualEntityEvent;
 import com.roo.rogueyard.shared.game.event.events.GameOverEvent;
 import com.roo.rogueyard.shared.game.event.events.PlayerCreatedEvent;
 import com.roo.rogueyard.views.GameView;
+import com.roo.rogueyard.views.SceneTransitionView;
 import com.roo.rogueyard.views.UIView;
 import java.util.Random;
 import java.util.function.Consumer;
@@ -27,6 +29,7 @@ public class GameControllerScreen extends BaseScreen {
   private GameModel gameModel;
   private GameView gameView;
   private UIView uiView;
+  private SceneTransitionView sceneTransitionView;
   private final int seed;
   private boolean setDevMode = false;
 
@@ -54,6 +57,7 @@ public class GameControllerScreen extends BaseScreen {
     super.resize(width, height);
     gameView.resize(width, height);
     uiView.resize(width, height);
+    sceneTransitionView.resize(width, height);
   }
 
   @Override
@@ -63,6 +67,9 @@ public class GameControllerScreen extends BaseScreen {
     gameModel = new GameModel(seed);
     gameView = new GameView(setDevMode);
     uiView = new UIView(gameUIStage, setDevMode);
+    sceneTransitionView = new SceneTransitionView();
+    sceneTransitionView.startDescend(1); // Show layer 1 when the game starts.
+    sceneTransitionView.setProgress(0.5f); // Start half way through.
 
     SoundManager soundManager = new SoundManager(gameModel);
 
@@ -105,6 +112,7 @@ public class GameControllerScreen extends BaseScreen {
         .getExternalEventBus()
         .subscribe(PlayerCreatedEvent.class, gameView.transformPlayerListener);
     gameModel.getExternalEventBus().subscribe(GameOverEvent.class, this::onGameOver);
+    gameModel.getExternalEventBus().subscribe(DescendEvent.class, this::onDescend);
   }
 
   /**
@@ -118,10 +126,18 @@ public class GameControllerScreen extends BaseScreen {
   @Override
   public void render(float deltaTime) {
     deltaTime = Math.min(0.06f, Gdx.graphics.getDeltaTime());
+
+    // Unpause after half of the animation to place the lag spike when the screen is fully covered
+    // by the animation.
+    if (gameModel.paused() && sceneTransitionView.halfway()) {
+      gameModel.unpause();
+    }
+
     gameModel.update(deltaTime);
     ScreenUtils.clear(0.15f, 0.15f, 0.2f, 1f);
     gameView.render(deltaTime);
     uiView.render(deltaTime);
+    sceneTransitionView.render(deltaTime);
   }
 
   @Override
@@ -142,6 +158,11 @@ public class GameControllerScreen extends BaseScreen {
   public <T extends GameEvent> void subscribeToModelEvent(
       Class<T> eventType, Consumer<T> listener) {
     gameModel.getExternalEventBus().subscribe(eventType, listener);
+  }
+
+  private void onDescend(DescendEvent event) {
+    sceneTransitionView.startDescend(event.layer() + 1);
+    gameModel.pause();
   }
 
   private void onGameOver(GameOverEvent event) {
