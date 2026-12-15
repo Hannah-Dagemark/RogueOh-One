@@ -18,10 +18,6 @@ public class DamageResistance extends DamageTypes {
 
   /** Applies the resistances to the given accumulated damage. */
   public void apply(AccumulatedDamage damage) {
-    damage.basic *= this.basic;
-    damage.melee *= this.melee;
-    damage.ranged *= this.ranged;
-    damage.bleed *= this.bleed;
-    damage.poison *= this.poison;
+    damage.mul(this);
   }
 }

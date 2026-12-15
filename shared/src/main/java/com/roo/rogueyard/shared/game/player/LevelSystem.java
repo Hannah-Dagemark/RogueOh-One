@@ -14,8 +14,7 @@ import com.roo.rogueyard.shared.game.sound.SoundCue;
  * being a singleton, the idea is that it would be easier to use when converting to multiplayer.
  */
 public class LevelSystem extends ECSSystemSingle<LevelComponent> {
-
-  private CompositeEventBus eventBus;
+  private final CompositeEventBus eventBus;
   private float levelUpStatMultiplier = 1.1f;
 
   public LevelSystem(CompositeEventBus eventBus) {
@@ -25,33 +24,33 @@ public class LevelSystem extends ECSSystemSingle<LevelComponent> {
 
   @Override
   protected void updateSingle(Entity entity, LevelComponent level) {
+    level.accumulatedXp = 1;
+
     level.xp += level.accumulatedXp;
     level.accumulatedXp = 0;
 
     int levels = 0;
     while (level.xp >= level.xpRequiredToLevelUp) {
       level.xp -= level.xpRequiredToLevelUp;
+      level.xpRequiredToLevelUp *= levelUpStatMultiplier;
       levels++;
     }
-    levelUp(levels, entity, level);
+
+    if (levels > 0) {
+      levelUp(levels, entity, level);
+    }
   }
 
   private void levelUp(int levels, Entity entity, LevelComponent levelComponent) {
-    if (levels > 0) {
-      levelComponent.level += levels;
-      eventBus.external.publish(new PlaySoundEvent(AssetSource.PLAYER, SoundCue.LEVEL_UP));
-      updateStats(entity, levels, levelComponent);
-      /** #TODO Needs some visual effects and a number showing what level you are */
-    }
+    levelComponent.level += levels;
+    eventBus.external.publish(new PlaySoundEvent(AssetSource.PLAYER, SoundCue.LEVEL_UP));
+    updateStats(entity, levels, levelComponent);
+    /** #TODO Needs some visual effects and a number showing what level you are */
   }
 
   private void updateStats(Entity entity, int levels, LevelComponent levelComponent) {
-    while (levels > 0) {
-      entity.getComponent(DamageFactorsComponent.class).multiplyAllFactors(levelUpStatMultiplier);
-
-      levelComponent.xpRequiredToLevelUp *= levelUpStatMultiplier;
-
-      levels--;
-    }
+    float totalStatGain = (float) Math.pow(levelUpStatMultiplier, levels);
+    entity.getComponent(DamageFactorsComponent.class).damageFactors.scl(totalStatGain);
+    System.out.println(levels);
   }
 }

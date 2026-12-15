@@ -16,4 +16,45 @@ public class DamageTypes {
     this.bleed = bleed;
     this.poison = poison;
   }
+
+  /** A DamageTypes with all types set to 1. */
+  public static DamageTypes zero() {
+    return all(0);
+  }
+
+  /** A DamageTypes with all types set to 1. */
+  public static DamageTypes one() {
+    return all(1);
+  }
+
+  /**
+   * A DamageTypes with all types set to the given value.
+   *
+   * @param value The value.
+   */
+  public static DamageTypes all(float value) {
+    return new DamageTypes(value, value, value, value, value);
+  }
+
+  /**
+   * Multiplies all damage types with the given damageTypes.
+   *
+   * @param factors The damage types to multiply with.
+   */
+  public void mul(DamageTypes factors) {
+    basic *= factors.basic;
+    melee *= factors.melee;
+    ranged *= factors.ranged;
+    bleed *= factors.bleed;
+    poison *= factors.poison;
+  }
+
+  /**
+   * Multiplies all damage types by the given scalar.
+   *
+   * @param scale The scale to multiply with.
+   */
+  public void scl(float scale) {
+    this.mul(all(scale));
+  }
 }
