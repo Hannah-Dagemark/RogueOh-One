@@ -1,6 +1,9 @@
 /* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
 package com.roo.rogueyard.views;
 
+import static com.roo.rogueyard.screens.GameControllerScreen.defaultAspectRatio;
+import static com.roo.rogueyard.screens.GameControllerScreen.defaultViewportWidth;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
