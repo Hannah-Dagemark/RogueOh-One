@@ -55,27 +55,7 @@ public class BulkerNpcFactory implements NpcFactory {
     enemy.addComponent(new TrackingBehaviourComponent(200));
     enemy.addComponent(new VisualComponent(VisualType.ENEMY, true));
     enemy.addComponent(new AllegianceComponent(AllegianceType.HOSTILE));
-    enemy.addComponent(
-        new DeathComponent(() -> {
-          int layer = WorldManager.getInstance().getCurrentLayerNumber();
-          var rc =
-              new RandomCollection<Optional<Item>>()
-                  .add(1000, Optional.empty())
-                  .add(10 * layer, Optional.of(new DoubleBarrelShotgun()))
-                  .add(10 * layer, Optional.of(new Rifle()))
-                  .add(2 * (layer - 5), Optional.of(new SawedOffDoubleBarrelShotgun()))
-                  .add(2 * (layer - 5), Optional.of(new UltraRifle()))
-                  .add(1000 - 100 * layer, Optional.of(new ScrappyRevolver()))
-                  .add(2 * (layer - 5), Optional.of(new SacredRevolver()))
-                  .add(2 * (layer - 5), Optional.of(new TheFirstRock()));
-          Optional<Item> item = rc.next();
-          if (item.isPresent()) {
-            WorldManager.getInstance()
-                .getCurrentLayer()
-                .dropItemOntoLayer(
-                    item.get(), enemy.getComponent(TransformComponent.class).position);
-          }
-        }));
+    enemy.addComponent(new DeathComponent(onDeath(enemy)));
     return enemy;
   }
 
@@ -91,5 +71,28 @@ public class BulkerNpcFactory implements NpcFactory {
         .categoryBits(categoryMask) // I am ...
         .maskBits(collideMask) // I collide with ...
         .build();
+  }
+
+  /** What happens on the death of this enemy. */
+  private Runnable onDeath(Entity enemy) {
+    return () -> {
+      int layer = WorldManager.getInstance().getCurrentLayerNumber();
+      var rc =
+          new RandomCollection<Optional<Item>>()
+              .add(1000, Optional.empty())
+              .add(10 * layer, Optional.of(new DoubleBarrelShotgun()))
+              .add(10 * layer, Optional.of(new Rifle()))
+              .add(2 * (layer - 5), Optional.of(new SawedOffDoubleBarrelShotgun()))
+              .add(2 * (layer - 5), Optional.of(new UltraRifle()))
+              .add(1000 - 100 * layer, Optional.of(new ScrappyRevolver()))
+              .add(2 * (layer - 5), Optional.of(new SacredRevolver()))
+              .add(0.5 * (layer - 5), Optional.of(new TheFirstRock()));
+      Optional<Item> item = rc.next();
+      if (item.isPresent()) {
+        WorldManager.getInstance()
+            .getCurrentLayer()
+            .dropItemOntoLayer(item.get(), enemy.getComponent(TransformComponent.class).position);
+      }
+    };
   }
 }
