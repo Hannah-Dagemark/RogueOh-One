@@ -25,27 +25,27 @@ public class HealthSystem extends ECSSystemSingle<HealthComponent> {
   @Override
   protected void updateSingle(Entity entity, HealthComponent component) {
     float previousHealth = component.health;
+    float totalAccumulatedDamage = component.accumulatedDamage.total();
     component.health += component.accumulatedHealing;
-    component.health -= component.accumulatedDamage.total();
-
-    component.accumulatedHealing = 0;
-    component.accumulatedDamage = DamageTypes.zero();
+    component.health -= totalAccumulatedDamage;
 
     component.health = Math.clamp(component.health, 0, component.maxHealth);
 
     component.invincibilityTimer =
         Math.max(0, component.invincibilityTimer - ECSManager.getInstance().getDeltaTime());
 
-    if (previousHealth != component.health) {
+    if (totalAccumulatedDamage > 0) {
       component.invincibilityTimer =
           Math.max(component.invincibilityTimer, component.invincibilityDuration);
-      eventBus.external.publish(new UpdateHealthEvent(entity, component));
-      if (previousHealth > component.health) {
-        eventBus.external.publish(new PlaySoundEvent(entity, SoundCue.HURT));
-      } else {
-        eventBus.external.publish(new PlaySoundEvent(entity, SoundCue.HEAL));
-      }
+      eventBus.external.publish(new PlaySoundEvent(entity, SoundCue.HURT));
     }
+
+    if (component.health != previousHealth) {
+      eventBus.external.publish(new UpdateHealthEvent(entity, component));
+    }
+
+    component.accumulatedHealing = 0;
+    component.accumulatedDamage = DamageTypes.zero();
 
     if (component.health <= 0) {
       if (entity.getComponent(DeathComponent.class) != null) {
