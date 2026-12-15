@@ -149,8 +149,6 @@ public class GameControllerScreen extends BaseScreen {
 
   @Override
   public void render(float deltaTime) {
-    deltaTime = Math.min(0.06f, Gdx.graphics.getDeltaTime());
-
     // Unpause after half of the animation to place the lag spike when the screen is fully covered
     // by the animation.
     if (gameModel.paused() && sceneTransitionView.halfway()) {
