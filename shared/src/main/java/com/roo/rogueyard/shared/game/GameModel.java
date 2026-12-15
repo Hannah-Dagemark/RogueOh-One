@@ -22,8 +22,10 @@ import com.roo.rogueyard.shared.game.event.events.CreateVisualLayerEvent;
 import com.roo.rogueyard.shared.game.event.events.DescendEvent;
 import com.roo.rogueyard.shared.game.event.events.GameOverEvent;
 import com.roo.rogueyard.shared.game.event.events.PlayMusicEvent;
+import com.roo.rogueyard.shared.game.event.events.UpdateAmmoEvent;
 import com.roo.rogueyard.shared.game.event.events.UpdateHealthEvent;
 import com.roo.rogueyard.shared.game.item.InventoryComponent;
+import com.roo.rogueyard.shared.game.item.items.ShotgunShell;
 import com.roo.rogueyard.shared.game.npc.ecs.HuntBehaviourSystem;
 import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourSystem;
 import com.roo.rogueyard.shared.game.physics.PhysicsSystem;
@@ -65,6 +67,8 @@ public final class GameModel {
     initWorld();
 
     player = PlayerFactory.createPlayer(eventBus);
+    initItems();
+
     eventBus.external.publish(new PlayMusicEvent(MusicTrack.BANJOES, true)); // adds music :D
 
     eventBus.internal.subscribe(DescendEvent.class, this::onDescend);
@@ -113,6 +117,10 @@ public final class GameModel {
   private void sendCreateVisualEvent() {
     eventBus.external.publish(
         new CreateVisualLayerEvent(WorldManager.getInstance().getCurrentLayer()));
+  }
+
+  private void initItems() {
+    eventBus.external.publish(new UpdateAmmoEvent(player, ShotgunShell.class, 5));
   }
 
   /** Set the input vector that controls which direction the player moves. */

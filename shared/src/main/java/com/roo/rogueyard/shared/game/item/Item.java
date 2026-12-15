@@ -33,6 +33,9 @@ public abstract class Item {
    */
   public abstract String getItemDescription();
 
+  /** The inventory type of this item. */
+  public abstract InventoryType getInventoryType();
+
   /** Run when this item is equipped. */
   public void onEquip() {}
 

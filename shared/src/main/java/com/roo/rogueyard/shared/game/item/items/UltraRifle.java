@@ -2,6 +2,7 @@
 package com.roo.rogueyard.shared.game.item.items;
 
 import com.roo.rogueyard.shared.game.combat.weapon.weapons.WeaponFactory;
+import com.roo.rogueyard.shared.game.item.InventoryType;
 import com.roo.rogueyard.shared.game.item.WeaponEntityItem;
 import com.roo.rogueyard.shared.game.visual.VisualType;
 
@@ -24,5 +25,10 @@ public class UltraRifle extends WeaponEntityItem {
   @Override
   public String getItemDescription() {
     return "Look at you. Even you could not escape the wrath of Boolet.";
+  }
+
+  @Override
+  public InventoryType getInventoryType() {
+    return InventoryType.HELD;
   }
 }

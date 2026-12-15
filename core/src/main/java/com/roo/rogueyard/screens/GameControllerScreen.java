@@ -5,6 +5,7 @@ import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.roo.rogueyard.CameraController;
@@ -32,6 +33,13 @@ public class GameControllerScreen extends BaseScreen {
   private SceneTransitionView sceneTransitionView;
   private final int seed;
   private boolean setDevMode = false;
+  private final Vector2 defaultViewportSize;
+
+  /** The default aspect ratio of the game viewport. */
+  public static final Vector2 defaultAspectRatio = new Vector2(16f, 9f);
+
+  /** The default viewport width in pixels. */
+  public static final float defaultViewportWidth = 1920f;
 
   private Stage gameUIStage;
 
@@ -50,6 +58,8 @@ public class GameControllerScreen extends BaseScreen {
     super(game);
     seed = gameSeed;
     setDevMode = devMode;
+
+    this.defaultViewportSize = defaultAspectRatio.scl(defaultViewportWidth / defaultAspectRatio.x);
   }
 
   @Override
@@ -65,8 +75,8 @@ public class GameControllerScreen extends BaseScreen {
     gameUIStage = new Stage();
 
     gameModel = new GameModel(seed);
-    gameView = new GameView(setDevMode);
-    uiView = new UIView(gameUIStage, setDevMode);
+    gameView = new GameView(setDevMode, defaultViewportSize);
+    uiView = new UIView(gameUIStage, setDevMode, defaultViewportSize);
     sceneTransitionView = new SceneTransitionView();
     sceneTransitionView.startDescend(1); // Show layer 1 when the game starts.
     sceneTransitionView.setProgress(0.5f); // Start half way through.
@@ -87,8 +97,8 @@ public class GameControllerScreen extends BaseScreen {
    */
   private void initInputProcessors(OrthographicCamera camera, CameraController cameraController) {
     InputMultiplexer multiplexer = new InputMultiplexer();
-    multiplexer.addProcessor(new PlayerInputProcessor(gameModel, camera));
     multiplexer.addProcessor(gameUIStage);
+    multiplexer.addProcessor(new PlayerInputProcessor(this, gameModel, camera));
     multiplexer.addProcessor(cameraController);
     Gdx.input.setInputProcessor(multiplexer);
   }
@@ -123,6 +133,20 @@ public class GameControllerScreen extends BaseScreen {
     uiView.addSubscribers(this);
   }
 
+  public void pauseGame() {
+    uiView.pause();
+    gameModel.pause();
+  }
+
+  public void unpauseGame() {
+    uiView.unPause();
+    gameModel.unpause();
+  }
+
+  public void returnToMenu() {
+    game.setScreen(new MainMenuScreen(game));
+  }
+
   @Override
   public void render(float deltaTime) {
     deltaTime = Math.min(0.06f, Gdx.graphics.getDeltaTime());
@@ -142,8 +166,13 @@ public class GameControllerScreen extends BaseScreen {
 
   @Override
   public void hide() {
-    // TODO: Add back
-    // gameView.dispose();
+    gameView.dispose();
+    gameModel.dispose();
+  }
+
+  @Override
+  public void dispose() {
+    // TODO: something probably
   }
 
   /**

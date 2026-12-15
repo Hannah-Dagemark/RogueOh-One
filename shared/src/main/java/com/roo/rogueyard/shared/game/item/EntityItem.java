@@ -21,6 +21,11 @@ public abstract class EntityItem extends Item {
   }
 
   @Override
+  public InventoryType getInventoryType() {
+    return InventoryType.HELD;
+  }
+
+  @Override
   public void onEquip() {
     entity = factory.create();
     entity.addComponent(new PreserveBetweenScenesComponent()); // All item entities need to persist.

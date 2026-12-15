@@ -6,6 +6,7 @@ import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.math.Vector3;
+import com.roo.rogueyard.screens.GameControllerScreen;
 import com.roo.rogueyard.shared.game.GameModel;
 
 /**
@@ -25,8 +26,10 @@ public class PlayerInputProcessor extends InputAdapter {
   private static final int dashKey = Input.Keys.SHIFT_LEFT;
   private static final int actionKey = Input.Keys.E;
   private static final int swapHotbarKey = Input.Keys.TAB;
+  private static final int pauseKey = Input.Keys.ESCAPE;
 
   private final GameModel gameModel;
+  private final GameControllerScreen gameControllerScreen;
   private final OrthographicCamera camera;
 
   private boolean left;
@@ -43,7 +46,9 @@ public class PlayerInputProcessor extends InputAdapter {
    * @param gameModel The game model.
    * @param camera The game camera.
    */
-  public PlayerInputProcessor(GameModel gameModel, OrthographicCamera camera) {
+  public PlayerInputProcessor(
+      GameControllerScreen gameControllerScreen, GameModel gameModel, OrthographicCamera camera) {
+    this.gameControllerScreen = gameControllerScreen;
     this.gameModel = gameModel;
     this.camera = camera;
   }
@@ -91,6 +96,10 @@ public class PlayerInputProcessor extends InputAdapter {
       }
       case swapHotbarKey -> {
         gameModel.playerSwapHotbar();
+        yield true;
+      }
+      case pauseKey -> {
+        gameControllerScreen.pauseGame();
         yield true;
       }
       default -> false;
