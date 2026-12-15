@@ -6,7 +6,7 @@ import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
 import com.roo.rogueyard.shared.game.combat.weapon.UseInput;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
-import com.roo.rogueyard.shared.game.event.events.CreateVisualLayerEvent;
+import com.roo.rogueyard.shared.game.event.events.DescendEvent;
 import com.roo.rogueyard.shared.game.item.InventoryComponent;
 import com.roo.rogueyard.shared.game.item.Item;
 import com.roo.rogueyard.shared.game.item.Usable;
@@ -79,11 +79,11 @@ public class PlayerEntity extends Entity {
             WorldManager.getInstance().getCurrentLayer().pickUpItemEntity(closestItemEntity);
         this.getComponent(InventoryComponent.class).addItem(this, item, eventBus);
       } else {
-        descendPlayer(closestDescendPointEntity, eventBus);
+        publishDescendEvent(eventBus);
       }
     } else {
       if (closestDescendPointEntity != null) {
-        descendPlayer(closestDescendPointEntity, eventBus);
+        publishDescendEvent(eventBus);
       }
     }
   }
@@ -140,11 +140,10 @@ public class PlayerEntity extends Entity {
     return closestEntity;
   }
 
-  private void descendPlayer(DescendPointEntity descendPointEntity, CompositeEventBus eventBus) {
-    descendPointEntity.map.descendLayer();
-    eventBus.external.publish(
-        new CreateVisualLayerEvent(WorldManager.getInstance().getCurrentLayer()));
-    positionPlayerInDescent(WorldManager.getInstance().getCurrentLayer());
+  private void publishDescendEvent(CompositeEventBus eventBus) {
+    var event = new DescendEvent(WorldManager.getInstance().getCurrentLayerNumber() + 1);
+    eventBus.internal.publish(event);
+    eventBus.external.publish(event);
   }
 
   public void positionPlayerInDescent(WalkableLayer layer) {
