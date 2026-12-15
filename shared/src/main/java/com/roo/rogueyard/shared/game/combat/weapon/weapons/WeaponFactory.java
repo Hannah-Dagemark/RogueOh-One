@@ -9,7 +9,8 @@ public class WeaponFactory {
   protected static final SimpleRangedWeaponFactory theFirstRockFactory = new TheFirstRockFactory();
   protected static final SimpleRangedWeaponFactory scrappyRevolverFactory =
       new RevolverFactory(25f);
-  protected static final SimpleRangedWeaponFactory sacredRevolverFactory = new RevolverFactory(20f);
+  protected static final SimpleRangedWeaponFactory sacredRevolverFactory =
+      new RevolverFactory(1000f);
   protected static final SimpleRangedWeaponFactory rifleFactory = new RifleFactory(1, 10f);
   protected static final SimpleRangedWeaponFactory ultraRifleFactory = new RifleFactory(5, 10f);
   protected static final SimpleRangedWeaponFactory doubleBarrelShotgunFactory =
