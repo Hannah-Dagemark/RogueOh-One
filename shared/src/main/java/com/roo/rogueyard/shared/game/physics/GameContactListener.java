@@ -77,9 +77,13 @@ class GameContactListener implements ContactListener {
     var targetHealth = target.getComponent(HealthComponent.class);
     var attackerDamage = attacker.getComponent(BaseDamageComponent.class);
 
-    if (targetHealth == null || attackerDamage == null) {
+    if (targetHealth == null || attackerDamage == null || targetHealth.invincibilityTimer > 0) {
       return;
     }
+
+    // NOTE: Invincibility added here to avoid double collisions on the same frame.
+    targetHealth.invincibilityTimer =
+        Math.max(targetHealth.invincibilityTimer, targetHealth.invincibilityDuration);
 
     var createdBy = attacker.getComponent(CreatedByComponent.class);
     Entity effectiveAttacker = createdBy != null ? createdBy.entity : attacker;
