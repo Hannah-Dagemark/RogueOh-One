@@ -1,3 +1,4 @@
+/* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
 package com.roo.rogueyard.shared.game.combat.weapon.weapons;
 
 import com.roo.rogueyard.shared.game.asset.AssetSource;
@@ -21,7 +22,8 @@ class RockFactory extends SimpleRangedWeaponFactory {
         AssetSource.ROCK,
         cooldownTime,
         projectileCount,
-        ProjectileFactory.simple(ProjectileSize.MEDIUM, new DamageTypes(0, 0, projectileDamage, 0, 0), VisualType.ROCK),
+        ProjectileFactory.simple(
+            ProjectileSize.MEDIUM, new DamageTypes(0, 0, projectileDamage, 0, 0), VisualType.ROCK),
         ProjectilePositionGiver.simple(positionOffset),
         ProjectileVelocityGiver.simple(speed),
         singleUse);

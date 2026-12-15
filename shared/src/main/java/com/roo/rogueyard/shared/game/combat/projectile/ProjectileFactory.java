@@ -33,7 +33,8 @@ public interface ProjectileFactory {
    * @param damage What damage the projectile should do.
    * @param visualType The visual type of the projectile.
    */
-  public static ProjectileFactory simple(ProjectileSize size, DamageTypes damage, VisualType visualType) {
+  public static ProjectileFactory simple(
+      ProjectileSize size, DamageTypes damage, VisualType visualType) {
     return (position, velocity) -> {
       Entity projectile = EntityManager.getInstance().createEntity();
       projectile.addComponent(
