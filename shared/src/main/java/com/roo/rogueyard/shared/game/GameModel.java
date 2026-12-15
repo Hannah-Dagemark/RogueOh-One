@@ -33,7 +33,6 @@ import com.roo.rogueyard.shared.game.physics.VelocitySystem;
 import com.roo.rogueyard.shared.game.player.PlayerEntity;
 import com.roo.rogueyard.shared.game.player.PlayerFactory;
 import com.roo.rogueyard.shared.game.sound.MusicTrack;
-import com.roo.rogueyard.shared.game.statemachine.GraphBundleManager;
 import com.roo.rogueyard.shared.game.statemachine.StateMachineSystem;
 import com.roo.rogueyard.shared.game.visual.VisualSystem;
 import com.roo.rogueyard.shared.game.world.PreserveBetweenScenesComponent;
@@ -239,7 +238,6 @@ public final class GameModel {
     ComponentManager.getInstance().reset();
     SystemManager.getInstance().reset();
     ECSManager.getInstance().reset();
-    GraphBundleManager.getInstance().reset();
     WorldManager.getInstance().reset();
   }
 
