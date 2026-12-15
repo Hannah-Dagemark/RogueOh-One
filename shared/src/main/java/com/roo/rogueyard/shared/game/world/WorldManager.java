@@ -50,6 +50,10 @@ public final class WorldManager implements HasStaticState {
     currentMap.getCurrentLayer().activateLayer(currentMap);
   }
 
+  public void startTutorial() {
+
+  }
+
   /** Clear current map, and generate a new one with increased layer amount */
   public void newGamePlus() {
     currentMapSize += 20;
@@ -66,6 +70,8 @@ public final class WorldManager implements HasStaticState {
   public WalkableLayer getCurrentLayer() {
     return currentMap.getCurrentLayer();
   }
+
+  public WalkableLayer getTutorialLayer() { return new TutorialLayer(); }
 
   /**
    * Get the number of the current layer the player is on

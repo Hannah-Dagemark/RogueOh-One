@@ -11,8 +11,10 @@ import com.roo.rogueyard.CameraController;
 import com.roo.rogueyard.debug.DebugWallRenderer;
 import com.roo.rogueyard.render.GameRenderable;
 import com.roo.rogueyard.render.GameRenderableFactory;
+import com.roo.rogueyard.render.GameRenderableIntroLayer;
 import com.roo.rogueyard.render.GameRenderableLayer;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
+import com.roo.rogueyard.shared.game.event.events.CreateTutorialLayerEvent;
 import com.roo.rogueyard.shared.game.event.events.CreateVisualEntityEvent;
 import com.roo.rogueyard.shared.game.event.events.CreateVisualLayerEvent;
 import com.roo.rogueyard.shared.game.event.events.DestroyVisualEntityEvent;
@@ -86,6 +88,7 @@ public class GameView {
       this::onDestroyVisualEntityEvent;
   public final Consumer<CreateVisualLayerEvent> createVisualMapListener =
       this::onCreateVisualLayerEvent;
+  public final Consumer<CreateTutorialLayerEvent> createTutorialLayerListener = this::onStartTutorialLayer;
 
   public GameView(boolean devMode) {
     this.debug = devMode;
@@ -161,6 +164,11 @@ public class GameView {
         new GameRenderableLayer(
             event.layer().getLayerLayout(GameView.layerSpriteResolutionFactor),
             GameView.modelSpriteScaleFactor);
+  }
+
+  private void onStartTutorialLayer(CreateTutorialLayerEvent event) {
+    currentMap = new GameRenderableIntroLayer(
+      event.layer().getLayerLayout(GameView.layerSpriteResolutionFactor), GameView.modelSpriteScaleFactor);
   }
 
   /** Handles CreateVisualEntityEvent events. */

@@ -18,6 +18,7 @@ import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
 import com.roo.rogueyard.shared.game.combat.weapon.WeaponComponent;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
 import com.roo.rogueyard.shared.game.event.GameEventBus;
+import com.roo.rogueyard.shared.game.event.events.CreateTutorialLayerEvent;
 import com.roo.rogueyard.shared.game.event.events.CreateVisualLayerEvent;
 import com.roo.rogueyard.shared.game.event.events.DescendEvent;
 import com.roo.rogueyard.shared.game.event.events.GameOverEvent;
@@ -106,9 +107,10 @@ public final class GameModel {
   private void initWorld() {
     WorldManager.getInstance().setSeed(seed);
     WorldManager.getInstance().generateNewMap();
-    WorldManager.getInstance().initializeMap();
+    WorldManager.getInstance().startTutorial();
 
-    sendCreateVisualEvent();
+    eventBus.external.publish(
+      new CreateTutorialLayerEvent(WorldManager.getInstance().getTutorialLayer()));
   }
 
   private void sendCreateVisualEvent() {

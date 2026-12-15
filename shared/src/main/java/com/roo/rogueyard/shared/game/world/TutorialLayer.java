@@ -1,0 +1,295 @@
+/* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
+package com.roo.rogueyard.shared.game.world;
+
+import com.badlogic.gdx.math.Vector2;
+import com.roo.rogueyard.shared.engine.ecs.Entity;
+import com.roo.rogueyard.shared.engine.ecs.EntityManager;
+import com.roo.rogueyard.shared.engine.utils.mapgeneration.LayerGenerator;
+import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
+import com.roo.rogueyard.shared.engine.utils.seed.RandomRef;
+import com.roo.rogueyard.shared.game.item.Item;
+import com.roo.rogueyard.shared.game.item.items.Rock;
+import com.roo.rogueyard.shared.game.npc.BulkerNpcFactory;
+import com.roo.rogueyard.shared.game.physics.LayerBodyFactory;
+import com.roo.rogueyard.shared.game.physics.TransformComponent;
+import com.roo.rogueyard.shared.game.visual.VisualComponent;
+import com.roo.rogueyard.shared.game.world.entities.DescendPointEntity;
+import com.roo.rogueyard.shared.game.world.entities.DescendPointFactory;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+
+/** Represents the spaces the player navigates in and moves between in the world. */
+public class TutorialLayer extends WalkableLayer {
+  /** The clipping point between 0 and 1. Under this value is ground and over it is wall. */
+  public static final float clippingValue = 0.25f;
+
+  /**
+   * Increase for more aggressive generation of walls around the edges, creating a larger buffer
+   * between map edge and playable area.
+   */
+  private static final double distanceTaper = 7;
+
+  /**
+   * Scales the map in or out in sharpness. Lower values tends to mean less cohesion. Behaves
+   * similar to zooming in or out.
+   */
+  private static final double scaleFactor = 0.14;
+
+  private DescendPointEntity[] descendPoints;
+  private Map<Entity, Item> droppedItems = new HashMap<>();
+  private final PseudoSeed seed;
+  private final int difficultyFactor;
+  private final double layoutSeed;
+  private final int[][] standardScaleLayerLayout;
+  private final Map<Float, int[][]> layerLayoutAtScaleMap = new HashMap<>();
+  private final RandomRef enemyRandomizer;
+  private final RandomRef generationRandomizer;
+
+  private Entity[] layerBodyEntities;
+  private Entity[] enemies;
+
+  /**
+   * Creates a new walkable layer for a Layered Map using a seed. This process is seed
+   * deterministic. The layout and static environment elements / entities are generated upon
+   * creation, but active entities like enemies are only created upon activation using
+   * activateLayer().
+   *
+   * @param map The map which the layer belongs to
+   * @param seed The seed instance which should be used for random generation
+   * @param difficultyFactor The difficulty factor of the layer
+   * @param generationRandomizer The randomiser the layer should use for generating terrain and
+   *     objects
+   * @param enemyRandomizer The randomiser the layer should use for generating enemies and enemy
+   *     properties
+   */
+  TutorialLayer(
+      LayeredMap map,
+      PseudoSeed seed,
+      int difficultyFactor,
+      RandomRef generationRandomizer,
+      RandomRef enemyRandomizer) {
+    this.seed = seed;
+    this.generationRandomizer = generationRandomizer;
+    this.enemyRandomizer = enemyRandomizer;
+    this.layoutSeed = seed.getRandom(generationRandomizer).nextDouble();
+    this.standardScaleLayerLayout = getLayerLayout(1);
+    this.difficultyFactor = difficultyFactor;
+  }
+
+  /** Activates the current layer, making objects visible and spawns enemies. */
+  void activateLayer(LayeredMap mapToActiveFor) {
+    enemies = generateEnemies(seed.getRandom(enemyRandomizer), difficultyFactor);
+
+    descendPoints = generateDescentPoints(seed.getRandom(generationRandomizer), mapToActiveFor);
+
+    for (DescendPointEntity descendPoint : descendPoints) {
+      descendPoint.getComponent(VisualComponent.class).visible = true;
+    }
+
+    layerBodyEntities = LayerBodyFactory.createLayerBodyEntities(this);
+
+    generateStones(seed.getRandom(generationRandomizer));
+  }
+
+  /**
+   * Clears the layer of all associated entities and objects, destroying them. This is in essence
+   * 'unloading' a layer.
+   */
+  void clearLayer() {
+    EntityManager.getInstance().clearSceneEntities();
+  }
+
+  /**
+   * Private generator function for generating all enemies in a layer
+   *
+   * @param randomNumberGenerator The generator that should be used for enemies
+   * @param difficultyFactor The difficulty factor that should be used for enemies ( typicaly
+   *     layer's difficulty factor )
+   * @return A fixed array of the generated enemies
+   */
+  private Entity[] generateEnemies(Random randomNumberGenerator, int difficultyFactor) {
+    BulkerNpcFactory standardEnemyFactory = new BulkerNpcFactory();
+    int amountOfEnemies = randomNumberGenerator.nextInt(difficultyFactor, difficultyFactor * 2);
+    Entity[] enemies = new Entity[amountOfEnemies];
+    for (int i = 0; i < amountOfEnemies; i++) {
+      Vector2 position = getPositionWithSpace(5);
+      enemies[i] = standardEnemyFactory.createNPC(position);
+    }
+    return enemies;
+  }
+
+  /**
+   * Private generator function for generating all descend points in a layer
+   *
+   * @param randomPositionGenerator The randomiser that should be used for descend point positions
+   *     and amounts.
+   * @param map The map the descend points should belong to and reference (for descending in the
+   *     map).
+   * @return A fixed array of the descend points.
+   */
+  private DescendPointEntity[] generateDescentPoints(
+      Random randomPositionGenerator, LayeredMap map) {
+    int amountOfDescendPoints = randomPositionGenerator.nextInt(5, 10);
+    DescendPointEntity[] descendPoints = new DescendPointEntity[amountOfDescendPoints];
+    for (int i = 0; i < amountOfDescendPoints; i++) {
+      Vector2 descendPointLocation = getPositionWithSpace(40);
+      descendPoints[i] = DescendPointFactory.createDescendPoint(descendPointLocation, map);
+    }
+    return descendPoints;
+  }
+
+  private void generateStones(Random randomNumberGenerator) {
+    int amountOfStones = randomNumberGenerator.nextInt(8, 15);
+    for (int i = 0; i < amountOfStones; i++) {
+      Vector2 stonePosition = getPositionWithSpace(20);
+      Rock rock = new Rock();
+      dropItemOntoLayer(rock, stonePosition);
+    }
+  }
+
+  public void dropItemOntoLayer(Item item, Vector2 position) {
+    Entity itemEntity = EntityManager.getInstance().createEntity();
+    itemEntity.addComponent(new TransformComponent(position));
+    itemEntity.addComponent(new VisualComponent(item.getItemEntityVisualType()));
+    droppedItems.put(itemEntity, item);
+  }
+
+  public Item pickUpItemEntity(Entity entity) {
+    Item item = droppedItems.get(entity);
+    EntityManager.getInstance().destroyEntity(entity);
+    droppedItems.remove(entity);
+    return item;
+  }
+
+  /**
+   * Get the standard layout of the Layer given by the layout generation function
+   *
+   * @return a 2-dimensional array of 0 or 1 integers, representing walls or walkable terrain
+   */
+  public int[][] getLayerLayout() {
+    return this.standardScaleLayerLayout;
+  }
+
+  /**
+   * Generate a scaled representation of the layer layout.
+   *
+   * @param resolutionFactor A floating point scalar multiplier of the resolution of the layer
+   *     layout plane.
+   * @return A 2-dimensional array of 0 or 1 integers, representing walls or walkable terrain.
+   */
+  public int[][] getLayerLayout(float resolutionFactor) {
+    if (layerLayoutAtScaleMap.containsKey(resolutionFactor)) {
+      return layerLayoutAtScaleMap.get(resolutionFactor);
+    } else {
+      int[][] map =
+          LayerGenerator.generateSimplexNoiseMap(
+              layoutSeed, resolutionFactor, scaleFactor, clippingValue, distanceTaper);
+      layerLayoutAtScaleMap.put(resolutionFactor, map);
+      return map;
+    }
+  }
+
+  /**
+   * Generate a float scaled representation of the layer layout.
+   *
+   * @param resolutionFactor A floating point scalar multiplier of the resolution of the layer
+   *     layout plane.
+   * @return A 2-dimensional array of values between 0 and 1, representing walls or walkable
+   *     terrain.
+   */
+  public float[][] getLayerLayoutFloat(float resolutionFactor) {
+    return LayerGenerator.generateSimplexNoiseMapFloat(
+        layoutSeed, resolutionFactor, scaleFactor, distanceTaper);
+  }
+
+  public Vector2 getPositionWithSpace(int zoneDiameter) {
+    Random positionRandom = seed.getRandom(generationRandomizer);
+    Vector2 halfLayerSize =
+        new Vector2(getLayerLayout().length, getLayerLayout()[0].length).scl(0.5f);
+
+    Vector2 position =
+        new Vector2(
+                positionRandom.nextInt((int) -halfLayerSize.x, (int) halfLayerSize.x),
+                positionRandom.nextInt((int) -halfLayerSize.y, (int) halfLayerSize.y))
+            .add(halfLayerSize);
+    int i = 0;
+    while (isOutOfBounds(position, zoneDiameter)) {
+      position =
+          new Vector2(
+                  positionRandom.nextInt((int) -halfLayerSize.x, (int) halfLayerSize.x),
+                  positionRandom.nextInt((int) -halfLayerSize.y, (int) halfLayerSize.y))
+              .add(halfLayerSize);
+
+      i += 1;
+      if (i > 100000) {
+        throw new RuntimeException("Did not find any spawning position.");
+      }
+    }
+
+    return ijToWorldCoordinates(
+        Math.round(position.x),
+        Math.round(position.y),
+        Math.round(halfLayerSize.x * 2),
+        Math.round(halfLayerSize.y * 2));
+  }
+
+  public boolean isOutOfBounds(Vector2 position, int zoneDiameter) {
+    for (int i = (int) position.x - Math.floorDiv(zoneDiameter, 2);
+        i <= (int) position.x + Math.floorDiv(zoneDiameter, 2);
+        i++) {
+      for (int j = (int) position.y - Math.floorDiv(zoneDiameter, 2);
+          j <= (int) position.y + Math.floorDiv(zoneDiameter, 2);
+          j++) {
+        if (i > 0 && i < getLayerLayout().length && j > 0 && j < getLayerLayout()[0].length) {
+          if (getLayerLayout()[i][j] == 1) {
+            return true;
+          }
+        }
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Converts i and j indices in the given layer map with the given width and height to the world
+   * coordinate that entry represents.
+   *
+   * @param i The column.
+   * @param j The row.
+   * @param width The layer map width.
+   * @param height The layer map height.
+   * @return The world position.
+   */
+  public static Vector2 ijToWorldCoordinates(int i, int j, int width, int height) {
+    return new Vector2(i, j)
+        .sub(width / 2f, height / 2f)
+        .scl(LayerBodyFactory.layerHitboxBaseScale, -LayerBodyFactory.layerHitboxBaseScale);
+  }
+
+  /* The functions below are marked as package-local since they should only be referenced to the current layer through the world manager */
+
+  /**
+   * Get the layers descend points.
+   *
+   * @return A fixed array of descend point entities.
+   */
+  DescendPointEntity[] getDescendPoints() {
+    return descendPoints;
+  }
+
+  /**
+   * Get the layers enemies.
+   *
+   * @return A fixed array of all the layers enemies.
+   */
+  Entity[] getEnemies() {
+    return enemies;
+  }
+
+  Set<Entity> getItems() {
+    return droppedItems.keySet();
+  }
+}
