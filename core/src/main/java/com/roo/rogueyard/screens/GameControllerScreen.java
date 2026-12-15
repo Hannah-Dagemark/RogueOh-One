@@ -98,7 +98,7 @@ public class GameControllerScreen extends BaseScreen {
   private void initInputProcessors(OrthographicCamera camera, CameraController cameraController) {
     InputMultiplexer multiplexer = new InputMultiplexer();
     multiplexer.addProcessor(gameUIStage);
-    multiplexer.addProcessor(new PlayerInputProcessor(gameModel, camera));
+    multiplexer.addProcessor(new PlayerInputProcessor(this, gameModel, camera));
     multiplexer.addProcessor(cameraController);
     Gdx.input.setInputProcessor(multiplexer);
   }

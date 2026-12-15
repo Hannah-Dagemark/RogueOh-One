@@ -121,7 +121,7 @@ public final class GameModel {
   }
 
   private void initItems() {
-    eventBus.external.publish(new UpdateAmmoEvent(player, ShotgunShell.class, temporaryAmmoCount));
+    eventBus.external.publish(new UpdateAmmoEvent(player, ShotgunShell.class, 5));
   }
 
   /** Set the input vector that controls which direction the player moves. */
