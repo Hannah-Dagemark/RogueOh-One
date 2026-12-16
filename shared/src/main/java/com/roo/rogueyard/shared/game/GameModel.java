@@ -126,7 +126,9 @@ public final class GameModel {
 
   private void sendCreateVisualEvent() {
     eventBus.external.publish(
-        new CreateVisualLayerEvent(WorldManager.getInstance().getCurrentLayer()));
+        new CreateVisualLayerEvent(
+            WorldManager.getInstance().getCurrentLayer(),
+            WorldManager.getInstance().getCurrentLayerNumber()));
   }
 
   private void initItems() {
@@ -226,9 +228,10 @@ public final class GameModel {
 
   private void descend() {
     WorldManager.getInstance().getCurrentMap().descendLayer();
+    var layer = WorldManager.getInstance().getCurrentLayer();
     eventBus.external.publish(
-        new CreateVisualLayerEvent(WorldManager.getInstance().getCurrentLayer()));
-    player.positionPlayerInDescent(WorldManager.getInstance().getCurrentLayer());
+        new CreateVisualLayerEvent(layer, WorldManager.getInstance().getCurrentLayerNumber()));
+    player.positionPlayerInDescent(layer);
   }
 
   /** Apply the current input to the game state. */
