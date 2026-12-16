@@ -20,26 +20,19 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 
-/**
- * Represents the spaces the player navigates in and moves between in the world.
- */
+/** Represents the spaces the player navigates in and moves between in the world. */
 public class WalkableLayer {
-  /**
-   * The clipping point between 0 and 1. Under this value is ground and over it is
-   * wall.
-   */
+  /** The clipping point between 0 and 1. Under this value is ground and over it is wall. */
   public static final float WALL_CLIPPING_VALUE = 0.25f;
 
   /**
-   * Increase for more aggressive generation of walls around the edges, creating a
-   * larger buffer
+   * Increase for more aggressive generation of walls around the edges, creating a larger buffer
    * between map edge and playable area.
    */
   private static final double MAP_DISTANCE_TAPER = 7;
 
   /**
-   * Scales the map in or out in sharpness. Lower values tends to mean less
-   * cohesion. Behaves
+   * Scales the map in or out in sharpness. Lower values tends to mean less cohesion. Behaves
    * similar to zooming in or out.
    */
   private static final double MAP_SCALE_FACTOR = 0.14;
@@ -60,9 +53,6 @@ public class WalkableLayer {
   private static final int STONE_SPAWN_MIN_COUNT = 5;
   private static final int STONE_SPAWN_MAX_COUNT = 10;
 
-
-
-
   private DescendPointEntity[] descendPoints;
   private Map<Entity, Item> droppedItems = new HashMap<>();
   private final PseudoSeed seed;
@@ -77,24 +67,18 @@ public class WalkableLayer {
   private Entity[] enemies;
 
   /**
-   * Creates a new walkable layer for a Layered Map using a seed. This process is
-   * seed
-   * deterministic. The layout and static environment elements / entities are
-   * generated upon
-   * creation, but active entities like enemies are only created upon activation
-   * using
+   * Creates a new walkable layer for a Layered Map using a seed. This process is seed
+   * deterministic. The layout and static environment elements / entities are generated upon
+   * creation, but active entities like enemies are only created upon activation using
    * activateLayer().
    *
-   * @param map                  The map which the layer belongs to
-   * @param seed                 The seed instance which should be used for random
-   *                             generation
-   * @param difficultyFactor     The difficulty factor of the layer
-   * @param generationRandomizer The randomiser the layer should use for
-   *                             generating terrain and
-   *                             objects
-   * @param enemyRandomizer      The randomiser the layer should use for
-   *                             generating enemies and enemy
-   *                             properties
+   * @param map The map which the layer belongs to
+   * @param seed The seed instance which should be used for random generation
+   * @param difficultyFactor The difficulty factor of the layer
+   * @param generationRandomizer The randomiser the layer should use for generating terrain and
+   *     objects
+   * @param enemyRandomizer The randomiser the layer should use for generating enemies and enemy
+   *     properties
    */
   WalkableLayer(
       LayeredMap map,
@@ -126,8 +110,7 @@ public class WalkableLayer {
   }
 
   /**
-   * Clears the layer of all associated entities and objects, destroying them.
-   * This is in essence
+   * Clears the layer of all associated entities and objects, destroying them. This is in essence
    * 'unloading' a layer.
    */
   void clearLayer() {
@@ -138,9 +121,8 @@ public class WalkableLayer {
    * Private generator function for generating all enemies in a layer
    *
    * @param randomNumberGenerator The generator that should be used for enemies
-   * @param difficultyFactor      The difficulty factor that should be used for
-   *                              enemies ( typicaly
-   *                              layer's difficulty factor )
+   * @param difficultyFactor The difficulty factor that should be used for enemies ( typicaly
+   *     layer's difficulty factor )
    * @return A fixed array of the generated enemies
    */
   private Entity[] generateEnemies(Random randomNumberGenerator, int difficultyFactor) {
@@ -157,17 +139,16 @@ public class WalkableLayer {
   /**
    * Private generator function for generating all descend points in a layer
    *
-   * @param randomPositionGenerator The randomiser that should be used for descend
-   *                                point positions
-   *                                and amounts.
-   * @param map                     The map the descend points should belong to
-   *                                and reference (for descending in the
-   *                                map).
+   * @param randomPositionGenerator The randomiser that should be used for descend point positions
+   *     and amounts.
+   * @param map The map the descend points should belong to and reference (for descending in the
+   *     map).
    * @return A fixed array of the descend points.
    */
   private DescendPointEntity[] generateDescentPoints(
       Random randomPositionGenerator, LayeredMap map) {
-    int amountOfDescendPoints = randomPositionGenerator.nextInt(STONE_SPAWN_MIN_COUNT, STONE_SPAWN_MAX_COUNT);
+    int amountOfDescendPoints =
+        randomPositionGenerator.nextInt(STONE_SPAWN_MIN_COUNT, STONE_SPAWN_MAX_COUNT);
     DescendPointEntity[] descendPoints = new DescendPointEntity[amountOfDescendPoints];
     for (int i = 0; i < amountOfDescendPoints; i++) {
       Vector2 descendPointLocation = getPositionWithSpace(DESCEND_POINT_SPAWN_ZONE_DIAMETER);
@@ -177,7 +158,8 @@ public class WalkableLayer {
   }
 
   private void generateStones(Random randomNumberGenerator) {
-    int amountOfStones = randomNumberGenerator.nextInt(DESCEND_POINT_SPAWN_MIN_COUNT, DESCEND_POINT_SPAWN_MAX_COUNT);
+    int amountOfStones =
+        randomNumberGenerator.nextInt(DESCEND_POINT_SPAWN_MIN_COUNT, DESCEND_POINT_SPAWN_MAX_COUNT);
     for (int i = 0; i < amountOfStones; i++) {
       Vector2 stonePosition = getPositionWithSpace(STONE_SPAWN_ZONE_DIAMETER);
       Rock rock = new Rock();
@@ -202,8 +184,7 @@ public class WalkableLayer {
   /**
    * Get the standard layout of the Layer given by the layout generation function
    *
-   * @return a 2-dimensional array of 0 or 1 integers, representing walls or
-   *         walkable terrain
+   * @return a 2-dimensional array of 0 or 1 integers, representing walls or walkable terrain
    */
   public int[][] getLayerLayout() {
     return this.standardScaleLayerLayout;
@@ -212,18 +193,21 @@ public class WalkableLayer {
   /**
    * Generate a scaled representation of the layer layout.
    *
-   * @param resolutionFactor A floating point scalar multiplier of the resolution
-   *                         of the layer
-   *                         layout plane.
-   * @return A 2-dimensional array of 0 or 1 integers, representing walls or
-   *         walkable terrain.
+   * @param resolutionFactor A floating point scalar multiplier of the resolution of the layer
+   *     layout plane.
+   * @return A 2-dimensional array of 0 or 1 integers, representing walls or walkable terrain.
    */
   public int[][] getLayerLayout(float resolutionFactor) {
     if (layerLayoutAtScaleMap.containsKey(resolutionFactor)) {
       return layerLayoutAtScaleMap.get(resolutionFactor);
     } else {
-      int[][] map = LayerGenerator.generateSimplexNoiseMap(
-          layoutSeed, resolutionFactor, MAP_SCALE_FACTOR, WALL_CLIPPING_VALUE, MAP_DISTANCE_TAPER);
+      int[][] map =
+          LayerGenerator.generateSimplexNoiseMap(
+              layoutSeed,
+              resolutionFactor,
+              MAP_SCALE_FACTOR,
+              WALL_CLIPPING_VALUE,
+              MAP_DISTANCE_TAPER);
       layerLayoutAtScaleMap.put(resolutionFactor, map);
       return map;
     }
@@ -232,12 +216,10 @@ public class WalkableLayer {
   /**
    * Generate a float scaled representation of the layer layout.
    *
-   * @param resolutionFactor A floating point scalar multiplier of the resolution
-   *                         of the layer
-   *                         layout plane.
-   * @return A 2-dimensional array of values between 0 and 1, representing walls
-   *         or walkable
-   *         terrain.
+   * @param resolutionFactor A floating point scalar multiplier of the resolution of the layer
+   *     layout plane.
+   * @return A 2-dimensional array of values between 0 and 1, representing walls or walkable
+   *     terrain.
    */
   public float[][] getLayerLayoutFloat(float resolutionFactor) {
     return LayerGenerator.generateSimplexNoiseMapFloat(
@@ -246,18 +228,21 @@ public class WalkableLayer {
 
   public Vector2 getPositionWithSpace(int zoneDiameter) {
     Random positionRandom = seed.getRandom(generationRandomizer);
-    Vector2 halfLayerSize = new Vector2(getLayerLayout().length, getLayerLayout()[0].length).scl(0.5f);
+    Vector2 halfLayerSize =
+        new Vector2(getLayerLayout().length, getLayerLayout()[0].length).scl(0.5f);
 
-    Vector2 position = new Vector2(
-        positionRandom.nextInt((int) -halfLayerSize.x, (int) halfLayerSize.x),
-        positionRandom.nextInt((int) -halfLayerSize.y, (int) halfLayerSize.y))
-        .add(halfLayerSize);
+    Vector2 position =
+        new Vector2(
+                positionRandom.nextInt((int) -halfLayerSize.x, (int) halfLayerSize.x),
+                positionRandom.nextInt((int) -halfLayerSize.y, (int) halfLayerSize.y))
+            .add(halfLayerSize);
     int i = 0;
     while (isOutOfBounds(position, zoneDiameter)) {
-      position = new Vector2(
-          positionRandom.nextInt((int) -halfLayerSize.x, (int) halfLayerSize.x),
-          positionRandom.nextInt((int) -halfLayerSize.y, (int) halfLayerSize.y))
-          .add(halfLayerSize);
+      position =
+          new Vector2(
+                  positionRandom.nextInt((int) -halfLayerSize.x, (int) halfLayerSize.x),
+                  positionRandom.nextInt((int) -halfLayerSize.y, (int) halfLayerSize.y))
+              .add(halfLayerSize);
 
       i += 1;
       if (i > SPAWN_LOCATION_CHECK_COUNT) {
@@ -273,10 +258,12 @@ public class WalkableLayer {
   }
 
   public boolean isOutOfBounds(Vector2 position, int zoneDiameter) {
-    for (int i = (int) position.x - Math.floorDiv(zoneDiameter, 2); i <= (int) position.x
-        + Math.floorDiv(zoneDiameter, 2); i++) {
-      for (int j = (int) position.y - Math.floorDiv(zoneDiameter, 2); j <= (int) position.y
-          + Math.floorDiv(zoneDiameter, 2); j++) {
+    for (int i = (int) position.x - Math.floorDiv(zoneDiameter, 2);
+        i <= (int) position.x + Math.floorDiv(zoneDiameter, 2);
+        i++) {
+      for (int j = (int) position.y - Math.floorDiv(zoneDiameter, 2);
+          j <= (int) position.y + Math.floorDiv(zoneDiameter, 2);
+          j++) {
         if (i > 0 && i < getLayerLayout().length && j > 0 && j < getLayerLayout()[0].length) {
           if (getLayerLayout()[i][j] == 1) {
             return true;
@@ -288,13 +275,12 @@ public class WalkableLayer {
   }
 
   /**
-   * Converts i and j indices in the given layer map with the given width and
-   * height to the world
+   * Converts i and j indices in the given layer map with the given width and height to the world
    * coordinate that entry represents.
    *
-   * @param i      The column.
-   * @param j      The row.
-   * @param width  The layer map width.
+   * @param i The column.
+   * @param j The row.
+   * @param width The layer map width.
    * @param height The layer map height.
    * @return The world position.
    */
