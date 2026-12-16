@@ -6,7 +6,7 @@ import com.roo.rogueyard.shared.engine.ecs.Component;
 /** determines if an entity is a bullet, used for collision */
 public class BulletComponent implements Component {
 
-  private static int DEFAULT_PIERCE = 0;
+  private static final int DEFAULT_PIERCE = 0;
 
   /* pass through damage */
   public float pierce;

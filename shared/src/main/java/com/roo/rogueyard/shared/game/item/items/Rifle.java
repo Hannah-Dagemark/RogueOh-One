@@ -19,10 +19,10 @@ import com.roo.rogueyard.shared.game.visual.VisualType;
 /** Generic rifle item which shoots many low-damage ranged projectiles at a high rate of fire */
 public class Rifle extends Item implements Usable {
 
-  private static float RIFLE_DAMAGE = 2f;
-  private static float INITIAL_VELOCITY_SCALAR = 100f;
-  private static float PHYSICS_RADIUS = 0.3f;
-  private static float SPAWN_DISTANCE_FROM_PLAYER = 0.5f;
+  private static final float RIFLE_DAMAGE = 2f;
+  private static final float INITIAL_VELOCITY_SCALAR = 100f;
+  private static final float PHYSICS_RADIUS = 0.3f;
+  private static final float SPAWN_DISTANCE_FROM_PLAYER = 0.5f;
 
   @Override
   public VisualType getItemEntityVisualType() {

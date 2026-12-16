@@ -29,9 +29,9 @@ import java.util.function.Consumer;
 public class GameControllerScreen extends BaseScreen {
 
   /* The duration of [seconds] a frame is allowed to take */
-  private static float MAX_DELTA_TIME = 0.06f;
+  private static final float MAX_DELTA_TIME = 0.06f;
   /* The backgronud clear color */
-  private static Color CLEAR_COLOR = new Color(0x4f342fFF);
+  private static final Color CLEAR_COLOR = new Color(0x4f342fFF);
 
   private GameModel gameModel;
   private GameView gameView;
