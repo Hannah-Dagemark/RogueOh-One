@@ -19,6 +19,11 @@ import com.roo.rogueyard.shared.game.visual.VisualType;
 /** Generic rifle item which shoots many low-damage ranged projectiles at a high rate of fire */
 public class Rifle extends Item implements Usable {
 
+  private static float RIFLE_DAMAGE = 2f;
+  private static float INITIAL_VELOCITY_SCALAR = 100f;
+  private static float PHYSICS_RADIUS = 0.3f;
+  private static float SPAWN_DISTANCE_FROM_PLAYER = 0.5f;
+
   @Override
   public VisualType getItemEntityVisualType() {
     return VisualType.RIFLE;
@@ -43,7 +48,7 @@ public class Rifle extends Item implements Usable {
     Entity bullet = EntityManager.getInstance().createEntity();
     bullet.addComponent(
         new TransformComponent(
-            new Vector2(position).add(direction.scl(2f)),
+            new Vector2(position).add(direction.scl(SPAWN_DISTANCE_FROM_PLAYER)),
             new Vector2(1f, 1f),
             direction.angleDeg()));
 
@@ -55,14 +60,14 @@ public class Rifle extends Item implements Usable {
 
     bullet.addComponent(
         new PhysicsBodyComponent(
-            BodyBlueprint.builderFromCircle(0.3f)
+            BodyBlueprint.builderFromCircle(PHYSICS_RADIUS)
                 .bullet()
-                .initialVelocity(new Vector2(direction).scl(100f))
+                .initialVelocity(new Vector2(direction).scl(INITIAL_VELOCITY_SCALAR))
                 .categoryBits(categoryMask)
                 .maskBits(collideMask)
                 .build()));
 
-    bullet.addComponent(new BaseDamageComponent(new DamageTypes(0, 0, 2f, 0, 0)));
+    bullet.addComponent(new BaseDamageComponent(new DamageTypes(0, 0, RIFLE_DAMAGE, 0, 0)));
     bullet.addComponent(new VisualComponent(VisualType.BULLET));
     bullet.addComponent(new BulletComponent());
 

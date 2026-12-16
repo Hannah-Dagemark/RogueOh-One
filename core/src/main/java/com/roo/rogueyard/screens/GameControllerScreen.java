@@ -4,6 +4,7 @@ package com.roo.rogueyard.screens;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputMultiplexer;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.ScreenUtils;
@@ -24,8 +25,16 @@ import com.roo.rogueyard.views.UIView;
 import java.util.Random;
 import java.util.function.Consumer;
 
-/** The main screen where the game is played. Acts as the controller part of MVC. */
+/**
+ * The main screen where the game is played. Acts as the controller part of MVC.
+ */
 public class GameControllerScreen extends BaseScreen {
+
+  /* The duration of [seconds] a frame is allowed to take */
+  private static float MAX_DELTA_TIME = 0.06f;
+  /* The backgronud clear color */
+  private static Color CLEAR_COLOR = new Color(0x4f342fFF);
+
   private GameModel gameModel;
   private GameView gameView;
   private UIView uiView;
@@ -45,7 +54,10 @@ public class GameControllerScreen extends BaseScreen {
     this(game, gameSeed, false);
   }
 
-  /** Creates a GameControllerScreen with the given game the given seed, and specified dev mode. */
+  /**
+   * Creates a GameControllerScreen with the given game the given seed, and
+   * specified dev mode.
+   */
   public GameControllerScreen(Game game, int gameSeed, boolean devMode) {
     super(game);
     seed = gameSeed;
@@ -81,8 +93,10 @@ public class GameControllerScreen extends BaseScreen {
   }
 
   /**
-   * Private method which manages creation of various user input processors. Remember that processor
-   * order matters, if a processor returns true for an input that input will stop and will not pass
+   * Private method which manages creation of various user input processors.
+   * Remember that processor
+   * order matters, if a processor returns true for an input that input will stop
+   * and will not pass
    * any processors added after that one!
    */
   private void initInputProcessors(OrthographicCamera camera, CameraController cameraController) {
@@ -94,8 +108,10 @@ public class GameControllerScreen extends BaseScreen {
   }
 
   /**
-   * Private method which manages subscriptions to general view listeners, which are ones that
-   * directly influence creation, modification or deletion of visual entities and are required as a
+   * Private method which manages subscriptions to general view listeners, which
+   * are ones that
+   * directly influence creation, modification or deletion of visual entities and
+   * are required as a
    * baseline.
    */
   private void initGeneralViewListeners() {
@@ -116,7 +132,8 @@ public class GameControllerScreen extends BaseScreen {
   }
 
   /**
-   * Add subscribers to all UI events in the UI View. In the event other ' UI Views ' are added in
+   * Add subscribers to all UI events in the UI View. In the event other ' UI
+   * Views ' are added in
    * the future, they'd go here.
    */
   private void addUISubscribers() {
@@ -125,16 +142,17 @@ public class GameControllerScreen extends BaseScreen {
 
   @Override
   public void render(float deltaTime) {
-    deltaTime = Math.min(0.06f, Gdx.graphics.getDeltaTime());
+    deltaTime = Math.min(MAX_DELTA_TIME, Gdx.graphics.getDeltaTime());
 
-    // Unpause after half of the animation to place the lag spike when the screen is fully covered
+    // Unpause after half of the animation to place the lag spike when the screen is
+    // fully covered
     // by the animation.
     if (gameModel.paused() && sceneTransitionView.halfway()) {
       gameModel.unpause();
     }
 
     gameModel.update(deltaTime);
-    ScreenUtils.clear(0.15f, 0.15f, 0.2f, 1f);
+    ScreenUtils.clear(CLEAR_COLOR);
     gameView.render(deltaTime);
     uiView.render(deltaTime);
     sceneTransitionView.render(deltaTime);
@@ -147,13 +165,16 @@ public class GameControllerScreen extends BaseScreen {
   }
 
   /**
-   * Method which handles the subscription to events from the model classed used by the view class
+   * Method which handles the subscription to events from the model classed used
+   * by the view class
    * to update visuals which rely on model state
    *
    * @param eventType The type of event which the listener should be listening for
-   * @param listener The listener function which should be called upon an event being triggered of
-   *     type 'eventType'
-   * @param <T> The class of the eventType which the listener is listening for
+   * @param listener  The listener function which should be called upon an event
+   *                  being triggered of
+   *                  type 'eventType'
+   * @param <T>       The class of the eventType which the listener is listening
+   *                  for
    */
   public <T extends GameEvent> void subscribeToModelEvent(
       Class<T> eventType, Consumer<T> listener) {

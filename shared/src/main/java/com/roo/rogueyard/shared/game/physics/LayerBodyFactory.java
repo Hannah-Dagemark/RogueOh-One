@@ -17,7 +17,7 @@ import java.util.List;
 /** Used for generating Box2D physics bodies from a map layout. */
 public class LayerBodyFactory {
   /** The isovalue used for marching squares. */
-  public static final float isovalue = WalkableLayer.clippingValue;
+  public static final float isovalue = WalkableLayer.WALL_CLIPPING_VALUE;
 
   /**
    * The factor of linear interpolation for marching squares. A value of 0 is no interpolation and 1

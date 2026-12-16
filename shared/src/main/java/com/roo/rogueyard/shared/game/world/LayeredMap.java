@@ -16,12 +16,14 @@ public class LayeredMap {
   private int currentLayerPosition;
 
   /**
-   * Create a new LayeredMap with 'size' layers based on the given seed. This process is
+   * Create a new LayeredMap with 'size' layers based on the given seed. This
+   * process is
    * seed-deterministic.
    *
    * @param size The desired size of the map, where size is the amount of layers.
-   * @param seed The seed instance which should be used to generate the map, layers, and data
-   *     therein.
+   * @param seed The seed instance which should be used to generate the map,
+   *             layers, and data
+   *             therein.
    */
   public LayeredMap(int size, PseudoSeed seed) {
     this.enemyRandomizer = seed.createNewRandom();
@@ -33,7 +35,8 @@ public class LayeredMap {
   }
 
   /**
-   * Descend to the next layer in the map layers, clearing the current ( now previous ) layer. If
+   * Descend to the next layer in the map layers, clearing the current ( now
+   * previous ) layer. If
    * there is no next layer, it instead triggers 'new game plus'
    */
   public void descendLayer() {
