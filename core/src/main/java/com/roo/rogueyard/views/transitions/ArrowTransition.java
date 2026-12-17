@@ -18,6 +18,7 @@ import com.roo.rogueyard.views.GameView;
 import java.util.Arrays;
 import java.util.Random;
 
+/** An arrow scene transition with text for the layer. */
 class ArrowTransition implements SceneTransition {
   private static final int animationFPS = 12;
   private static final float animationTime = 2f;

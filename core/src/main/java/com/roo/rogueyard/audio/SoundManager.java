@@ -4,7 +4,6 @@ package com.roo.rogueyard.audio;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.audio.Sound;
 import com.roo.rogueyard.Assets;
-import com.roo.rogueyard.shared.game.GameModel;
 import com.roo.rogueyard.shared.game.event.GameEventBus;
 import com.roo.rogueyard.shared.game.event.events.KillSoundEvent;
 import com.roo.rogueyard.shared.game.event.events.PlayMusicEvent;
@@ -12,19 +11,17 @@ import com.roo.rogueyard.shared.game.event.events.PlaySoundEvent;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Needed to play sound from the assets */
+/** Handles playing sounds. */
 public class SoundManager {
-  private GameEventBus eventBus;
   private Music currentMusic;
   private Map<String, LoopingSound> loopingSounds = new HashMap<>();
 
   /**
-   * Initializes a soundManager that listens to gamemodel for soundevents
+   * Initializes a {@link SoundManager} that listens to the given event bus for sound events.
    *
-   * @param gameModel
+   * @param eventBus The event bus to listen to.
    */
-  public SoundManager(GameModel gameModel) {
-    eventBus = gameModel.getExternalEventBus();
+  public SoundManager(GameEventBus eventBus) {
     eventBus.subscribe(PlaySoundEvent.class, this::playSound);
     eventBus.subscribe(PlayMusicEvent.class, this::playMusic);
     eventBus.subscribe(KillSoundEvent.class, this::killSound);

@@ -23,19 +23,35 @@ import java.util.Set;
 /** Represents the spaces the player navigates in and moves between in the world. */
 public class WalkableLayer {
   /** The clipping point between 0 and 1. Under this value is ground and over it is wall. */
-  public static final float clippingValue = 0.25f;
+  public static final float WALL_CLIPPING_VALUE = 0.25f;
 
   /**
    * Increase for more aggressive generation of walls around the edges, creating a larger buffer
    * between map edge and playable area.
    */
-  private static final double distanceTaper = 7;
+  private static final double MAP_DISTANCE_TAPER = 7;
 
   /**
    * Scales the map in or out in sharpness. Lower values tends to mean less cohesion. Behaves
    * similar to zooming in or out.
    */
-  private static final double scaleFactor = 0.14;
+  private static final double MAP_SCALE_FACTOR = 0.14;
+
+  /*
+   * the number of checks until exception when finding spawn location for enemies
+   */
+  private static final int SPAWN_LOCATION_CHECK_COUNT = 100000;
+
+  /* Enemy parameters */
+  private static final int ENEMY_SPAWN_ZONE_DIAMETER = 5;
+  /* descend point parameters */
+  private static final int DESCEND_POINT_SPAWN_ZONE_DIAMETER = 40;
+  private static final int DESCEND_POINT_SPAWN_MIN_COUNT = 8;
+  private static final int DESCEND_POINT_SPAWN_MAX_COUNT = 15;
+  /* stone (weapon) parameters */
+  private static final int STONE_SPAWN_ZONE_DIAMETER = 20;
+  private static final int STONE_SPAWN_MIN_COUNT = 5;
+  private static final int STONE_SPAWN_MAX_COUNT = 10;
 
   private DescendPointEntity[] descendPoints;
   private Map<Entity, Item> droppedItems = new HashMap<>();
@@ -114,7 +130,7 @@ public class WalkableLayer {
     int amountOfEnemies = randomNumberGenerator.nextInt(difficultyFactor, difficultyFactor * 2);
     Entity[] enemies = new Entity[amountOfEnemies];
     for (int i = 0; i < amountOfEnemies; i++) {
-      Vector2 position = getPositionWithSpace(5);
+      Vector2 position = getPositionWithSpace(ENEMY_SPAWN_ZONE_DIAMETER);
       enemies[i] = standardEnemyFactory.createNPC(position);
     }
     return enemies;
@@ -131,19 +147,21 @@ public class WalkableLayer {
    */
   private DescendPointEntity[] generateDescentPoints(
       Random randomPositionGenerator, LayeredMap map) {
-    int amountOfDescendPoints = randomPositionGenerator.nextInt(5, 10);
+    int amountOfDescendPoints =
+        randomPositionGenerator.nextInt(STONE_SPAWN_MIN_COUNT, STONE_SPAWN_MAX_COUNT);
     DescendPointEntity[] descendPoints = new DescendPointEntity[amountOfDescendPoints];
     for (int i = 0; i < amountOfDescendPoints; i++) {
-      Vector2 descendPointLocation = getPositionWithSpace(40);
+      Vector2 descendPointLocation = getPositionWithSpace(DESCEND_POINT_SPAWN_ZONE_DIAMETER);
       descendPoints[i] = DescendPointFactory.createDescendPoint(descendPointLocation, map);
     }
     return descendPoints;
   }
 
   private void generateStones(Random randomNumberGenerator) {
-    int amountOfStones = randomNumberGenerator.nextInt(8, 15);
+    int amountOfStones =
+        randomNumberGenerator.nextInt(DESCEND_POINT_SPAWN_MIN_COUNT, DESCEND_POINT_SPAWN_MAX_COUNT);
     for (int i = 0; i < amountOfStones; i++) {
-      Vector2 stonePosition = getPositionWithSpace(20);
+      Vector2 stonePosition = getPositionWithSpace(STONE_SPAWN_ZONE_DIAMETER);
       Rock rock = new Rock();
       dropItemOntoLayer(rock, stonePosition);
     }
@@ -185,7 +203,11 @@ public class WalkableLayer {
     } else {
       int[][] map =
           LayerGenerator.generateSimplexNoiseMap(
-              layoutSeed, resolutionFactor, scaleFactor, clippingValue, distanceTaper);
+              layoutSeed,
+              resolutionFactor,
+              MAP_SCALE_FACTOR,
+              WALL_CLIPPING_VALUE,
+              MAP_DISTANCE_TAPER);
       layerLayoutAtScaleMap.put(resolutionFactor, map);
       return map;
     }
@@ -201,7 +223,7 @@ public class WalkableLayer {
    */
   public float[][] getLayerLayoutFloat(float resolutionFactor) {
     return LayerGenerator.generateSimplexNoiseMapFloat(
-        layoutSeed, resolutionFactor, scaleFactor, distanceTaper);
+        layoutSeed, resolutionFactor, MAP_SCALE_FACTOR, MAP_DISTANCE_TAPER);
   }
 
   public Vector2 getPositionWithSpace(int zoneDiameter) {
@@ -223,7 +245,7 @@ public class WalkableLayer {
               .add(halfLayerSize);
 
       i += 1;
-      if (i > 100000) {
+      if (i > SPAWN_LOCATION_CHECK_COUNT) {
         throw new RuntimeException("Did not find any spawning position.");
       }
     }
@@ -268,7 +290,10 @@ public class WalkableLayer {
         .scl(LayerBodyFactory.layerHitboxBaseScale, -LayerBodyFactory.layerHitboxBaseScale);
   }
 
-  /* The functions below are marked as package-local since they should only be referenced to the current layer through the world manager */
+  /*
+   * The functions below are marked as package-local since they should only be
+   * referenced to the current layer through the world manager
+   */
 
   /**
    * Get the layers descend points.

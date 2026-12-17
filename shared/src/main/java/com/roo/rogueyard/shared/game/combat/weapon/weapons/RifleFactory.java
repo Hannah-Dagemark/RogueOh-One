@@ -10,6 +10,7 @@ import com.roo.rogueyard.shared.game.combat.weapon.ProjectileSize;
 import com.roo.rogueyard.shared.game.visual.VisualType;
 import java.util.Random;
 
+/** A factory for the rifle weapon. */
 class RifleFactory extends SimpleRangedWeaponFactory {
   private static final float cooldownTime = 0.05f;
   private static final float positionOffset = 2f;
@@ -17,7 +18,7 @@ class RifleFactory extends SimpleRangedWeaponFactory {
   private static final float spread = 0.02f;
 
   /**
-   * Creates a rifle factory.
+   * Creates a {@link RifleFactory}
    *
    * @param projectileCount The amount of projectiles to fire.
    * @param projectileDamage The damage projectiles do.

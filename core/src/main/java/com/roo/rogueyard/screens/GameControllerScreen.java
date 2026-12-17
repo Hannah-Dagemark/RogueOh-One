@@ -4,6 +4,7 @@ package com.roo.rogueyard.screens;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputMultiplexer;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Stage;
@@ -25,14 +26,24 @@ import com.roo.rogueyard.views.UIView;
 import java.util.Random;
 import java.util.function.Consumer;
 
-/** The main screen where the game is played. Acts as the controller part of MVC. */
+/**
+ * The main screen where the game is played.
+ *
+ * <p>Acts as the controller part of MVC.
+ */
 public class GameControllerScreen extends BaseScreen {
+
+  /* The duration of [seconds] a frame is allowed to take */
+  private static final float MAX_DELTA_TIME = 0.06f;
+  /* The backgronud clear color */
+  private static final Color CLEAR_COLOR = new Color(0x4f342fFF);
+
   private GameModel gameModel;
   private GameView gameView;
   private UIView uiView;
   private SceneTransitionView sceneTransitionView;
   private final int seed;
-  private boolean setDevMode = false;
+  private boolean devMode = false;
 
   /** The default aspect ratio of the game viewport. */
   public static final Vector2 DEFAULT_ASPECT_RATIO = new Vector2(16f, 9f);
@@ -59,14 +70,21 @@ public class GameControllerScreen extends BaseScreen {
     this(game, gameSeed, false);
   }
 
-  /** Creates a GameControllerScreen with the given game the given seed, and specified dev mode. */
-  public GameControllerScreen(Game game, int gameSeed, boolean devMode) {
+  /**
+   * Creates a {@link GameControllerScreen}
+   *
+   * @param game The LibGDX game.
+   * @param seed The game seed.
+   * @param devMode If true renders debug
+   */
+  public GameControllerScreen(Game game, int seed, boolean devMode) {
     super(game);
-    seed = gameSeed;
-    setDevMode = devMode;
+
+    this.seed = seed;
+    this.devMode = devMode;
 
     gameUIStage = new Stage();
-    uiView = new UIView(gameUIStage, setDevMode, DEFAULT_VIEWPORT_SIZE);
+    uiView = new UIView(gameUIStage, devMode, DEFAULT_VIEWPORT_SIZE);
   }
 
   @Override
@@ -80,12 +98,12 @@ public class GameControllerScreen extends BaseScreen {
   @Override
   public void show() {
     gameModel = new GameModel(seed);
-    gameView = new GameView(setDevMode, DEFAULT_VIEWPORT_SIZE);
+    gameView = new GameView(devMode, DEFAULT_VIEWPORT_SIZE);
     sceneTransitionView = new SceneTransitionView();
     sceneTransitionView.startDescend(1); // Show layer 1 when the game starts.
     sceneTransitionView.setProgress(0.5f); // Start half way through.
 
-    SoundManager soundManager = new SoundManager(gameModel);
+    new SoundManager(gameModel.getExternalEventBus());
 
     initInputProcessors(gameView.getCamera(), gameView.getCameraController());
 
@@ -153,16 +171,17 @@ public class GameControllerScreen extends BaseScreen {
 
   @Override
   public void render(float deltaTime) {
-    deltaTime = Math.min(0.06f, Gdx.graphics.getDeltaTime());
+    deltaTime = Math.min(MAX_DELTA_TIME, Gdx.graphics.getDeltaTime());
 
-    // Unpause after half of the animation to place the lag spike when the screen is fully covered
+    // Unpause after half of the animation to place the lag spike when the screen is
+    // fully covered
     // by the animation.
     if (gameModel.paused() && sceneTransitionView.halfway()) {
       gameModel.unpause();
     }
 
     gameModel.update(deltaTime);
-    ScreenUtils.clear(0.15f, 0.15f, 0.2f, 1f);
+    ScreenUtils.clear(CLEAR_COLOR);
     gameView.render(deltaTime);
     uiView.render(deltaTime);
     sceneTransitionView.render(deltaTime);

@@ -156,7 +156,8 @@ public class GameView {
     currentMap =
         new GameRenderableLayer(
             event.layer().getLayerLayout(GameView.layerSpriteResolutionFactor),
-            GameView.modelSpriteScaleFactor);
+            GameView.modelSpriteScaleFactor,
+            event.layerNumber());
   }
 
   /** Handles CreateVisualEntityEvent events. */

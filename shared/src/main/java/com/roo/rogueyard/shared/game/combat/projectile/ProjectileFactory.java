@@ -18,6 +18,12 @@ import com.roo.rogueyard.shared.game.visual.VisualType;
 /** A factory for projectiles. */
 @FunctionalInterface
 public interface ProjectileFactory {
+  /**
+   * Create a projectile.
+   *
+   * @param position The intial position of the projectile.
+   * @param velocity The intial velocity of the projectile.
+   */
   Entity create(Vector2 position, Vector2 velocity);
 
   static final short categoryMask =
@@ -27,7 +33,7 @@ public interface ProjectileFactory {
       CollisionMask.builder().allExcept(CollisionMask.CategoryBits.PLAYER).build().getMask();
 
   /**
-   * Creates a basic projectile.
+   * A basic projectile factory.
    *
    * @param size The projectile size.
    * @param damage What damage the projectile should do.
