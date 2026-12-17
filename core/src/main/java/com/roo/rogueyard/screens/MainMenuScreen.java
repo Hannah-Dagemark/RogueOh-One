@@ -24,7 +24,7 @@ import com.badlogic.gdx.utils.viewport.FillViewport;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.roo.rogueyard.Assets;
-import java.util.Random;
+import java.util.OptionalInt;
 
 /** The main menu screen. */
 public class MainMenuScreen extends BaseScreen {
@@ -39,7 +39,7 @@ public class MainMenuScreen extends BaseScreen {
   private final BitmapFont defaultFont;
 
   private boolean devMode = false;
-  private int seed = new Random().nextInt();
+  private OptionalInt seed = OptionalInt.empty();
 
   public MainMenuScreen(Game game) {
     super(game);
@@ -177,11 +177,7 @@ public class MainMenuScreen extends BaseScreen {
   }
 
   private void startGame() {
-    if (devMode) {
-      game.setScreen(new GameControllerScreen(game, seed, true));
-    } else {
-      game.setScreen(new GameControllerScreen(game, seed));
-    }
+    game.setScreen(new GameControllerScreen(game, seed, devMode));
   }
 
   public void changeDebug() {
@@ -189,14 +185,20 @@ public class MainMenuScreen extends BaseScreen {
     menuTable.setDebug(devMode);
   }
 
-  public void setSeed(int newSeed) {
-    seed = newSeed;
+  private void setSeed(int newSeed) {
+    seed = OptionalInt.of(newSeed);
+  }
+
+  private void clearSeed() {
+    seed = OptionalInt.empty();
   }
 
   private TextField createSeedInputField(TextField.TextFieldStyle seedInputStyle) {
     TextField seedInputField = new TextField("", seedInputStyle);
     seedInputField.setAlignment(Align.center);
     seedInputField.setTextFieldListener((textField, c) -> {
+      clearSeed();
+
       if (textField.getText().isEmpty()) {
         return;
       }
