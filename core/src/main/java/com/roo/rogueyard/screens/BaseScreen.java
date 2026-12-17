@@ -16,8 +16,7 @@ public abstract class BaseScreen implements Screen {
   }
 
   @Override
-  public void resize(int width, int height) {
-  }
+  public void resize(int width, int height) {}
 
   @Override
   public void show() {}
