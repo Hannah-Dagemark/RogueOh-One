@@ -101,7 +101,8 @@ class SimpleRangedWeaponFactory {
     var idle = main.newState();
     var used = main.newState();
 
-    idle.transition(WeaponConditions.used(), used, this::action);
+    idle.transition(WeaponConditions.used(), used, this::action)
+        .onEnter(ctx -> ctx.useInput = null);
 
     used.transition(WeaponConditions.cooldown(), idle);
 
@@ -137,7 +138,6 @@ class SimpleRangedWeaponFactory {
       Vector2 velocity = projectileVelocityGiver.velocity(direction);
 
       Entity projectile = projectileFactory.create(position, velocity);
-
       projectile.addComponent(new CreatedByComponent(usedByEntity));
     }
   }
