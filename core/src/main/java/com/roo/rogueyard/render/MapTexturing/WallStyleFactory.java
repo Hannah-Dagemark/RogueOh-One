@@ -15,7 +15,7 @@ public class WallStyleFactory {
       0xe1bf89FF,
       0xf6d896FF // lightest (edge highlight)
     };
-    return new BrickWallStyle(ramp, 5, 8, 15);
+    return new BrickWallStyle(ramp, 5, 8, 35);
   }
 
   public static WallStyle purpleBrick() {
