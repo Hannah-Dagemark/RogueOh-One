@@ -9,6 +9,7 @@ import com.roo.rogueyard.shared.game.combat.projectile.ProjectileVelocityGiver;
 import com.roo.rogueyard.shared.game.combat.weapon.ProjectileSize;
 import com.roo.rogueyard.shared.game.visual.VisualType;
 
+/** A factory for the revolver weapon. */
 class RevolverFactory extends SimpleRangedWeaponFactory {
   private static final float cooldownTime = 0.5f;
   private static final int projectileCount = 1;
@@ -16,7 +17,7 @@ class RevolverFactory extends SimpleRangedWeaponFactory {
   private static final float speed = 100f;
 
   /**
-   * Creates a revolver factory.
+   * Creates a {@link RevolverFactory}
    *
    * @param projectileDamage The damage projectiles do.
    */

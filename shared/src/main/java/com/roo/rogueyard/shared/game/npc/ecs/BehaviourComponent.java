@@ -8,7 +8,4 @@ import com.roo.rogueyard.shared.engine.ecs.Component;
  * new behaviour components. In the future it might be used for things like inheritance which could
  * allow for behaviour centralization or shared systems.
  */
-public abstract class BehaviourComponent implements Component {
-
-  public BehaviourComponent() {}
-}
+public abstract class BehaviourComponent implements Component {}

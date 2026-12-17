@@ -3,8 +3,9 @@ package com.roo.rogueyard.shared.game.combat;
 
 import com.roo.rogueyard.shared.engine.ecs.Component;
 
-/** determines if an entity is a bullet, used for collision */
+/** Determines if an entity is a bullet, used for collision. */
 public class BulletComponent implements Component {
+  /** The amount of entites a bullet can pass through before being destroyed. */
   public float pierce;
 
   public BulletComponent() {

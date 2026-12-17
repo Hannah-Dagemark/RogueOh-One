@@ -5,7 +5,6 @@ package com.roo.rogueyard.shared.game.combat;
  * Represents a 16-bit collision bitmask used by the collision system to filter entity interactions.
  */
 public class CollisionMask {
-
   /** Bitmask with all 16 bits set ({@code 0xFFFF}). */
   public static final short ALL = (short) 0xFFFF;
 
