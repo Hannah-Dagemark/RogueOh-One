@@ -1,12 +1,11 @@
 /* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
 package com.roo.rogueyard.shared.game.statemachine;
 
-import com.roo.rogueyard.shared.engine.HasStaticState;
 import java.util.ArrayList;
 import java.util.List;
 
 /** Holds all graph bundles. */
-public class GraphBundleManager implements HasStaticState {
+public class GraphBundleManager {
   private static GraphBundleManager instance = new GraphBundleManager();
 
   private final List<GraphBundle<?>> graphBundles = new ArrayList<>();
@@ -16,11 +15,6 @@ public class GraphBundleManager implements HasStaticState {
   /** Returns the singleton instance of this class. */
   public static GraphBundleManager getInstance() {
     return instance;
-  }
-
-  @Override
-  public void reset() {
-    instance = new GraphBundleManager();
   }
 
   /** Adds a new graph bundle to this manager and returns a reference to it. */

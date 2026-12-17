@@ -3,14 +3,18 @@ package com.roo.rogueyard.shared.game.player;
 
 import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
+import com.roo.rogueyard.shared.game.asset.AssetSource;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
+import com.roo.rogueyard.shared.game.combat.weapon.UseInput;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
 import com.roo.rogueyard.shared.game.event.events.DescendEvent;
+import com.roo.rogueyard.shared.game.event.events.PlaySoundEvent;
 import com.roo.rogueyard.shared.game.item.InventoryComponent;
 import com.roo.rogueyard.shared.game.item.Item;
 import com.roo.rogueyard.shared.game.item.Usable;
 import com.roo.rogueyard.shared.game.physics.PhysicsBodyComponent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
+import com.roo.rogueyard.shared.game.sound.SoundCue;
 import com.roo.rogueyard.shared.game.world.WalkableLayer;
 import com.roo.rogueyard.shared.game.world.WorldManager;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointEntity;
@@ -27,6 +31,7 @@ public class PlayerEntity extends Entity {
   private PlayerMovement movement;
   private static final float pickupRange = 5;
   private static final float descendRange = 5;
+  private static final float healtingPerSecond = 1.5f;
 
   public PlayerEntity(int id) {
     super(id);
@@ -47,6 +52,8 @@ public class PlayerEntity extends Entity {
    */
   public void update(Vector2 movementInput, float deltaTime) {
     movement.update(movementInput, deltaTime);
+
+    getComponent(HealthComponent.class).accumulatedHealing += deltaTime * healtingPerSecond;
   }
 
   /**
@@ -141,6 +148,7 @@ public class PlayerEntity extends Entity {
 
   private void publishDescendEvent(CompositeEventBus eventBus) {
     var event = new DescendEvent(WorldManager.getInstance().getCurrentLayerNumber() + 1);
+    eventBus.external.publish(new PlaySoundEvent(AssetSource.DESCEND_POINT, SoundCue.DESCEND));
     eventBus.internal.publish(event);
     eventBus.external.publish(event);
   }
@@ -167,7 +175,7 @@ public class PlayerEntity extends Entity {
         Usable primary = (Usable) this.getComponent(InventoryComponent.class).getPrimary();
         var transform = getComponent(TransformComponent.class);
         var worldPosition = new Vector2(transform.position).add(relativePointerPosition);
-        primary.use(this, worldPosition);
+        primary.use(new UseInput(this, worldPosition));
       }
     }
   }

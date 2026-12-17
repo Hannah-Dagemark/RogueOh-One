@@ -12,18 +12,33 @@ public abstract class Item {
   public Item() {}
 
   /**
+   * The item visual type.
+   *
    * @return the VisualType used for the icon and world sprite for this item.
    */
   public abstract VisualType getItemEntityVisualType();
 
   /**
+   * The item name.
+   *
    * @return the name of this item used for display in the inventory, hotbar and possible index.
    */
   public abstract String getItemName();
 
   /**
+   * The item description.
+   *
    * @return a description describing this item. Will probably end up implemented as tooltip flavour
    *     or index text.
    */
   public abstract String getItemDescription();
+
+  /** The inventory type of this item. */
+  public abstract InventoryType getInventoryType();
+
+  /** Run when this item is equipped. */
+  public void onEquip() {}
+
+  /** Run when this item is unequipped. */
+  public void onUnequip() {}
 }

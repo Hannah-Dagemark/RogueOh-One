@@ -5,4 +5,4 @@ import com.roo.rogueyard.shared.game.event.GameEvent;
 import com.roo.rogueyard.shared.game.sound.MusicTrack;
 
 /** Represents the event when music should play. */
-public record PlayMusicEvent(MusicTrack track, Boolean loop) implements GameEvent {}
+public record PlayMusicEvent(MusicTrack track, float volume, Boolean loop) implements GameEvent {}

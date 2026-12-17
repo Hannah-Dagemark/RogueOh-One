@@ -16,6 +16,6 @@ public class ResistanceSystem extends ECSSystemSingle<ResistanceComponent> {
   @Override
   protected void updateSingle(Entity entity, ResistanceComponent component) {
     var health = entity.getComponent(HealthComponent.class);
-    component.resistance.apply(health.accumulatedDamage);
+    health.accumulatedDamage = health.accumulatedDamage.mul(component.resistance);
   }
 }

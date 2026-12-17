@@ -10,6 +10,7 @@ import com.roo.rogueyard.shared.game.combat.AllegianceType;
 import com.roo.rogueyard.shared.game.combat.CollisionMask;
 import com.roo.rogueyard.shared.game.combat.CollisionMask.CategoryBits;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
+import com.roo.rogueyard.shared.game.combat.damage.DamageFactorsComponent;
 import com.roo.rogueyard.shared.game.event.CompositeEventBus;
 import com.roo.rogueyard.shared.game.event.events.PlayerCreatedEvent;
 import com.roo.rogueyard.shared.game.event.events.UpdateInventoryEvent;
@@ -23,9 +24,11 @@ import com.roo.rogueyard.shared.game.world.PreserveBetweenScenesComponent;
 
 /** Handles creating players. */
 public final class PlayerFactory {
+
   private static final float MAX_HEALTH = 100;
   private static final float PHYSICS_RADIUS = 1.2f;
   private static final float INVINCIBILITY_DURATION = 0.5f;
+  private static final int xpRequiredToLevelUp = 50;
 
   private PlayerFactory() {}
 
@@ -42,6 +45,8 @@ public final class PlayerFactory {
     var physicsBody = new PhysicsBodyComponent(bodyBlueprint());
     player.addComponent(physicsBody);
     player.addComponent(new VisualComponent(VisualType.PLAYER));
+    player.addComponent(new LevelComponent(xpRequiredToLevelUp));
+    player.addComponent(new DamageFactorsComponent());
     player.addComponent(new AllegianceComponent(AllegianceType.FRIENDLY));
     player.addComponent(new InventoryComponent());
     player.addComponent(new PreserveBetweenScenesComponent());
