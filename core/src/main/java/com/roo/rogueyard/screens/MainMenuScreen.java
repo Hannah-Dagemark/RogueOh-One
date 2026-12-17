@@ -21,24 +21,25 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.FillViewport;
-import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.roo.rogueyard.Assets;
 import java.util.Random;
 
 /** The main menu screen. */
 public class MainMenuScreen extends BaseScreen {
-  private Viewport menuViewport;
-  private Viewport backgroundViewport;
+  private static final int DEFAULT_VIEWPORT_WIDTH = 256;
+  private static final int DEFAULT_VIEWPORT_HEIGHT = 256;
+
+  private final Viewport backgroundViewport;
   private final Stage menuStage;
-  private Table menuTable;
+  private final Table menuTable;
+  private final TextureRegion title;
+  private final SpriteBatch batch;
+  private final BitmapFont defaultFont;
+
   private boolean devMode = false;
   private int seed = new Random().nextInt();
-
-  TextureRegion title;
-  SpriteBatch batch;
-
-  BitmapFont testFont;
 
   public MainMenuScreen(Game game) {
     super(game);
@@ -46,58 +47,50 @@ public class MainMenuScreen extends BaseScreen {
     InputMultiplexer multiplexer = new InputMultiplexer();
     multiplexer.addProcessor(menuStage);
     Gdx.input.setInputProcessor(multiplexer);
-  }
-
-  @Override
-  public void show() {
 
     menuTable = new Table();
     menuTable.setFillParent(true);
     menuStage.addActor(menuTable);
 
-    testFont = Assets.getFont("inter.ttf", Assets.FontSize.BIG);
+    defaultFont = Assets.getDefaultFont(Assets.FontSize.BIG);
 
     title = new Sprite(Assets.getTexture("logo.png"));
 
     batch = new SpriteBatch();
 
-    menuViewport = new ScreenViewport();
-    menuViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
+    menuStage.setViewport(new FitViewport(DEFAULT_VIEWPORT_WIDTH, DEFAULT_VIEWPORT_HEIGHT));
 
-    backgroundViewport = new FillViewport(256, 256);
-    backgroundViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
+    backgroundViewport = new FillViewport(DEFAULT_VIEWPORT_WIDTH, DEFAULT_VIEWPORT_HEIGHT);
 
     addUiElements();
   }
 
+  @Override
+  public void show() {}
+
   public void resize(int width, int height) {
-    menuViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
-    backgroundViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
-    menuViewport.getCamera().update();
-    backgroundViewport.getCamera().update();
-    batch.setProjectionMatrix(menuViewport.getCamera().combined);
     menuStage.getViewport().update(width, height, true);
+    backgroundViewport.update(width, height, true);
   }
 
   @Override
   public void render(float deltaTime) {
     Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
     backgroundViewport.apply();
+
     batch.begin();
     batch.setProjectionMatrix(backgroundViewport.getCamera().combined);
     batch.draw(title, 0, 0);
-
     batch.end();
 
-    menuViewport.apply();
-
-    menuStage.act(Gdx.graphics.getDeltaTime());
+    menuStage.getViewport().apply();
+    menuStage.act(deltaTime);
     menuStage.draw();
   }
 
   private void addUiElements() {
     Label.LabelStyle labelStyle = new Label.LabelStyle();
-    labelStyle.font = testFont;
+    labelStyle.font = defaultFont;
 
     TextureRegion[][] devButtonSpriteSheet =
         TextureRegion.split(Assets.getTexture("element/round-button.png"), 64, 64);
@@ -135,7 +128,7 @@ public class MainMenuScreen extends BaseScreen {
         });
 
     TextField.TextFieldStyle seedInputStyle = new TextField.TextFieldStyle();
-    seedInputStyle.font = Assets.getFont("inter.ttf", Assets.FontSize.MEDIUM);
+    seedInputStyle.font = defaultFont;
     seedInputStyle.fontColor = Color.WHITE;
     seedInputStyle.background =
         new TextureRegionDrawable(Assets.getTexture("element/text-input.png"));
@@ -144,7 +137,9 @@ public class MainMenuScreen extends BaseScreen {
     TextField seedInputField = createSeedInputField(seedInputStyle);
 
     Label infoLabel = new Label("Set debug mode: ", labelStyle);
+    infoLabel.setAlignment(Align.center);
     Label seedInputLabel = new Label("Set seed: ", labelStyle);
+    seedInputLabel.setAlignment(Align.center);
 
     menuTable.add(new Table()).expand();
 
@@ -163,20 +158,16 @@ public class MainMenuScreen extends BaseScreen {
     menuTable.row();
 
     Table debugButtonElement = new Table();
-    debugButtonElement.add(infoLabel).top();
-    debugButtonElement
-        .add(devButton)
-        .size(
-            Value.percentHeight(0.95f, debugButtonElement),
-            Value.percentHeight(0.95f, debugButtonElement))
-        .left();
+    debugButtonElement.add(infoLabel).center();
+    debugButtonElement.add(devButton).size(Value.percentHeight(0.95f, debugButtonElement)).left();
     menuTable.add(debugButtonElement).height(Value.percentHeight(0.15f, menuTable));
 
     menuTable.row();
 
     menuTable
         .add(startButton)
-        .size(Value.percentHeight(0.4f, menuTable), Value.percentHeight(0.2f, menuTable));
+        .size(Value.percentHeight(0.4f, menuTable), Value.percentHeight(0.2f, menuTable))
+        .padBottom(Value.percentHeight(0.05f, menuTable));
   }
 
   @Override

@@ -42,7 +42,7 @@ public abstract class BarTable extends Table {
     reselectSprite(startingFilled);
 
     Label.LabelStyle labelStyle = new Label.LabelStyle();
-    labelStyle.font = Assets.getFont("OSPixelSans.ttf", Assets.FontSize.BIG_TEN);
+    labelStyle.font = Assets.getDefaultFont(Assets.FontSize.BIG);
     labelStyle.fontColor = Color.BLACK;
 
     label = new Label("", labelStyle);

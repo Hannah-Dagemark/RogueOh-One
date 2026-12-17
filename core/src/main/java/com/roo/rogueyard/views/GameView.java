@@ -1,8 +1,8 @@
 /* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
 package com.roo.rogueyard.views;
 
-import static com.roo.rogueyard.screens.GameControllerScreen.defaultAspectRatio;
-import static com.roo.rogueyard.screens.GameControllerScreen.defaultViewportWidth;
+import static com.roo.rogueyard.screens.GameControllerScreen.DEFAULT_ASPECT_RATIO;
+import static com.roo.rogueyard.screens.GameControllerScreen.DEFAULT_VIEWPORT_WIDTH;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.OrthographicCamera;
@@ -50,14 +50,14 @@ public class GameView {
    * graphics to the sprites.
    */
   public static final int horizontalPixelResolution =
-      Math.round(defaultViewportWidth * modelSpriteScaleFactor);
+      Math.round(DEFAULT_VIEWPORT_WIDTH * modelSpriteScaleFactor);
 
   /**
    * The approximate amount of pixels along the height of the window. Calculated using the base
    * camera zoom and sprite scale factor.
    */
   public static final int verticalPixelResolution =
-      Math.round(horizontalPixelResolution * (defaultAspectRatio.y / defaultAspectRatio.x));
+      Math.round(horizontalPixelResolution * (DEFAULT_ASPECT_RATIO.y / DEFAULT_ASPECT_RATIO.x));
 
   /** Render debug views. */
   private final boolean debug;
