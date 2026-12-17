@@ -7,7 +7,18 @@ package com.roo.rogueyard.views;
  * separate, is good for SoC, readability and maintainability.
  */
 public interface View {
+  /**
+   * Called when the window is resized.
+   *
+   * @param width The new window width.
+   * @param height The new window height.
+   */
   void resize(int width, int height);
 
+  /**
+   * Called when the view should be rendered.
+   *
+   * @param deltaTime The time since the previous render.
+   */
   void render(float deltaTime);
 }

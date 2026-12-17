@@ -9,8 +9,14 @@ import com.roo.rogueyard.shared.engine.ecs.Component;
  * hunt that entity.
  */
 public class TrackingBehaviourComponent implements Component {
+  /** The maximum vision distance of the player. */
   public float trackingDistance;
 
+  /**
+   * Creates a {@link TrackingBehaviourComponent}
+   *
+   * @param trackingDistance The maximum vision distance of the player.
+   */
   public TrackingBehaviourComponent(float trackingDistance) {
     this.trackingDistance = trackingDistance;
   }

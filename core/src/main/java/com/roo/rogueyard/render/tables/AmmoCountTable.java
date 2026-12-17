@@ -1,8 +1,6 @@
 /* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
 package com.roo.rogueyard.render.tables;
 
-/* (C)2026 */
-
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -27,7 +25,6 @@ import java.util.function.Consumer;
  * itself based on the health change if the event belongs to the player entity.
  */
 public class AmmoCountTable extends Table {
-
   private static final Map<VisualType, String> shellIcons =
       new HashMap<>() {
         {
@@ -97,7 +94,7 @@ public class AmmoCountTable extends Table {
    * @param event target UpdateHealthEvent
    */
   private static void onUpdateAmmoEvent(UpdateAmmoEvent event) {
-    System.out.println("Updating ammo" + event);
+    // TODO: Implement
     /*
     if (event.entity().getClass() == PlayerEntity.class) {
       ammoAmount = event.ammoCount();

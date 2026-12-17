@@ -10,6 +10,7 @@ import com.roo.rogueyard.shared.game.combat.weapon.ProjectileSize;
 import com.roo.rogueyard.shared.game.visual.VisualType;
 import java.util.Random;
 
+/** A factory for the first rock weapon. */
 class TheFirstRockFactory extends SimpleRangedWeaponFactory {
   private static final float cooldownTime = 0.05f;
   private static final int projectileCount = 48;
@@ -18,6 +19,7 @@ class TheFirstRockFactory extends SimpleRangedWeaponFactory {
   private static final float speed = 100f;
   private static final float spread = 0.5f;
 
+  /** Creates a {@link TheFirstRockFactory} */
   public TheFirstRockFactory() {
     super(
         AssetSource.THE_FIRST_ROCK,

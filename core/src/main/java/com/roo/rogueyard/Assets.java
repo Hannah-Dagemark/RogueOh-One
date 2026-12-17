@@ -18,14 +18,13 @@ import com.roo.rogueyard.shared.game.event.events.PlayMusicEvent;
 import com.roo.rogueyard.shared.game.event.events.PlaySoundEvent;
 import java.nio.file.Path;
 
+/** Handles loading and retriving textures, fonts and audio. */
 public final class Assets {
   private static Assets instance;
   private final AssetManager gdxAssets = new AssetManager();
 
-  // for fonts
-  private FileHandleResolver resolver = new InternalFileHandleResolver();
+  private FileHandleResolver fontFileResolver = new InternalFileHandleResolver();
 
-  // valid extensions for assets
   private static final String[] TEXTURE_EXT = {".png", ".jpg"};
   private static final String[] AUDIO_EXT = {".wav", ".mp3", ".ogg"};
   private static final String[] FONT_EXT = {".ttf"};
@@ -38,7 +37,7 @@ public final class Assets {
 
   private static String DEFAULT_FONT = "OSPixelSans.ttf";
 
-  // which sizes a font should generate
+  /** Which sizes a font should generate. */
   public enum FontSize { // NOTE: sizes subject to change
     SMALL(10),
     MEDIUM(20),
@@ -55,8 +54,9 @@ public final class Assets {
 
   private Assets() {
     // setup font loading
-    gdxAssets.setLoader(FreeTypeFontGenerator.class, new FreeTypeFontGeneratorLoader(resolver));
-    gdxAssets.setLoader(BitmapFont.class, ".ttf", new FreetypeFontLoader(resolver));
+    gdxAssets.setLoader(
+        FreeTypeFontGenerator.class, new FreeTypeFontGeneratorLoader(fontFileResolver));
+    gdxAssets.setLoader(BitmapFont.class, ".ttf", new FreetypeFontLoader(fontFileResolver));
 
     loadAssets();
   }
