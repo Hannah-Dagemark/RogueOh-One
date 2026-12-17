@@ -138,7 +138,6 @@ class SimpleRangedWeaponFactory {
       Vector2 velocity = projectileVelocityGiver.velocity(direction);
 
       Entity projectile = projectileFactory.create(position, velocity);
-
       projectile.addComponent(new CreatedByComponent(usedByEntity));
     }
   }
