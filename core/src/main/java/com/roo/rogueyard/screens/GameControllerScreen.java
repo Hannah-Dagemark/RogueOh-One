@@ -4,6 +4,7 @@ package com.roo.rogueyard.screens;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputMultiplexer;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Stage;
@@ -31,6 +32,12 @@ import java.util.function.Consumer;
  * <p>Acts as the controller part of MVC.
  */
 public class GameControllerScreen extends BaseScreen {
+
+  /* The duration of [seconds] a frame is allowed to take */
+  private static final float MAX_DELTA_TIME = 0.06f;
+  /* The backgronud clear color */
+  private static final Color CLEAR_COLOR = new Color(0x4f342fFF);
+
   private GameModel gameModel;
   private GameView gameView;
   private UIView uiView;
@@ -160,16 +167,17 @@ public class GameControllerScreen extends BaseScreen {
 
   @Override
   public void render(float deltaTime) {
-    deltaTime = Math.min(0.06f, Gdx.graphics.getDeltaTime());
+    deltaTime = Math.min(MAX_DELTA_TIME, Gdx.graphics.getDeltaTime());
 
-    // Unpause after half of the animation to place the lag spike when the screen is fully covered
+    // Unpause after half of the animation to place the lag spike when the screen is
+    // fully covered
     // by the animation.
     if (gameModel.paused() && sceneTransitionView.halfway()) {
       gameModel.unpause();
     }
 
     gameModel.update(deltaTime);
-    ScreenUtils.clear(0.15f, 0.15f, 0.2f, 1f);
+    ScreenUtils.clear(CLEAR_COLOR);
     gameView.render(deltaTime);
     uiView.render(deltaTime);
     sceneTransitionView.render(deltaTime);

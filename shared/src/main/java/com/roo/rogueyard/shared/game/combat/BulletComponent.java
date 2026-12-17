@@ -5,12 +5,14 @@ import com.roo.rogueyard.shared.engine.ecs.Component;
 
 /** Determines if an entity is a bullet, used for collision. */
 public class BulletComponent implements Component {
-  /** The amount of entites the bullet can pass through before being destroyed. */
-  public float pierce;
+  private static final int DEFAULT_PIERCE = 0;
 
-  /** Creates a {@link BulletComponent} with no pierce */
+  /** The amount of entites the bullet can pass through before being destroyed. */
+  public int pierce;
+
+  /** Creates a {@link BulletComponent} with the default amount of pierce */
   public BulletComponent() {
-    this.pierce = 0;
+    this.pierce = DEFAULT_PIERCE;
   }
 
   /**
@@ -18,7 +20,7 @@ public class BulletComponent implements Component {
    *
    * @param pierce The amount of entites the bullet can pass through before being destroyed.
    */
-  public BulletComponent(float pierce) {
+  public BulletComponent(int pierce) {
     this.pierce = pierce;
   }
 }
