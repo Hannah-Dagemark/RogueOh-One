@@ -55,11 +55,15 @@ class DoubleBarrelShotgunFactory extends SimpleRangedWeaponFactory {
     var useSecond = main.newState();
     var reload = main.newState();
 
-    readyFirst.transition(WeaponConditions.used(), useFirst, this::action);
+    readyFirst
+        .transition(WeaponConditions.used(), useFirst, this::action)
+        .onEnter(ctx -> ctx.useInput = null);
 
     useFirst.transition(WeaponConditions.cooldown(), readySecond);
 
-    readySecond.transition(WeaponConditions.used(), useSecond, this::action);
+    readySecond
+        .transition(WeaponConditions.used(), useSecond, this::action)
+        .onEnter(ctx -> ctx.useInput = null);
 
     useSecond.transition(WeaponConditions.cooldown(), reload);
 

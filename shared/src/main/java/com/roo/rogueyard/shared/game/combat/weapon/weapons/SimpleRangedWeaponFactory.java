@@ -101,7 +101,8 @@ class SimpleRangedWeaponFactory {
     var idle = main.newState();
     var used = main.newState();
 
-    idle.transition(WeaponConditions.used(), used, this::action);
+    idle.transition(WeaponConditions.used(), used, this::action)
+        .onEnter(ctx -> ctx.useInput = null);
 
     used.transition(WeaponConditions.cooldown(), idle);
 
