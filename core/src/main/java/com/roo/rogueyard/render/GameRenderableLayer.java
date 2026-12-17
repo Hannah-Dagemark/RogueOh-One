@@ -6,18 +6,32 @@ import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.roo.rogueyard.render.MapTexturing.SandstoneWallStyle;
+import com.roo.rogueyard.render.MapTexturing.GroundStyle;
+import com.roo.rogueyard.render.MapTexturing.GroundStyleFactory;
 import com.roo.rogueyard.render.MapTexturing.WallStyle;
+import com.roo.rogueyard.render.MapTexturing.WallStyleFactory;
 
 /** A renderable Map */
 public class GameRenderableLayer implements GameRenderable {
+  private static Color WALL_COLOR = new Color(0x000000FF);
+  private static float WALL_ALPHA = 0.9f;
 
-  private static Color WALL_COLOR = new Color(0x4f342fFF);
-  private static Color GROUND_COLOR = new Color(0xb28b78FF);
+  private static WallStyle[] wallStyles = {
+    WallStyleFactory.sandstoneBrick(),
+    WallStyleFactory.purpleBrick(),
+    WallStyleFactory.emeraldBrick(),
+  };
+
+  private static GroundStyle[] groundStyles = {
+    GroundStyleFactory.sandstoneBrick(),
+    GroundStyleFactory.purpleBrick(),
+    GroundStyleFactory.emeraldBrick(),
+  };
 
   private final int[][] layerLayout;
   private final float layerSpriteScale;
   private final WallStyle wallStyle;
+  private final GroundStyle groundStyle;
 
   private Texture groundTexture;
   private Texture wallTexture;
@@ -27,18 +41,38 @@ public class GameRenderableLayer implements GameRenderable {
   private Sprite wallOverlaySprite;
 
   /**
-   * Creates a GameRenderableMap with the given map layout and scale.
+   * Creates a GameRenderableLayer with the given map layout and scale.
    *
    * @param layerLayout The layer layout.
    * @param layerSpriteScale The scale applied to the generated sprite.
+   * @param layer The layer number.
    */
-  public GameRenderableLayer(int[][] layerLayout, float layerSpriteScale) {
+  public GameRenderableLayer(int[][] layerLayout, float layerSpriteScale, int layer) {
     this.layerLayout = layerLayout;
     this.layerSpriteScale = layerSpriteScale;
-    this.wallStyle = new SandstoneWallStyle();
+    this.wallStyle = selectWallStyle(layer);
+    this.groundStyle = selectGroundStyle(layer);
     createMapTexture(this.layerLayout);
     createSprites();
     updateSprites();
+  }
+
+  /**
+   * The layer stage for the given layer number. Each layer stage has its own wall and ground style.
+   *
+   * @param layer The layer number.
+   * @return The layer stage.
+   */
+  private int layerStage(int layer) {
+    return Math.floorDiv(layer, 10);
+  }
+
+  private WallStyle selectWallStyle(int layer) {
+    return wallStyles[layerStage(layer) % wallStyles.length];
+  }
+
+  private GroundStyle selectGroundStyle(int layer) {
+    return groundStyles[layerStage(layer) % groundStyles.length];
   }
 
   // FIX: this is cpu based, should be GPU!
@@ -50,19 +84,17 @@ public class GameRenderableLayer implements GameRenderable {
     Pixmap walls = newLayer(width, height);
     Pixmap wallOverlay = newLayer(width, height);
 
-    final int groundRGBA = Color.rgba8888(GROUND_COLOR);
     final int wallRGBA = Color.rgba8888(WALL_COLOR);
 
     // separate wall into textured and untextured areas
     for (int y = 0; y < height; ++y) {
       for (int x = 0; x < width; ++x) {
         if (map[x][y] == 0) {
-          ground.drawPixel(x, y, groundRGBA);
+          ground.drawPixel(x, y, groundStyle.getPixel(x, y));
 
           if (y > 0 && map[x][y - 1] != 0) {
             paintWallFace(wallOverlay, map, x, y);
           }
-
         } else {
           walls.drawPixel(x, y, wallRGBA);
         }
@@ -121,7 +153,7 @@ public class GameRenderableLayer implements GameRenderable {
   }
 
   public void drawWalls(SpriteBatch batch) {
-    wallSprite.setAlpha(0.5f);
+    wallSprite.setAlpha(WALL_ALPHA);
     wallSprite.draw(batch);
   }
 

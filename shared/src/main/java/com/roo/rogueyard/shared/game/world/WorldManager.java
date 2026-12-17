@@ -14,9 +14,11 @@ import java.util.Set;
 public final class WorldManager implements HasStaticState {
   private static WorldManager instance = new WorldManager();
 
+  private static final int DEFAULT_MAP_STARTING_SIZE = 30;
+
   private PseudoSeed seed;
   private LayeredMap currentMap;
-  private int currentMapSize = 30;
+  private int currentMapSize = DEFAULT_MAP_STARTING_SIZE;
 
   private WorldManager() {}
 

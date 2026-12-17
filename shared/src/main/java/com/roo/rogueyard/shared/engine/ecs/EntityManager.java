@@ -9,12 +9,13 @@ import java.util.List;
 
 /** The manager which handles creating, destroying or otherwise affecting entities. */
 public final class EntityManager implements HasStaticState {
+
+  private static final int MAX_NUMBER_OF_ENTITY_IDS = 16777216; // 2^24
+  //
   private static EntityManager instance = new EntityManager();
 
-  private final int maxId = 16777216; // 2^24
-
   private int nextId = 0;
-  private boolean[] destroyed = new boolean[maxId];
+  private boolean[] destroyed = new boolean[MAX_NUMBER_OF_ENTITY_IDS];
 
   private List<Entity> markedForDestruction = new ArrayList<>();
 
@@ -47,7 +48,7 @@ public final class EntityManager implements HasStaticState {
 
   /** Returns an entity with the next free entity id. */
   public Entity createEntity() {
-    if (nextId > maxId) {
+    if (nextId > MAX_NUMBER_OF_ENTITY_IDS) {
       throw new RuntimeException("Max entities reached");
     }
 
@@ -58,7 +59,7 @@ public final class EntityManager implements HasStaticState {
    * Returns the next free entity id. Used for subclasses of Entity, otherwise use createEntity().
    */
   public int claimEntityId() {
-    if (nextId > maxId) {
+    if (nextId > MAX_NUMBER_OF_ENTITY_IDS) {
       throw new RuntimeException("Max entities reached");
     }
 
@@ -120,6 +121,6 @@ public final class EntityManager implements HasStaticState {
     cleanUpEntities();
 
     nextId = 0;
-    destroyed = new boolean[maxId];
+    destroyed = new boolean[MAX_NUMBER_OF_ENTITY_IDS];
   }
 }

@@ -4,5 +4,10 @@ package com.roo.rogueyard.shared.game.event.events;
 import com.roo.rogueyard.shared.game.event.GameEvent;
 import com.roo.rogueyard.shared.game.world.WalkableLayer;
 
-/** Represents the event that a new layer layout should be created in the view. */
-public record CreateVisualLayerEvent(WalkableLayer layer) implements GameEvent {}
+/**
+ * Represents the event that a new layer layout should be created in the view.
+ *
+ * @param layer The walkable layer.
+ * @param layerNumber The layer number of the layer.
+ */
+public record CreateVisualLayerEvent(WalkableLayer layer, int layerNumber) implements GameEvent {}
