@@ -12,7 +12,7 @@ import com.roo.rogueyard.shared.game.visual.VisualType;
 class RockFactory extends SimpleRangedWeaponFactory {
   private static final float cooldownTime = 0.5f;
   private static final int projectileCount = 1;
-  private static final float projectileDamage = 50f;
+  private static final float projectileDamage = 120f;
   private static final float positionOffset = 2f;
   private static final float speed = 100f;
   private static final boolean singleUse = true;
