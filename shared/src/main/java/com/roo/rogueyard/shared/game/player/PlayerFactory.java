@@ -24,8 +24,10 @@ import com.roo.rogueyard.shared.game.world.PreserveBetweenScenesComponent;
 
 /** Handles creating players. */
 public final class PlayerFactory {
-  private static final float maxHealth = 100;
-  private static final float radius = 1.2f;
+
+  private static final float MAX_HEALTH = 100;
+  private static final float PHYSICS_RADIUS = 1.2f;
+  private static final float INVINCIBILITY_DURATION = 0.5f;
   private static final int xpRequiredToLevelUp = 50;
 
   private PlayerFactory() {}
@@ -35,8 +37,8 @@ public final class PlayerFactory {
     PlayerEntity player = new PlayerEntity(EntityManager.getInstance().claimEntityId());
     player.addComponent(new AssetSourceComponent(AssetSource.PLAYER));
 
-    HealthComponent playerHealth = new HealthComponent(maxHealth);
-    playerHealth.invincibilityDuration = 0.5f;
+    HealthComponent playerHealth = new HealthComponent(MAX_HEALTH);
+    playerHealth.invincibilityDuration = INVINCIBILITY_DURATION;
     player.addComponent(playerHealth);
     var transform = new TransformComponent(new Vector2());
     player.addComponent(transform);
@@ -64,7 +66,7 @@ public final class PlayerFactory {
 
     short collideMask = CollisionMask.builder().allExcept(CategoryBits.PLAYER).build().getMask();
 
-    return BodyBlueprint.builderFromCircle(radius)
+    return BodyBlueprint.builderFromCircle(PHYSICS_RADIUS)
         .bullet()
         .disableSleep()
         .categoryBits(categoryMask) // I am ...
