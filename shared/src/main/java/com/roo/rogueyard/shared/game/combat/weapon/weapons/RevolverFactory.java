@@ -14,6 +14,7 @@ class RevolverFactory extends SimpleRangedWeaponFactory {
   private static final int projectileCount = 1;
   private static final float positionOffset = 2f;
   private static final float speed = 100f;
+  private static final float useVolume = 0.1f;
 
   /**
    * Creates a revolver factory.
@@ -30,6 +31,7 @@ class RevolverFactory extends SimpleRangedWeaponFactory {
             new DamageTypes(0, 0, projectileDamage, 0, 0),
             VisualType.BULLET),
         ProjectilePositionGiver.simple(positionOffset),
-        ProjectileVelocityGiver.simple(speed));
+        ProjectileVelocityGiver.simple(speed),
+        useVolume);
   }
 }

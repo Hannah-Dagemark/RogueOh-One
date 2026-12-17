@@ -20,6 +20,7 @@ class DoubleBarrelShotgunFactory extends SimpleRangedWeaponFactory {
   private static final float cooldownTime = 0.35f;
   private static final float positionOffset = 2f;
   private static final float speed = 100f;
+  private static final float reloadVolume = 0.5f;
 
   protected final float reloadTime = 1f;
 
@@ -73,6 +74,8 @@ class DoubleBarrelShotgunFactory extends SimpleRangedWeaponFactory {
   }
 
   protected void reloadAction(WeaponContext ctx) {
-    GameModel.getEventBus().external.publish(new PlaySoundEvent(assetSource, SoundCue.RELOAD));
+    GameModel.getEventBus()
+        .external
+        .publish(new PlaySoundEvent(assetSource, SoundCue.RELOAD, reloadVolume));
   }
 }

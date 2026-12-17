@@ -16,6 +16,7 @@ class RockFactory extends SimpleRangedWeaponFactory {
   private static final float positionOffset = 2f;
   private static final float speed = 100f;
   private static final boolean singleUse = true;
+  private static final float useVolume = 0.5f;
 
   public RockFactory() {
     super(
@@ -26,6 +27,7 @@ class RockFactory extends SimpleRangedWeaponFactory {
             ProjectileSize.MEDIUM, new DamageTypes(0, 0, projectileDamage, 0, 0), VisualType.ROCK),
         ProjectilePositionGiver.simple(positionOffset),
         ProjectileVelocityGiver.simple(speed),
-        singleUse);
+        singleUse,
+        useVolume);
   }
 }

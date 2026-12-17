@@ -21,6 +21,8 @@ import com.roo.rogueyard.shared.game.statemachine.GraphBundleRef;
 
 /** A factory to create a weapon that shoots projectiles at a regular interval. */
 class SimpleRangedWeaponFactory {
+  private static final float DEFAULT_USE_VOLUME = 0.2f;
+
   private final GraphBundleRef<WeaponContext> graphBundleRef = createGraphBundle();
 
   protected final AssetSource assetSource;
@@ -30,6 +32,36 @@ class SimpleRangedWeaponFactory {
   protected final ProjectilePositionGiver projectilePositionGiver;
   protected final ProjectileVelocityGiver projectileVelocityGiver;
   protected final boolean singleUse;
+  protected final float useVolume;
+
+  /**
+   * Creates a simple ranged weapon factory.
+   *
+   * @param assetSource The asset source of the weapon.
+   * @param cooldownTime The cooldown time between each use of the weapon.
+   * @param projectileCount How many projectiles to fire.
+   * @param projectilePositionGiver How to position the projectile.
+   * @param projectileVelocityGiver How to give velocity to the projectile.
+   * @param useVolume The volume of the use sound.
+   */
+  public SimpleRangedWeaponFactory(
+      AssetSource assetSource,
+      float cooldownTime,
+      int projectileCount,
+      ProjectileFactory projectileFactory,
+      ProjectilePositionGiver projectilePositionGiver,
+      ProjectileVelocityGiver projectileVelocityGiver,
+      float useVolume) {
+    this(
+        assetSource,
+        cooldownTime,
+        projectileCount,
+        projectileFactory,
+        projectilePositionGiver,
+        projectileVelocityGiver,
+        false,
+        useVolume);
+  }
 
   /**
    * Creates a simple ranged weapon factory.
@@ -54,7 +86,8 @@ class SimpleRangedWeaponFactory {
         projectileFactory,
         projectilePositionGiver,
         projectileVelocityGiver,
-        false);
+        false,
+        DEFAULT_USE_VOLUME);
   }
 
   /**
@@ -75,6 +108,37 @@ class SimpleRangedWeaponFactory {
       ProjectilePositionGiver projectilePositionGiver,
       ProjectileVelocityGiver projectileVelocityGiver,
       boolean singleUse) {
+    this(
+        assetSource,
+        cooldownTime,
+        projectileCount,
+        projectileFactory,
+        projectilePositionGiver,
+        projectileVelocityGiver,
+        singleUse,
+        DEFAULT_USE_VOLUME);
+  }
+
+  /**
+   * Creates a simple ranged weapon factory.
+   *
+   * @param assetSource The asset source of the weapon.
+   * @param cooldownTime The cooldown time between each use of the weapon.
+   * @param projectileCount How many projectiles to fire.
+   * @param projectilePositionGiver How to position the projectile.
+   * @param projectileVelocityGiver How to give velocity to the projectile.
+   * @param singleUse If this weapon is single use.
+   * @param useVolume The volume of the use sound.
+   */
+  public SimpleRangedWeaponFactory(
+      AssetSource assetSource,
+      float cooldownTime,
+      int projectileCount,
+      ProjectileFactory projectileFactory,
+      ProjectilePositionGiver projectilePositionGiver,
+      ProjectileVelocityGiver projectileVelocityGiver,
+      boolean singleUse,
+      float useVolume) {
     this.assetSource = assetSource;
     this.cooldownTime = cooldownTime;
     this.projectileCount = projectileCount;
@@ -82,6 +146,7 @@ class SimpleRangedWeaponFactory {
     this.projectilePositionGiver = projectilePositionGiver;
     this.projectileVelocityGiver = projectileVelocityGiver;
     this.singleUse = singleUse;
+    this.useVolume = useVolume;
   }
 
   public Entity create() {
@@ -125,7 +190,9 @@ class SimpleRangedWeaponFactory {
           .expendPrimary(ctx.useInput.usedByEntity());
     }
 
-    GameModel.getEventBus().external.publish(new PlaySoundEvent(assetSource, SoundCue.USE));
+    GameModel.getEventBus()
+        .external
+        .publish(new PlaySoundEvent(assetSource, SoundCue.USE, useVolume));
 
     ctx.useInput = null;
   }
