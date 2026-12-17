@@ -55,6 +55,7 @@ public class LevelSystem extends ECSSystemSingle<LevelComponent> {
     entity.getComponent(DamageFactorsComponent.class).damageFactors.scl(totalStatGain);
     var health = entity.getComponent(HealthComponent.class);
     health.maxHealth *= totalStatGain;
+    health.health *= totalStatGain;
     eventBus.external.publish(new UpdateHealthEvent(entity, health));
   }
 }
