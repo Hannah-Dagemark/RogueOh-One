@@ -226,6 +226,21 @@ public class WalkableLayer {
         layoutSeed, resolutionFactor, MAP_SCALE_FACTOR, MAP_DISTANCE_TAPER);
   }
 
+  /**
+   * Generate a float scaled representation of the layer layout that is fully connected.
+   *
+   * @param resolutionFactor A floating point scalar multiplier of the resolution of the layer
+   *     layout plane.
+   * @param clippingValue The clipping point between 0 and 1. Under this value is ground and over it
+   *     is wall.
+   * @return A 2-dimensional array of values between 0 and 1, representing walls or walkable
+   *     terrain.
+   */
+  public float[][] getConnectedLayerLayoutFloat(float resolutionFactor, double clippingValue) {
+    return LayerGenerator.generateConnectedNoiseMapFloat(
+        layoutSeed, resolutionFactor, MAP_SCALE_FACTOR, clippingValue, MAP_DISTANCE_TAPER);
+  }
+
   public Vector2 getPositionWithSpace(int zoneDiameter) {
     Random positionRandom = seed.getRandom(generationRandomizer);
     Vector2 halfLayerSize =
