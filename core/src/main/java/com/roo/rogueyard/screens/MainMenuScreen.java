@@ -14,6 +14,7 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.scenes.scene2d.ui.Value;
@@ -24,6 +25,7 @@ import com.badlogic.gdx.utils.viewport.FillViewport;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.roo.rogueyard.Assets;
+import com.roo.rogueyard.Assets.FontSize;
 import java.util.Random;
 
 /** The main menu screen. */
@@ -166,8 +168,18 @@ public class MainMenuScreen extends BaseScreen {
 
     menuTable
         .add(startButton)
-        .size(Value.percentHeight(0.4f, menuTable), Value.percentHeight(0.2f, menuTable))
-        .padBottom(Value.percentHeight(0.05f, menuTable));
+        .size(Value.percentHeight(0.4f, menuTable), Value.percentHeight(0.2f, menuTable));
+
+    menuTable.row();
+
+    LabelStyle controlsLabelStyle =
+        new LabelStyle(Assets.getDefaultFont(FontSize.MEDIUM), Color.WHITE);
+    Label controlsLabel =
+        new Label(
+            "WASD: Move, Left-click: Shoot, Shift: Dash,\n"
+                + "E: Interact (pick up things or descend down holes).",
+            controlsLabelStyle);
+    menuTable.add(controlsLabel).padBottom(Value.percentHeight(0.05f, menuTable));
   }
 
   @Override
