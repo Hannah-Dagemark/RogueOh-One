@@ -1,23 +1,15 @@
 /* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
 package com.roo.rogueyard.shared.game.item.items;
 
-import com.badlogic.gdx.math.Vector2;
-import com.roo.rogueyard.shared.engine.ecs.Entity;
-import com.roo.rogueyard.shared.engine.ecs.EntityManager;
-import com.roo.rogueyard.shared.game.combat.BulletComponent;
-import com.roo.rogueyard.shared.game.combat.CollisionMask;
-import com.roo.rogueyard.shared.game.combat.damage.BaseDamageComponent;
-import com.roo.rogueyard.shared.game.combat.damage.DamageTypes;
-import com.roo.rogueyard.shared.game.item.Item;
-import com.roo.rogueyard.shared.game.item.Usable;
-import com.roo.rogueyard.shared.game.physics.BodyBlueprint;
-import com.roo.rogueyard.shared.game.physics.PhysicsBodyComponent;
-import com.roo.rogueyard.shared.game.physics.TransformComponent;
-import com.roo.rogueyard.shared.game.visual.VisualComponent;
+import com.roo.rogueyard.shared.game.combat.weapon.weapons.WeaponFactory;
+import com.roo.rogueyard.shared.game.item.WeaponEntityItem;
 import com.roo.rogueyard.shared.game.visual.VisualType;
 
-/** Generic rifle item which shoots many low-damage ranged projectiles at a high rate of fire */
-public class Rifle extends Item implements Usable {
+/** A rifle which shoots many low-damage ranged projectiles at a high rate of fire. */
+public class Rifle extends WeaponEntityItem {
+  public Rifle() {
+    super(WeaponFactory::createRifle);
+  }
 
   private static final float RIFLE_DAMAGE = 2f;
   private static final float INITIAL_VELOCITY_SCALAR = 100f;

@@ -7,7 +7,6 @@ import com.roo.rogueyard.shared.engine.ecs.RequiredComponentsBuilder;
 import com.roo.rogueyard.shared.game.combat.damage.DamageResistance;
 import java.util.List;
 
-//
 /** Holds factor resistances to the various types of damage. */
 public class ResistanceComponent implements ComponentWithRequirements {
   public DamageResistance resistance;

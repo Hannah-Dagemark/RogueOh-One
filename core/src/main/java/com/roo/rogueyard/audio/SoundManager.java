@@ -37,14 +37,13 @@ public class SoundManager {
    *     kind of sound, volume...
    */
   private void playSound(PlaySoundEvent event) {
-    System.out.println("playing sound" + event.soundCue() + " " + event.volume());
 
     Sound sound = Assets.getSound(event);
     if (event.loop()) {
-      killLoop(event.toKeyString());
+      killLoop(event.loopID());
       Long soundId = sound.loop(event.volume()); // plays the sound too
 
-      loopingSounds.put(event.toKeyString(), new LoopingSound(sound, soundId));
+      loopingSounds.put(event.loopID(), new LoopingSound(sound, soundId));
     } else {
       sound.play(event.volume());
     }
@@ -58,7 +57,7 @@ public class SoundManager {
    *     that started the loop.
    */
   private void killSound(KillSoundEvent event) {
-    killLoop(event.toKeyString());
+    killLoop(event.loopID());
   }
 
   /**
@@ -82,6 +81,7 @@ public class SoundManager {
     stopMusic();
     currentMusic = Assets.getMusic(event);
     currentMusic.play();
+    currentMusic.setVolume(event.volume());
     if (event.loop()) {
       currentMusic.setLooping(true);
     }

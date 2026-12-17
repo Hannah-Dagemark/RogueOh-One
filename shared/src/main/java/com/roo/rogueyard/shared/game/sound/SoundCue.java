@@ -20,5 +20,9 @@ public enum SoundCue {
   START_GAME,
   NEW_ROUND,
   EQUIP,
-  UNEQUIP
+  UNEQUIP,
+  SHOOT,
+  DESCEND,
+  USE,
+  RELOAD,
 }
