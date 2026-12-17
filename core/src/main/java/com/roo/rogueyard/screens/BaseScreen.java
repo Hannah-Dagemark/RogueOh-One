@@ -15,12 +15,8 @@ public abstract class BaseScreen implements Screen {
     this.game = game;
   }
 
-  // TODO: Remove these and implement them in the child classes. What
-  // happens when the game is paused? And so on.
   @Override
   public void resize(int width, int height) {
-    // TODO: Remove print
-    // System.out.println("Forcefully resized");
   }
 
   @Override

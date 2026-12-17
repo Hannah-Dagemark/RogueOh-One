@@ -11,5 +11,6 @@ public interface WallStyle {
    */
   public int getPixel(int x, int row);
 
+  /** The wall height in pixels. */
   public int getWallHeightPx();
 }
