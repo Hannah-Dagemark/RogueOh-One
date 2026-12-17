@@ -5,7 +5,7 @@ How to run the game:
 `gradle run` or `./gradlew run`
 
 ## Controls
-WASD to move. Shift to dash. Left mouse to shoot. E to interact (pick up weapons or descend down holes).
+WASD to move. Shift to dash. Left mouse to shoot. E to interact (pick up weapons or descend down holes). Tab to swap between primary and secondary weapon. Esc to pause the game.
 
 ## Info
 A [libGDX](https://libgdx.com/) project generated with [gdx-liftoff](https://github.com/libgdx/gdx-liftoff).

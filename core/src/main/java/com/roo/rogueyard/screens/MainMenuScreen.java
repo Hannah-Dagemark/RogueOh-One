@@ -176,8 +176,8 @@ public class MainMenuScreen extends BaseScreen {
         new LabelStyle(Assets.getDefaultFont(FontSize.MEDIUM), Color.WHITE);
     Label controlsLabel =
         new Label(
-            "WASD: Move, Left-click: Shoot, Shift: Dash,\n"
-                + "E: Interact (pick up things or descend down holes).",
+            "WASD: Move, Left-click: Shoot, Shift: Dash,\nTab: Swap held weapon, "
+                + "E: Interact (pick up things\nor descend down holes), Esc: Pause.",
             controlsLabelStyle);
     menuTable.add(controlsLabel).padBottom(Value.percentHeight(0.05f, menuTable));
   }
