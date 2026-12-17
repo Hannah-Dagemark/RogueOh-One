@@ -36,6 +36,6 @@ public class WallStyleFactory {
     int[] ramp = {
       0x0b2e24FF, 0x0f4a37FF, 0x14634aFF, 0x2f8a68FF, 0x3fa87bFF, 0x62c295FF, 0x8fd9b4FF, 0xc4f0f6FF
     };
-    return new BrickWallStyle(ramp, 7, 10, 40);
+    return new BrickWallStyle(ramp, 7, 10, 45);
   }
 }
