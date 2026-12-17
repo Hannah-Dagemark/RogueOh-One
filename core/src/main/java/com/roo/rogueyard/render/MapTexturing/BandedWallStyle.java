@@ -3,8 +3,7 @@ package com.roo.rogueyard.render.MapTexturing;
 
 import com.badlogic.gdx.graphics.Color;
 
-public final class BandedWallStyle implements WallStyle {
-
+final class BandedWallStyle implements WallStyle {
   private static final int DEFAULT_BASE_COLOR = 0x594D4DFF;
   private static final int DEFAULT_SHADE_COUNT = 8;
   private static final float DEFAULT_STEP = 0.04f;

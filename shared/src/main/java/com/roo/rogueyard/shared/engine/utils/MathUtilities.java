@@ -150,4 +150,17 @@ public class MathUtilities {
   public static float distance(Vector2 a, Vector2 b) {
     return (float) Math.sqrt(distanceSquared(a, b));
   }
+
+  /**
+   * Deterministic pseudo-random value in [0, 1) from two ints.
+   *
+   * @param a The first int.
+   * @param b The second int.
+   * @return The result value.
+   */
+  public static float hash(int a, int b) {
+    int h = a * 73856093 ^ b * 19349663;
+    h = (h ^ (h >>> 13)) * 1274126177;
+    return ((h ^ (h >>> 16)) & 0xFF) / 255f;
+  }
 }
