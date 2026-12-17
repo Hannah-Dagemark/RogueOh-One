@@ -49,7 +49,13 @@ public final class WorldManager implements HasStaticState {
 
   /** Initialise the currently generated map */
   public void initializeMap() {
-    currentMap.getCurrentLayer().activateLayer(currentMap);
+    try {
+      currentMap.getCurrentLayer().activateLayer(currentMap);
+    } catch (RuntimeException e) {
+      System.out.println("WARNING: First layer failed to generate");
+      // Descend again if the layer fails to generate
+      currentMap.descendLayer();
+    }
   }
 
   /** Clear current map, and generate a new one with increased layer amount */

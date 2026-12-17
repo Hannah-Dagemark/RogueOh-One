@@ -7,6 +7,8 @@ import com.roo.rogueyard.shared.engine.utils.seed.RandomRef;
 
 /** Holds the information for a playable map, consisting of layers. */
 public class LayeredMap {
+  private static final int MAX_LAYER_GENERATION_RETRIES = 10;
+
   private final WalkableLayer[] layers;
   private final int finalPosition;
   private final RandomRef enemyRandomizer;
@@ -42,7 +44,14 @@ public class LayeredMap {
       EntityManager.getInstance().cleanUpEntities();
       this.layers[currentLayerPosition] = null;
       this.currentLayerPosition++;
-      getCurrentLayer().activateLayer(this);
+      try {
+        getCurrentLayer().activateLayer(this);
+      } catch (RuntimeException e) {
+        System.out.println(
+            "WARNING: Layer %s failed to generate".formatted(this.currentLayerPosition + 1));
+        // Descend again if the layer fails to spawn entites
+        descendLayer();
+      }
     } else {
       WorldManager.getInstance().newGamePlus();
     }
@@ -81,9 +90,21 @@ public class LayeredMap {
       int difficultySpread =
           Math.max(
               seed.getRandom(this.difficultyRandomizer).nextInt(-1, Math.ceilDiv(i * i, 3)), 2);
-      layerArray[i] =
-          new WalkableLayer(
-              this, seed, difficultySpread + i, this.generationRandomizer, this.enemyRandomizer);
+
+      for (int j = 0; j < MAX_LAYER_GENERATION_RETRIES; j++) {
+        try {
+          layerArray[i] =
+              new WalkableLayer(
+                  this,
+                  seed,
+                  difficultySpread + i,
+                  this.generationRandomizer,
+                  this.enemyRandomizer);
+          break;
+        } catch (RuntimeException e) {
+          System.out.println("WARNING: Layer %s failed to generate".formatted(i + 1));
+        }
+      }
     }
 
     return layerArray;
