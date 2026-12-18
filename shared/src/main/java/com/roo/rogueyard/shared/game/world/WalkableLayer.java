@@ -53,6 +53,9 @@ public class WalkableLayer {
   private static final int STONE_SPAWN_MIN_COUNT = 5;
   private static final int STONE_SPAWN_MAX_COUNT = 10;
 
+  private static final float enemyMinDistanceToPlayerSpawnPoint = 100f;
+  private static final float descendPointMinDistanceToPlayerSpawnPoint = 200f;
+
   private DescendPointEntity[] descendPoints;
   private Map<Entity, Item> droppedItems = new HashMap<>();
   private final PseudoSeed seed;
@@ -62,6 +65,9 @@ public class WalkableLayer {
   private final Map<Float, int[][]> layerLayoutAtScaleMap = new HashMap<>();
   private final RandomRef enemyRandomizer;
   private final RandomRef generationRandomizer;
+  private final Vector2 playerSpawnPoint;
+  private final int width;
+  private final int height;
 
   private Entity[] layerBodyEntities;
   private Entity[] enemies;
@@ -92,6 +98,10 @@ public class WalkableLayer {
     this.layoutSeed = seed.getRandom(generationRandomizer).nextDouble();
     this.standardScaleLayerLayout = getLayerLayout(1);
     this.difficultyFactor = difficultyFactor;
+    this.width = getLayerLayout().length;
+    this.height = getLayerLayout()[0].length;
+
+    this.playerSpawnPoint = getPositionWithSpace(50);
   }
 
   /** Activates the current layer, making objects visible and spawns enemies. */
@@ -130,7 +140,8 @@ public class WalkableLayer {
     int amountOfEnemies = randomNumberGenerator.nextInt(difficultyFactor, difficultyFactor * 2);
     Entity[] enemies = new Entity[amountOfEnemies];
     for (int i = 0; i < amountOfEnemies; i++) {
-      Vector2 position = getPositionWithSpace(ENEMY_SPAWN_ZONE_DIAMETER);
+      Vector2 position =
+          getPositionWithSpace(ENEMY_SPAWN_ZONE_DIAMETER, enemyMinDistanceToPlayerSpawnPoint);
       enemies[i] = standardEnemyFactory.createNPC(position);
     }
     return enemies;
@@ -151,7 +162,9 @@ public class WalkableLayer {
         randomPositionGenerator.nextInt(STONE_SPAWN_MIN_COUNT, STONE_SPAWN_MAX_COUNT);
     DescendPointEntity[] descendPoints = new DescendPointEntity[amountOfDescendPoints];
     for (int i = 0; i < amountOfDescendPoints; i++) {
-      Vector2 descendPointLocation = getPositionWithSpace(DESCEND_POINT_SPAWN_ZONE_DIAMETER);
+      Vector2 descendPointLocation =
+          getPositionWithSpace(
+              DESCEND_POINT_SPAWN_ZONE_DIAMETER, descendPointMinDistanceToPlayerSpawnPoint);
       descendPoints[i] = DescendPointFactory.createDescendPoint(descendPointLocation, map);
     }
     return descendPoints;
@@ -226,18 +239,47 @@ public class WalkableLayer {
         layoutSeed, resolutionFactor, MAP_SCALE_FACTOR, MAP_DISTANCE_TAPER);
   }
 
+  /**
+   * Gets a position with the given clearance.
+   *
+   * @param zoneDiameter The side length of a square of tiles that need to be free around a selected
+   *     position.
+   */
   public Vector2 getPositionWithSpace(int zoneDiameter) {
-    Random positionRandom = seed.getRandom(generationRandomizer);
-    Vector2 halfLayerSize =
-        new Vector2(getLayerLayout().length, getLayerLayout()[0].length).scl(0.5f);
+    return findPositionSatisfying(position -> inBounds(position, zoneDiameter));
+  }
 
-    Vector2 position =
-        new Vector2(
-                positionRandom.nextInt((int) -halfLayerSize.x, (int) halfLayerSize.x),
-                positionRandom.nextInt((int) -halfLayerSize.y, (int) halfLayerSize.y))
-            .add(halfLayerSize);
+  /**
+   * Gets a position with the given clearance and a minimum distance from the player spawn point.
+   *
+   * @param zoneDiameter The side length of a square of tiles that need to be free around a selected
+   *     position.
+   * @param minimumPlayerSpawnPointDistance The minimum distance from the player spawn point.
+   */
+  public Vector2 getPositionWithSpace(int zoneDiameter, float minimumPlayerSpawnPointDistance) {
+    return findPositionSatisfying(position ->
+        inBounds(position, zoneDiameter)
+            && awayFromPosition(
+                position,
+                minimumPlayerSpawnPointDistance,
+                worldPositionToTilePosition(playerSpawnPoint)));
+  }
+
+  /**
+   * Finds a position satisfying the given requirement.
+   *
+   * @param requirement The position requirement.
+   * @return A valid position.
+   * @throws RuntimeException After a specified amount of iterations without finding a valid
+   *     position.
+   */
+  private Vector2 findPositionSatisfying(PositionRequirement requirement) {
+    Random positionRandom = seed.getRandom(generationRandomizer);
+    Vector2 halfLayerSize = new Vector2(width, height).scl(0.5f);
+
+    Vector2 position;
     int i = 0;
-    while (isOutOfBounds(position, zoneDiameter)) {
+    do {
       position =
           new Vector2(
                   positionRandom.nextInt((int) -halfLayerSize.x, (int) halfLayerSize.x),
@@ -248,16 +290,20 @@ public class WalkableLayer {
       if (i > SPAWN_LOCATION_CHECK_COUNT) {
         throw new RuntimeException("Did not find any spawning position.");
       }
-    }
+    } while (!requirement.valid(position));
 
-    return ijToWorldCoordinates(
-        Math.round(position.x),
-        Math.round(position.y),
-        Math.round(halfLayerSize.x * 2),
-        Math.round(halfLayerSize.y * 2));
+    return tilePositionToWorldPosition(position);
   }
 
-  public boolean isOutOfBounds(Vector2 position, int zoneDiameter) {
+  /**
+   * If the given position is free within the given zone.
+   *
+   * @param position The position to check.
+   * @param zoneDiameter The side length of a square of tiles that need to be free around the given
+   *     position.
+   * @return If the position is free.
+   */
+  public boolean inBounds(Vector2 position, int zoneDiameter) {
     for (int i = (int) position.x - Math.floorDiv(zoneDiameter, 2);
         i <= (int) position.x + Math.floorDiv(zoneDiameter, 2);
         i++) {
@@ -266,28 +312,81 @@ public class WalkableLayer {
           j++) {
         if (i > 0 && i < getLayerLayout().length && j > 0 && j < getLayerLayout()[0].length) {
           if (getLayerLayout()[i][j] == 1) {
-            return true;
+            return false;
           }
         }
       }
     }
-    return false;
+    return true;
   }
 
   /**
-   * Converts i and j indices in the given layer map with the given width and height to the world
-   * coordinate that entry represents.
+   * If the given position is at least the given minimum distance away from other given position
    *
-   * @param i The column.
-   * @param j The row.
+   * @param position The position to check.
+   * @param minimumDistance The minimum distance from the player spawn point.
+   * @param toPosition The other position.
+   * @return If it is far enough away.
+   */
+  public boolean awayFromPosition(Vector2 position, float minimumDistance, Vector2 toPosition) {
+    return new Vector2(position).sub(toPosition).len() >= minimumDistance;
+  }
+
+  /**
+   * The player spawn point for this layer.
+   *
+   * @return The spawn position.
+   */
+  public Vector2 getPlayerSpawnPoint() {
+    return new Vector2(playerSpawnPoint);
+  }
+
+  /**
+   * Converts a position from tile space to world space.
+   *
+   * @param position The tile space position.
    * @param width The layer map width.
    * @param height The layer map height.
    * @return The world position.
    */
-  public static Vector2 ijToWorldCoordinates(int i, int j, int width, int height) {
-    return new Vector2(i, j)
+  public static Vector2 tilePositionToWorldPosition(Vector2 position, int width, int height) {
+    return new Vector2(position)
         .sub(width / 2f, height / 2f)
         .scl(LayerBodyFactory.layerHitboxBaseScale, -LayerBodyFactory.layerHitboxBaseScale);
+  }
+
+  /**
+   * Converts a position from tile space to world space.
+   *
+   * @param position The tile space position.
+   * @return The world position.
+   */
+  public Vector2 tilePositionToWorldPosition(Vector2 position) {
+    return tilePositionToWorldPosition(position, width, height);
+  }
+
+  /**
+   * Converts a world space position to a position aligned to the tile grid.
+   *
+   * @param position The world space position.
+   * @param width The layer map width.
+   * @param height The layer map height.
+   * @return The tile space position.
+   */
+  public static Vector2 worldPositionToTilePosition(Vector2 position, int width, int height) {
+    return new Vector2(position)
+        .scl(1 / LayerBodyFactory.layerHitboxBaseScale, -1 / LayerBodyFactory.layerHitboxBaseScale)
+        .add(width / 2f, height / 2f);
+  }
+
+  /**
+   * Converts a world space position to a position aligned to the tile grid.
+   *
+   * @param position The world space position.
+   * @return The tile space position.
+   */
+  public Vector2 worldPositionToTilePosition(Vector2 position) {
+    return worldPositionToTilePosition(position, width, height);
   }
 
   /*
@@ -315,5 +414,10 @@ public class WalkableLayer {
 
   Set<Entity> getItems() {
     return droppedItems.keySet();
+  }
+
+  @FunctionalInterface
+  private interface PositionRequirement {
+    boolean valid(Vector2 position);
   }
 }
