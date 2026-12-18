@@ -57,6 +57,7 @@ public final class GameModel {
   private Vector2 relatvePointerPosition = new Vector2();
   private boolean pointerDownInput;
   private boolean playerActionInput;
+  private boolean playerSwapSlotsInput;
   private boolean dashInput;
   private boolean paused;
   private boolean descendNextFrame;
@@ -145,7 +146,10 @@ public final class GameModel {
     this.pointerPositionInput = new Vector2(pointerPositionInput);
 
     var playerTransform = player.getComponent(TransformComponent.class);
-    relatvePointerPosition = new Vector2(pointerPositionInput).sub(playerTransform.position);
+    // Player might have been destroyed
+    if (playerTransform != null) {
+      relatvePointerPosition = new Vector2(pointerPositionInput).sub(playerTransform.position);
+    }
   }
 
   /** Set the pointer down input. */
@@ -163,8 +167,9 @@ public final class GameModel {
     playerActionInput = true;
   }
 
-  public void playerSwapHotbar() {
-    player.getComponent(InventoryComponent.class).swapSlots(player, eventBus);
+  /** Set the input to swap the player weapon slots the next update. */
+  public void playerSwapSlotsInput() {
+    playerSwapSlotsInput = true;
   }
 
   /**
@@ -250,6 +255,11 @@ public final class GameModel {
     if (playerActionInput) {
       playerActionInput = false;
       player.action(eventBus);
+    }
+
+    if (playerSwapSlotsInput) {
+      playerSwapSlotsInput = false;
+      player.swapSlots(eventBus);
     }
   }
 

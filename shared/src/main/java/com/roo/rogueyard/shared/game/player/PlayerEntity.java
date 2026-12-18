@@ -180,4 +180,13 @@ public class PlayerEntity extends Entity {
       }
     }
   }
+
+  /**
+   * Swaps the hotbar of the player.
+   *
+   * @param eventBus The event bus to send events over.
+   */
+  public void swapSlots(CompositeEventBus eventBus) {
+    getComponent(InventoryComponent.class).swapSlots(this, eventBus);
+  }
 }
