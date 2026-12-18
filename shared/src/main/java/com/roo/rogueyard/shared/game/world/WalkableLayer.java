@@ -41,10 +41,10 @@ public class WalkableLayer {
   /*
    * the number of checks until exception when finding spawn location for enemies
    */
-  private static final int SPAWN_LOCATION_CHECK_COUNT = 100;
+  private static final int SPAWN_LOCATION_CHECK_COUNT = 50;
 
   /* Player parameters */
-  private static final int PLAYER_SPAWN_ZONE_DIAMETER = 10;
+  private static final int PLAYER_SPAWN_ZONE_DIAMETER = 30;
   /* Enemy parameters */
   private static final int ENEMY_SPAWN_ZONE_DIAMETER = 5;
   private static final float ENEMY_MIN_DISTANCE_TO_PLAYER_SPAWN_POINT = 100f;

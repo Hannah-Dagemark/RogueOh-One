@@ -35,6 +35,7 @@ public class UIView implements View {
   private AmmoCountTable ammoCountTable;
   private PauseButtonTable pauseButtonTable;
   private final Viewport uiViewport;
+  private boolean paused;
 
   public UIView(Stage gameUIStage, boolean debugMode, Vector2 defaultViewportSize) {
     batch = new SpriteBatch();
@@ -97,11 +98,22 @@ public class UIView implements View {
   }
 
   public void pause() {
+    paused = true;
     uiStack.addActorBefore(uiTable, pauseMenuTable);
   }
 
   public void unPause() {
+    paused = false;
     uiStack.removeActor(pauseMenuTable);
+  }
+
+  /**
+   * If the the pause menu is currently open.
+   *
+   * @return true if it is, otherwise false.
+   */
+  public boolean paused() {
+    return paused;
   }
 
   /**

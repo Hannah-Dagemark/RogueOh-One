@@ -44,6 +44,7 @@ public class GameControllerScreen extends BaseScreen {
   private SceneTransitionView sceneTransitionView;
   private final int seed;
   private boolean devMode = false;
+  private boolean resetGameNextFrame;
 
   /** The default aspect ratio of the game viewport. */
   public static final Vector2 DEFAULT_ASPECT_RATIO = new Vector2(16f, 9f);
@@ -173,11 +174,19 @@ public class GameControllerScreen extends BaseScreen {
   public void render(float deltaTime) {
     deltaTime = Math.min(MAX_DELTA_TIME, Gdx.graphics.getDeltaTime());
 
+    if (resetGameNextFrame) {
+      resetGameNextFrame = false;
+      reset();
+    }
+
     // Unpause after half of the animation to place the lag spike when the screen is
-    // fully covered
-    // by the animation.
+    // fully covered by the animation.
     if (gameModel.paused() && sceneTransitionView.halfway()) {
       gameModel.unpause();
+
+      if (uiView.paused()) {
+        uiView.unPause();
+      }
     }
 
     gameModel.update(deltaTime);
@@ -218,6 +227,12 @@ public class GameControllerScreen extends BaseScreen {
   }
 
   private void onGameOver(GameOverEvent event) {
+    // Dont reset instantly to avoid race conditions
+    resetGameNextFrame = true;
+  }
+
+  /** Reset the game, for example after death. */
+  private void reset() {
     GameModel.resetAllManagers();
     show();
   }
