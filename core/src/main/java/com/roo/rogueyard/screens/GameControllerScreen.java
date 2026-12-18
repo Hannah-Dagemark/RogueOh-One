@@ -165,10 +165,13 @@ public class GameControllerScreen extends BaseScreen {
     }
 
     // Unpause after half of the animation to place the lag spike when the screen is
-    // fully covered
-    // by the animation.
+    // fully covered by the animation.
     if (gameModel.paused() && sceneTransitionView.halfway()) {
       gameModel.unpause();
+
+      if (uiView.paused()) {
+        uiView.unPause();
+      }
     }
 
     gameModel.update(deltaTime);
