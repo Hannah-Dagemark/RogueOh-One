@@ -23,6 +23,7 @@ import com.roo.rogueyard.shared.game.event.events.PlayerCreatedEvent;
 import com.roo.rogueyard.views.GameView;
 import com.roo.rogueyard.views.SceneTransitionView;
 import com.roo.rogueyard.views.UIView;
+import java.util.OptionalInt;
 import java.util.Random;
 import java.util.function.Consumer;
 
@@ -42,7 +43,7 @@ public class GameControllerScreen extends BaseScreen {
   private GameView gameView;
   private UIView uiView;
   private SceneTransitionView sceneTransitionView;
-  private final int seed;
+  private OptionalInt seed;
   private boolean devMode = false;
   private boolean resetGameNextFrame;
 
@@ -61,14 +62,23 @@ public class GameControllerScreen extends BaseScreen {
 
   private Stage gameUIStage;
 
-  /** Creates a GameControllerScreen with the given game and a random seed. */
+  /**
+   * Creates a {@link GameControllerScreen} with no given seed and dev mode disabled
+   *
+   * @param game The LibGDX game.
+   */
   public GameControllerScreen(Game game) {
-    this(game, new Random().nextInt());
+    this(game, OptionalInt.empty(), false);
   }
 
-  /** Creates a GameControllerScreen with the given game and the given seed. */
-  public GameControllerScreen(Game game, int gameSeed) {
-    this(game, gameSeed, false);
+  /**
+   * Creates a {@link GameControllerScreen} with dev mode disabled
+   *
+   * @param game The LibGDX game.
+   * @param seed The game seed.
+   */
+  public GameControllerScreen(Game game, int seed) {
+    this(game, seed, false);
   }
 
   /**
@@ -76,9 +86,20 @@ public class GameControllerScreen extends BaseScreen {
    *
    * @param game The LibGDX game.
    * @param seed The game seed.
-   * @param devMode If true renders debug
+   * @param devMode If true renders debug.
    */
   public GameControllerScreen(Game game, int seed, boolean devMode) {
+    this(game, OptionalInt.of(seed), devMode);
+  }
+
+  /**
+   * Creates a {@link GameControllerScreen}
+   *
+   * @param game The LibGDX game.
+   * @param seed The game seed, if empty chooses random seed every game restart.
+   * @param devMode If true renders debug.
+   */
+  public GameControllerScreen(Game game, OptionalInt seed, boolean devMode) {
     super(game);
 
     this.seed = seed;
@@ -98,7 +119,7 @@ public class GameControllerScreen extends BaseScreen {
 
   @Override
   public void show() {
-    gameModel = new GameModel(seed);
+    gameModel = new GameModel(seed.orElse(new Random().nextInt()));
     gameView = new GameView(devMode, DEFAULT_VIEWPORT_SIZE);
     sceneTransitionView = new SceneTransitionView();
     sceneTransitionView.startDescend(1); // Show layer 1 when the game starts.
