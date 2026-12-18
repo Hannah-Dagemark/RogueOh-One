@@ -9,6 +9,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Stack;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.Value;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import com.badlogic.gdx.utils.Align;
 import com.roo.rogueyard.Assets;
 import com.roo.rogueyard.screens.GameControllerScreen;
 import com.roo.rogueyard.shared.game.event.events.UpdateInventoryEvent;
@@ -24,6 +25,7 @@ import java.util.function.Consumer;
  * icons using Inventory Update Events.
  */
 public class InventoryTable extends Table {
+  private static String EMPTY_TEXT = "Fist";
 
   /**
    * Map which stores the corresponding texture path to the icon for each VisualType. Remember to
@@ -55,9 +57,10 @@ public class InventoryTable extends Table {
 
   public InventoryTable() {
     Label.LabelStyle titleStyle = new Label.LabelStyle();
-    titleStyle.font = Assets.getFont("inter.ttf", Assets.FontSize.MEDIUM);
+    titleStyle.font = Assets.getDefaultFont(Assets.FontSize.BIG);
     titleStyle.fontColor = Color.WHITE;
-    itemTitleLabel = new Label("Fist", titleStyle);
+    itemTitleLabel = new Label(EMPTY_TEXT, titleStyle);
+    itemTitleLabel.setAlignment(Align.center);
     this.add(itemTitleLabel).top();
     this.row();
 
@@ -115,7 +118,7 @@ public class InventoryTable extends Table {
       }
     } else {
       primaryItemIcon.setDrawable(null);
-      itemTitleLabel.setText("Fist");
+      itemTitleLabel.setText(EMPTY_TEXT);
     }
     Item secondary = event.inventoryComponent().getSecondary();
     if (secondary != null) {

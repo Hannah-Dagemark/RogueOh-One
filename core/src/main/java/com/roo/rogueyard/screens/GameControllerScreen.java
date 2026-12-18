@@ -44,13 +44,19 @@ public class GameControllerScreen extends BaseScreen {
   private SceneTransitionView sceneTransitionView;
   private final int seed;
   private boolean devMode = false;
-  private final Vector2 defaultViewportSize;
 
   /** The default aspect ratio of the game viewport. */
-  public static final Vector2 defaultAspectRatio = new Vector2(16f, 9f);
+  public static final Vector2 DEFAULT_ASPECT_RATIO = new Vector2(16f, 9f);
 
   /** The default viewport width in pixels. */
-  public static final float defaultViewportWidth = 1920f;
+  public static final float DEFAULT_VIEWPORT_WIDTH = 1920f;
+
+  /** The default viewport width in pixels. */
+  public static final float DEFAULT_VIEWPORT_HEIGHT =
+      DEFAULT_VIEWPORT_WIDTH / DEFAULT_ASPECT_RATIO.x * DEFAULT_ASPECT_RATIO.y;
+
+  private static final Vector2 DEFAULT_VIEWPORT_SIZE =
+      new Vector2(DEFAULT_VIEWPORT_WIDTH, DEFAULT_VIEWPORT_HEIGHT);
 
   private Stage gameUIStage;
 
@@ -77,10 +83,8 @@ public class GameControllerScreen extends BaseScreen {
     this.seed = seed;
     this.devMode = devMode;
 
-    this.defaultViewportSize = defaultAspectRatio.scl(defaultViewportWidth / defaultAspectRatio.x);
-
     gameUIStage = new Stage();
-    uiView = new UIView(gameUIStage, devMode, defaultViewportSize);
+    uiView = new UIView(gameUIStage, devMode, DEFAULT_VIEWPORT_SIZE);
   }
 
   @Override
@@ -94,7 +98,7 @@ public class GameControllerScreen extends BaseScreen {
   @Override
   public void show() {
     gameModel = new GameModel(seed);
-    gameView = new GameView(devMode, defaultViewportSize);
+    gameView = new GameView(devMode, DEFAULT_VIEWPORT_SIZE);
     sceneTransitionView = new SceneTransitionView();
     sceneTransitionView.startDescend(1); // Show layer 1 when the game starts.
     sceneTransitionView.setProgress(0.5f); // Start half way through.
