@@ -7,6 +7,9 @@ How to run the game:
 ## Controls
 WASD to move. Shift to dash. Left mouse to shoot. E to interact (pick up weapons or descend down holes). Tab to swap between primary and secondary weapon. Esc to pause the game.
 
+## How to play
+Pick up rocks on the first level and throw at enemies. Enemies have a high chance to drop a revolver at the first floors which can be picked up and used. There are more weapons to find as you descend deeper. Make sure to kill enemies to level up, which makes you stronger, because enemies get stronger the deeper you go.
+
 ## Info
 A [libGDX](https://libgdx.com/) project generated with [gdx-liftoff](https://github.com/libgdx/gdx-liftoff).
 
