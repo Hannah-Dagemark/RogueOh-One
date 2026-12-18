@@ -16,25 +16,31 @@ public class LoopUtils {
    * @return The merged loop.
    */
   public static Vector2[] mergeByDistance(Vector2[] loop, float maximumDistanceSquared) {
-    if (loop.length <= 2) {
+    int n = loop.length;
+    if (n <= 2) {
       return loop;
     }
 
-    List<Vector2> result = new ArrayList<>(loop.length); // Guaranteed smaller than the original
-    int i = 0;
-    while (i < loop.length - 1) {
-      Vector2 a = loop[i];
-      Vector2 b = loop[(i + 1) % loop.length];
-      if (MathUtilities.distanceSquared(a, b) <= maximumDistanceSquared) {
+    // Start at the last vertex if it should merge with the first one.
+    int start = shouldMerge(loop[n - 1], loop[0], maximumDistanceSquared) ? n - 1 : 0;
+
+    List<Vector2> result = new ArrayList<>(n);
+    for (int k = 0; k < n; k++) {
+      Vector2 a = loop[(start + k) % n];
+      Vector2 b = loop[(start + k + 1) % n];
+
+      if (k + 1 < n && shouldMerge(a, b, maximumDistanceSquared)) {
         result.add(new Vector2(a).add(b).scl(0.5f));
-        i += 2; // Skip b after it was merged with a
+        k++; // Skip b since it is merged with a.
       } else {
         result.add(new Vector2(a));
-        i++;
       }
     }
 
-    Vector2[] resultArr = new Vector2[result.size()];
-    return result.toArray(resultArr);
+    return result.toArray(new Vector2[result.size()]);
+  }
+
+  private static boolean shouldMerge(Vector2 a, Vector2 b, float maximumDistanceSquared) {
+    return MathUtilities.distanceSquared(a, b) <= maximumDistanceSquared;
   }
 }

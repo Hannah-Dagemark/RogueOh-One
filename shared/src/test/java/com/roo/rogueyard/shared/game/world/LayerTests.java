@@ -58,6 +58,22 @@ public class LayerTests extends IntegrationTest {
     }
   }
 
+  @Test
+  void testPositionConvertionIdentity() {
+    PseudoSeed testSeed = new PseudoSeed(new Random().nextInt());
+    LayeredMap testMap = new LayeredMap(1, testSeed);
+    WalkableLayer testLayer =
+        new WalkableLayer(
+            testMap, testSeed, 10, testSeed.createNewRandom(), testSeed.createNewRandom());
+    var random = new Random();
+    var position = new Vector2(random.nextFloat(-1000, 1000), random.nextFloat(-1000, 1000));
+    var transformedPosition =
+        testLayer.tilePositionToWorldPosition(testLayer.worldPositionToTilePosition(position));
+
+    // The position should remain the same
+    assertTrue(new Vector2(position).sub(transformedPosition).len() < 0.1f);
+  }
+
   private LayerSnapshot[] generateMapSnapshots(int seed, int size) {
     LayeredMap map = new LayeredMap(size, new PseudoSeed(seed));
     LayerSnapshot[] snapshots = new LayerSnapshot[size];

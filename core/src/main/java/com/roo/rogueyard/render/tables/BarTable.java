@@ -43,7 +43,7 @@ public abstract class BarTable extends Table {
 
     Label.LabelStyle labelStyle = new Label.LabelStyle();
     labelStyle.font = Assets.getDefaultFont(Assets.FontSize.BIG);
-    labelStyle.fontColor = Color.BLACK;
+    labelStyle.fontColor = Color.WHITE;
 
     label = new Label("", labelStyle);
     label.setAlignment(Align.center);

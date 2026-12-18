@@ -52,27 +52,9 @@ public class LayerBodyFactory {
   public static List<BodyBlueprint> bodyBlueprintsFromLayerLayout(float[][] layerLayout) {
     List<BodyBlueprint> bodies = new ArrayList<>();
 
-    Vector2 offset = new Vector2(layerLayout.length, layerLayout[0].length).scl(-0.5f);
-    Vector2 scale = new Vector2(layerHitboxScale, -layerHitboxScale);
-
-    List<Vector2[]> loops =
-        MarchingSquares.collectToLoops(MarchingSquares.march(layerLayout, isovalue, interpolation));
+    List<Vector2[]> loops = bodyBlueprintLoops(layerLayout);
 
     for (Vector2[] loop : loops) {
-      MathUtilities.applyOffsetAndScale(loop, offset, scale);
-
-      for (int i = 0; i < maxMergeIterations; i++) {
-        int beforeLength = loop.length;
-        loop = LoopUtils.mergeByDistance(loop, mergeMaximumSquaredDistance);
-        if (beforeLength == loop.length) {
-          break;
-        }
-      }
-
-      if (loop.length < 3) {
-        continue;
-      }
-
       var shape = new ChainShape();
       shape.createLoop(loop);
 
@@ -94,13 +76,61 @@ public class LayerBodyFactory {
   }
 
   /**
+   * Generates a list of loops of vertices that would be physics bodies. ONLY USE FOR DEBUGGING.
+   *
+   * @param layerLayout The layer layout.
+   * @return A list of the loops of vertices.
+   */
+  public static List<Vector2[]> debugBodyBlueprintLoops(float[][] layerLayout) {
+    return bodyBlueprintLoops(layerLayout);
+  }
+
+  /**
+   * Generates a list of loops of vertices that would be physics bodies. ONLY PUBLIC USE FOR
+   * DEBUGGING.
+   *
+   * @param layerLayout The layer layout.
+   * @return A list of the loops of vertices.
+   */
+  private static List<Vector2[]> bodyBlueprintLoops(float[][] layerLayout) {
+    Vector2 offset = new Vector2(layerLayout.length, layerLayout[0].length).scl(-0.5f);
+    Vector2 scale = new Vector2(layerHitboxScale, -layerHitboxScale);
+
+    List<Vector2[]> loops =
+        MarchingSquares.collectToLoops(MarchingSquares.march(layerLayout, isovalue, interpolation));
+
+    List<Vector2[]> resultLoops = new ArrayList<>();
+
+    for (Vector2[] loop : loops) {
+      MathUtilities.applyOffsetAndScale(loop, offset, scale);
+
+      for (int i = 0; i < maxMergeIterations; i++) {
+        int beforeLength = loop.length;
+        loop = LoopUtils.mergeByDistance(loop, mergeMaximumSquaredDistance);
+        if (beforeLength == loop.length) {
+          break;
+        }
+      }
+
+      if (loop.length < 3) {
+        continue;
+      }
+
+      resultLoops.add(loop);
+    }
+
+    return resultLoops;
+  }
+
+  /**
    * Creates an entity that holds the physics body for the given map layer.
    *
    * @param layer The layer to generate based on.
    * @return The created entities.
    */
   public static Entity[] createLayerBodyEntities(WalkableLayer layer) {
-    float[][] layerLayout = layer.getLayerLayoutFloat(layerHitboxResolutionFactor);
+    float[][] layerLayout =
+        layer.getConnectedLayerLayoutFloat(layerHitboxResolutionFactor, isovalue);
 
     List<BodyBlueprint> bodies = bodyBlueprintsFromLayerLayout(layerLayout);
 

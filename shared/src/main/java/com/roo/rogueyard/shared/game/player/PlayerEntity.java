@@ -31,7 +31,7 @@ public class PlayerEntity extends Entity {
   private PlayerMovement movement;
   private static final float pickupRange = 5;
   private static final float descendRange = 5;
-  private static final float healtingPerSecond = 1.5f;
+  private static final float percentageHealingPerSecond = 0.02f;
 
   public PlayerEntity(int id) {
     super(id);
@@ -53,7 +53,8 @@ public class PlayerEntity extends Entity {
   public void update(Vector2 movementInput, float deltaTime) {
     movement.update(movementInput, deltaTime);
 
-    getComponent(HealthComponent.class).accumulatedHealing += deltaTime * healtingPerSecond;
+    var health = getComponent(HealthComponent.class);
+    health.accumulatedHealing += deltaTime * percentageHealingPerSecond * health.maxHealth;
   }
 
   /**
@@ -156,8 +157,9 @@ public class PlayerEntity extends Entity {
   public void positionPlayerInDescent(WalkableLayer layer) {
     Vector2 playerPosition = this.getComponent(PhysicsBodyComponent.class).body.getPosition();
     if (playerPosition != null) {
-      Vector2 availablePosition = layer.getPositionWithSpace(50);
-      this.getComponent(PhysicsBodyComponent.class).body.setTransform(availablePosition, 0);
+      this.getComponent(PhysicsBodyComponent.class)
+          .body
+          .setTransform(layer.getPlayerSpawnPoint(), 0);
     }
   }
 

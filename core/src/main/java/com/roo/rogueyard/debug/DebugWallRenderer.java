@@ -6,10 +6,10 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Vector2;
-import com.roo.rogueyard.shared.engine.utils.MathUtilities;
-import com.roo.rogueyard.shared.engine.utils.mapgeneration.MarchingSquares;
 import com.roo.rogueyard.shared.game.physics.LayerBodyFactory;
+import com.roo.rogueyard.shared.game.world.WalkableLayer;
 import com.roo.rogueyard.shared.game.world.WorldManager;
+import java.util.List;
 
 /** Debug renderer for walls generated from marching squares. */
 public class DebugWallRenderer {
@@ -28,40 +28,20 @@ public class DebugWallRenderer {
 
   /** Render all wall lines. */
   public static void render(Matrix4 projectionMatrix) {
-    float[][] map =
+    float[][] layer =
         WorldManager.getInstance()
             .getCurrentLayer()
-            .getLayerLayoutFloat(LayerBodyFactory.layerHitboxResolutionFactor);
-    Vector2[] lines =
-        MarchingSquares.march(map, LayerBodyFactory.isovalue, LayerBodyFactory.interpolation);
+            .getConnectedLayerLayoutFloat(
+                LayerBodyFactory.layerHitboxResolutionFactor, WalkableLayer.WALL_CLIPPING_VALUE);
+    List<Vector2[]> loops = LayerBodyFactory.debugBodyBlueprintLoops(layer);
 
-    Vector2 offset = new Vector2(map.length, map[0].length).scl(-0.5f);
-    float scale = LayerBodyFactory.layerHitboxScale;
-    MathUtilities.applyOffsetAndScale(lines, offset, new Vector2(scale, -scale));
-
-    for (int i = 0; i < lines.length / 2; i++) {
-      drawDebugLine(
-          new Vector2(lines[i * 2]),
-          new Vector2(lines[i * 2 + 1]),
-          1,
-          Color.WHITE,
-          projectionMatrix);
+    for (var loop : loops) {
+      renderLoop(loop, projectionMatrix);
     }
   }
 
   /** Render the given loop of connected edges. */
-  public static void renderLoop(int loopIndex, Matrix4 projectionMatrix) {
-    float[][] map =
-        WorldManager.getInstance()
-            .getCurrentLayer()
-            .getLayerLayoutFloat(LayerBodyFactory.layerHitboxResolutionFactor);
-    Vector2[] loop =
-        MarchingSquares.collectToLoops(MarchingSquares.march(map, 0.25f, 1)).get(loopIndex);
-
-    Vector2 offset = new Vector2(map.length, map[0].length).scl(-0.5f);
-    float scale = LayerBodyFactory.layerHitboxScale;
-    MathUtilities.applyOffsetAndScale(loop, offset, new Vector2(scale, -scale));
-
+  private static void renderLoop(Vector2[] loop, Matrix4 projectionMatrix) {
     for (int i = 0; i < loop.length - 1; i++) {
       drawDebugLine(loop[i], loop[i + 1], 1, Color.WHITE, projectionMatrix);
     }
