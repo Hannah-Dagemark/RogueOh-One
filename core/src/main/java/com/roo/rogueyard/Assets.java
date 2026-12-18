@@ -35,14 +35,15 @@ public final class Assets {
   private static String FONT_DIR = "fonts/";
   private static String PLACEHOLDER_DIR = "placeholder/";
 
+  private static String DEFAULT_FONT = "OSPixelSans.ttf";
+
   /** Which sizes a font should generate. */
-  public enum FontSize {
-    SMALL_TEN(10),
-    SMALL(12),
-    MEDIUM(18),
-    MEDIUM_TEN(20),
-    BIG(36),
-    BIG_TEN(40);
+  public enum FontSize { // NOTE: sizes subject to change
+    SMALL(10),
+    MEDIUM(20),
+    BIG(40),
+    HUGE(60),
+    MASSIVE(120);
 
     private int pxSize;
 
@@ -191,6 +192,15 @@ public final class Assets {
   public static BitmapFont getFont(String file, FontSize size) {
     String internalFile = baseNameNoExtension(file) + "_" + size.pxSize + ".ttf";
     return get(internalFile, BitmapFont.class);
+  }
+
+  /**
+   * Get the default font.
+   *
+   * @param size The font size.
+   */
+  public static BitmapFont getDefaultFont(FontSize size) {
+    return getFont(DEFAULT_FONT, size);
   }
 
   private static <T> T get(String fullPath, Class<T> type) {

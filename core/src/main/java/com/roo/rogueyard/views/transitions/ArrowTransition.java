@@ -51,7 +51,7 @@ class ArrowTransition implements SceneTransition {
   private int layer = 0;
 
   public ArrowTransition() {
-    font = Assets.getFont("OSPixelSans.ttf", Assets.FontSize.BIG_TEN);
+    font = Assets.getDefaultFont(Assets.FontSize.BIG);
     animation = createAnimation();
   }
 

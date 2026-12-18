@@ -22,7 +22,7 @@ public class PauseMenuTable extends Table {
 
   public PauseMenuTable() {
     TextButton.TextButtonStyle textButtonStyle = new TextButton.TextButtonStyle();
-    textButtonStyle.font = Assets.getFont("inter.ttf", Assets.FontSize.BIG);
+    textButtonStyle.font = Assets.getDefaultFont(Assets.FontSize.MASSIVE);
     textButtonStyle.fontColor = Color.BLACK;
     textButtonStyle.overFontColor = Color.DARK_GRAY;
     textButtonStyle.up = new TextureRegionDrawable(longButtonTextureSheet[0][0]);
