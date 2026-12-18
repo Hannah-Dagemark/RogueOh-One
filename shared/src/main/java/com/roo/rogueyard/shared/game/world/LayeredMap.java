@@ -18,8 +18,7 @@ public class LayeredMap {
   private int currentLayerPosition;
 
   /**
-   * Create a new LayeredMap with 'size' layers based on the given seed. This process is
-   * seed-deterministic.
+   * Create a new {@link LayeredMap} based on the given seed. This process is seed-deterministic.
    *
    * @param size The desired size of the map, where size is the amount of layers.
    * @param seed The seed instance which should be used to generate the map, layers, and data

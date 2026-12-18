@@ -8,12 +8,19 @@ import com.roo.rogueyard.shared.engine.ecs.Component;
  * 0 hp, not to be confused with entities being 'Destroyed' by the Entity Manager ).
  */
 public class DeathComponent implements Component {
+  /** What the entity should do on death. */
   private final Runnable onDeath;
 
-  public DeathComponent(Runnable onDeathTriggeredEvent) {
-    this.onDeath = onDeathTriggeredEvent;
+  /**
+   * Creates a {@link DeathComponent}.
+   *
+   * @param onDeath What the entity should do on death.
+   */
+  public DeathComponent(Runnable onDeath) {
+    this.onDeath = onDeath;
   }
 
+  /** Run the death effect. */
   public void triggerDeathEffect() {
     this.onDeath.run();
   }

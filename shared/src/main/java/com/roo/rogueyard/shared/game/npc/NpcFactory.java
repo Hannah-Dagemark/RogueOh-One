@@ -9,5 +9,10 @@ import com.roo.rogueyard.shared.engine.ecs.Entity;
  * take these as argument.
  */
 public interface NpcFactory {
+  /**
+   * Create the NPC.
+   *
+   * @param position The initial position of the NPC.
+   */
   Entity createNPC(Vector2 position);
 }
