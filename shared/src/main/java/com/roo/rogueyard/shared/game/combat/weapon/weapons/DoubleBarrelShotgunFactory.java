@@ -16,6 +16,7 @@ import com.roo.rogueyard.shared.game.statemachine.GraphBundleRef;
 import com.roo.rogueyard.shared.game.visual.VisualType;
 import java.util.Random;
 
+/** A factory for the double barrel shotgun weapon. */
 class DoubleBarrelShotgunFactory extends SimpleRangedWeaponFactory {
   private static final float cooldownTime = 0.35f;
   private static final float positionOffset = 2f;
@@ -24,7 +25,7 @@ class DoubleBarrelShotgunFactory extends SimpleRangedWeaponFactory {
   protected final float reloadTime = 1f;
 
   /**
-   * Creates a double barrel shotgun factory.
+   * Creates a {@link DoubleBarrelShotgunFactory}
    *
    * @param projectileCount The amount of projectiles to fire.
    * @param projectileDamage The damage projectiles do.

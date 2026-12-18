@@ -9,7 +9,7 @@ public enum VisualType {
   PLAYER,
   ENEMY,
   DESCENDPOINT,
-  BULLET, // NOTE: Placeholder
+  BULLET,
   ROCK,
   THE_FIRST_ROCK,
   SCRAPPY_REVOLVER,

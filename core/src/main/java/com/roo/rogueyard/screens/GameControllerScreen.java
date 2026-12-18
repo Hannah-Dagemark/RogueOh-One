@@ -26,7 +26,11 @@ import com.roo.rogueyard.views.UIView;
 import java.util.Random;
 import java.util.function.Consumer;
 
-/** The main screen where the game is played. Acts as the controller part of MVC. */
+/**
+ * The main screen where the game is played.
+ *
+ * <p>Acts as the controller part of MVC.
+ */
 public class GameControllerScreen extends BaseScreen {
 
   /* The duration of [seconds] a frame is allowed to take */
@@ -39,7 +43,7 @@ public class GameControllerScreen extends BaseScreen {
   private UIView uiView;
   private SceneTransitionView sceneTransitionView;
   private final int seed;
-  private boolean setDevMode = false;
+  private boolean devMode = false;
   private final Vector2 defaultViewportSize;
 
   /** The default aspect ratio of the game viewport. */
@@ -60,16 +64,23 @@ public class GameControllerScreen extends BaseScreen {
     this(game, gameSeed, false);
   }
 
-  /** Creates a GameControllerScreen with the given game the given seed, and specified dev mode. */
-  public GameControllerScreen(Game game, int gameSeed, boolean devMode) {
+  /**
+   * Creates a {@link GameControllerScreen}
+   *
+   * @param game The LibGDX game.
+   * @param seed The game seed.
+   * @param devMode If true renders debug
+   */
+  public GameControllerScreen(Game game, int seed, boolean devMode) {
     super(game);
-    seed = gameSeed;
-    setDevMode = devMode;
+
+    this.seed = seed;
+    this.devMode = devMode;
 
     this.defaultViewportSize = defaultAspectRatio.scl(defaultViewportWidth / defaultAspectRatio.x);
 
     gameUIStage = new Stage();
-    uiView = new UIView(gameUIStage, setDevMode, defaultViewportSize);
+    uiView = new UIView(gameUIStage, devMode, defaultViewportSize);
   }
 
   @Override
@@ -83,12 +94,12 @@ public class GameControllerScreen extends BaseScreen {
   @Override
   public void show() {
     gameModel = new GameModel(seed);
-    gameView = new GameView(setDevMode, defaultViewportSize);
+    gameView = new GameView(devMode, defaultViewportSize);
     sceneTransitionView = new SceneTransitionView();
     sceneTransitionView.startDescend(1); // Show layer 1 when the game starts.
     sceneTransitionView.setProgress(0.5f); // Start half way through.
 
-    SoundManager soundManager = new SoundManager(gameModel);
+    new SoundManager(gameModel.getExternalEventBus());
 
     initInputProcessors(gameView.getCamera(), gameView.getCameraController());
 
