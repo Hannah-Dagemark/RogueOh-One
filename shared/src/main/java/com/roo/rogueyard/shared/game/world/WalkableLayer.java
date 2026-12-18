@@ -17,6 +17,7 @@ import com.roo.rogueyard.shared.game.world.entities.DescendPointEntity;
 import com.roo.rogueyard.shared.game.world.entities.DescendPointFactory;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 
@@ -40,21 +41,22 @@ public class WalkableLayer {
   /*
    * the number of checks until exception when finding spawn location for enemies
    */
-  private static final int SPAWN_LOCATION_CHECK_COUNT = 100000;
+  private static final int SPAWN_LOCATION_CHECK_COUNT = 100;
 
+  /* Player parameters */
+  private static final int PLAYER_SPAWN_ZONE_DIAMETER = 10;
   /* Enemy parameters */
   private static final int ENEMY_SPAWN_ZONE_DIAMETER = 5;
+  private static final float ENEMY_MIN_DISTANCE_TO_PLAYER_SPAWN_POINT = 100f;
   /* descend point parameters */
-  private static final int DESCEND_POINT_SPAWN_ZONE_DIAMETER = 40;
+  private static final int DESCEND_POINT_SPAWN_ZONE_DIAMETER = 10;
   private static final int DESCEND_POINT_SPAWN_MIN_COUNT = 8;
   private static final int DESCEND_POINT_SPAWN_MAX_COUNT = 15;
+  private static final float DESCEND_POINT_MIN_DISTANCE_TO_PLAYER_SPAWN_POINT = 200f;
   /* stone (weapon) parameters */
-  private static final int STONE_SPAWN_ZONE_DIAMETER = 20;
+  private static final int STONE_SPAWN_ZONE_DIAMETER = 10;
   private static final int STONE_SPAWN_MIN_COUNT = 5;
   private static final int STONE_SPAWN_MAX_COUNT = 10;
-
-  private static final float enemyMinDistanceToPlayerSpawnPoint = 100f;
-  private static final float descendPointMinDistanceToPlayerSpawnPoint = 200f;
 
   private DescendPointEntity[] descendPoints;
   private Map<Entity, Item> droppedItems = new HashMap<>();
@@ -65,7 +67,7 @@ public class WalkableLayer {
   private final Map<Float, int[][]> layerLayoutAtScaleMap = new HashMap<>();
   private final RandomRef enemyRandomizer;
   private final RandomRef generationRandomizer;
-  private final Vector2 playerSpawnPoint;
+  private final Vector2 playerSpawnPoint = new Vector2();
   private final int width;
   private final int height;
 
@@ -101,7 +103,7 @@ public class WalkableLayer {
     this.width = getLayerLayout().length;
     this.height = getLayerLayout()[0].length;
 
-    this.playerSpawnPoint = getPositionWithSpace(50);
+    this.playerSpawnPoint.set(trySelectPlayerSpawn());
   }
 
   /** Activates the current layer, making objects visible and spawns enemies. */
@@ -141,7 +143,8 @@ public class WalkableLayer {
     Entity[] enemies = new Entity[amountOfEnemies];
     for (int i = 0; i < amountOfEnemies; i++) {
       Vector2 position =
-          getPositionWithSpace(ENEMY_SPAWN_ZONE_DIAMETER, enemyMinDistanceToPlayerSpawnPoint);
+          tryGetPositionWithSpace(
+              ENEMY_SPAWN_ZONE_DIAMETER, ENEMY_MIN_DISTANCE_TO_PLAYER_SPAWN_POINT);
       enemies[i] = standardEnemyFactory.createNPC(position);
     }
     return enemies;
@@ -163,8 +166,8 @@ public class WalkableLayer {
     DescendPointEntity[] descendPoints = new DescendPointEntity[amountOfDescendPoints];
     for (int i = 0; i < amountOfDescendPoints; i++) {
       Vector2 descendPointLocation =
-          getPositionWithSpace(
-              DESCEND_POINT_SPAWN_ZONE_DIAMETER, descendPointMinDistanceToPlayerSpawnPoint);
+          tryGetPositionWithSpace(
+              DESCEND_POINT_SPAWN_ZONE_DIAMETER, DESCEND_POINT_MIN_DISTANCE_TO_PLAYER_SPAWN_POINT);
       descendPoints[i] = DescendPointFactory.createDescendPoint(descendPointLocation, map);
     }
     return descendPoints;
@@ -174,7 +177,7 @@ public class WalkableLayer {
     int amountOfStones =
         randomNumberGenerator.nextInt(DESCEND_POINT_SPAWN_MIN_COUNT, DESCEND_POINT_SPAWN_MAX_COUNT);
     for (int i = 0; i < amountOfStones; i++) {
-      Vector2 stonePosition = getPositionWithSpace(STONE_SPAWN_ZONE_DIAMETER);
+      Vector2 stonePosition = tryGetPositionWithSpace(STONE_SPAWN_ZONE_DIAMETER, 0f);
       Rock rock = new Rock();
       dropItemOntoLayer(rock, stonePosition);
     }
@@ -240,12 +243,77 @@ public class WalkableLayer {
   }
 
   /**
+   * Generate a float scaled representation of the layer layout that is fully connected.
+   *
+   * @param resolutionFactor A floating point scalar multiplier of the resolution of the layer
+   *     layout plane.
+   * @param clippingValue The clipping point between 0 and 1. Under this value is ground and over it
+   *     is wall.
+   * @return A 2-dimensional array of values between 0 and 1, representing walls or walkable
+   *     terrain.
+   */
+  public float[][] getConnectedLayerLayoutFloat(float resolutionFactor, double clippingValue) {
+    return LayerGenerator.generateConnectedNoiseMapFloat(
+        layoutSeed, resolutionFactor, MAP_SCALE_FACTOR, clippingValue, MAP_DISTANCE_TAPER);
+  }
+
+  private Vector2 trySelectPlayerSpawn() {
+    return tryGetPositionWithSpace(PLAYER_SPAWN_ZONE_DIAMETER, 0f);
+  }
+
+  /**
+   * Selects a position away from the player by reducing the requirements if none were found.
+   *
+   * @param zoneDiameter The side length of a square of tiles that need to be free around a selected
+   *     position.
+   * @param minimumPlayerSpawnPointDistance The minimum distance from the player spawn point.
+   * @return The position.
+   * @throws RuntimeException If no position was found.
+   */
+  public Vector2 tryGetPositionWithSpace(int zoneDiameter, float minimumPlayerSpawnPointDistance) {
+    var spawnPointAttempt = getPositionWithSpace(zoneDiameter, minimumPlayerSpawnPointDistance);
+    if (spawnPointAttempt.isPresent()) {
+      return spawnPointAttempt.get();
+    }
+    spawnPointAttempt = getPositionWithSpace(zoneDiameter, minimumPlayerSpawnPointDistance / 2f);
+    if (spawnPointAttempt.isPresent()) {
+      return spawnPointAttempt.get();
+    }
+    return tryGetPositionWithSpace(zoneDiameter);
+  }
+
+  /**
+   * Gets a position with the given clearance and a minimum distance from the player spawn point
+   * reducing the requirements if none were found.
+   *
+   * @param zoneDiameter The side length of a square of tiles that need to be free around a selected
+   *     position.
+   * @throws RuntimeException If no position was found.
+   */
+  public Vector2 tryGetPositionWithSpace(int zoneDiameter) {
+    var spawnPointAttempt = getPositionWithSpace(zoneDiameter);
+    if (spawnPointAttempt.isPresent()) {
+      return spawnPointAttempt.get();
+    }
+    spawnPointAttempt = getPositionWithSpace(zoneDiameter / 2);
+    if (spawnPointAttempt.isPresent()) {
+      return spawnPointAttempt.get();
+    }
+    spawnPointAttempt = getPositionWithSpace(1);
+    if (spawnPointAttempt.isPresent()) {
+      return spawnPointAttempt.get();
+    }
+    throw new RuntimeException("Could not find spawn position.");
+  }
+
+  /**
    * Gets a position with the given clearance.
    *
    * @param zoneDiameter The side length of a square of tiles that need to be free around a selected
    *     position.
+   * @return The position if found, otherwise empty.
    */
-  public Vector2 getPositionWithSpace(int zoneDiameter) {
+  public Optional<Vector2> getPositionWithSpace(int zoneDiameter) {
     return findPositionSatisfying(position -> inBounds(position, zoneDiameter));
   }
 
@@ -255,8 +323,10 @@ public class WalkableLayer {
    * @param zoneDiameter The side length of a square of tiles that need to be free around a selected
    *     position.
    * @param minimumPlayerSpawnPointDistance The minimum distance from the player spawn point.
+   * @return The position if found, otherwise empty.
    */
-  public Vector2 getPositionWithSpace(int zoneDiameter, float minimumPlayerSpawnPointDistance) {
+  public Optional<Vector2> getPositionWithSpace(
+      int zoneDiameter, float minimumPlayerSpawnPointDistance) {
     return findPositionSatisfying(position ->
         inBounds(position, zoneDiameter)
             && awayFromPosition(
@@ -269,11 +339,9 @@ public class WalkableLayer {
    * Finds a position satisfying the given requirement.
    *
    * @param requirement The position requirement.
-   * @return A valid position.
-   * @throws RuntimeException After a specified amount of iterations without finding a valid
-   *     position.
+   * @return The position if found, otherwise empty.
    */
-  private Vector2 findPositionSatisfying(PositionRequirement requirement) {
+  private Optional<Vector2> findPositionSatisfying(PositionRequirement requirement) {
     Random positionRandom = seed.getRandom(generationRandomizer);
     Vector2 halfLayerSize = new Vector2(width, height).scl(0.5f);
 
@@ -288,11 +356,11 @@ public class WalkableLayer {
 
       i += 1;
       if (i > SPAWN_LOCATION_CHECK_COUNT) {
-        throw new RuntimeException("Did not find any spawning position.");
+        return Optional.empty();
       }
     } while (!requirement.valid(position));
 
-    return tilePositionToWorldPosition(position);
+    return Optional.of(tilePositionToWorldPosition(position));
   }
 
   /**
