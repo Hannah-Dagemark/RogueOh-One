@@ -29,26 +29,26 @@ public record PlaySoundEvent(
     implements GameEvent {
 
   public PlaySoundEvent(AssetSource assetSource, SoundCue soundCue) {
-    this(assetSource, soundCue, 1L);
+    this(assetSource, soundCue, 1);
   }
 
-  public PlaySoundEvent(AssetSource assetSource, SoundCue soundCue, Long volume) {
-    this(assetSource, soundCue, 1L, false);
+  public PlaySoundEvent(AssetSource assetSource, SoundCue soundCue, float volume) {
+    this(assetSource, soundCue, volume, false);
   }
 
-  public PlaySoundEvent(AssetSource assetSource, SoundCue soundCue, Long volume, Boolean loop) {
+  public PlaySoundEvent(AssetSource assetSource, SoundCue soundCue, float volume, Boolean loop) {
     this(assetSource, soundCue, volume, loop, (assetSource.name() + soundCue.name()), 0, 0);
   }
 
   public PlaySoundEvent(Entity entity, SoundCue soundCue) {
-    this(entity, soundCue, 1L);
+    this(entity, soundCue, 1);
   }
 
-  public PlaySoundEvent(Entity entity, SoundCue soundCue, Long volume) {
+  public PlaySoundEvent(Entity entity, SoundCue soundCue, float volume) {
     this(entity, soundCue, volume, false);
   }
 
-  public PlaySoundEvent(Entity entity, SoundCue soundCue, Long volume, Boolean loop) {
+  public PlaySoundEvent(Entity entity, SoundCue soundCue, float volume, Boolean loop) {
     this(
         entity.getComponent(AssetSourceComponent.class).assetSource,
         soundCue,
