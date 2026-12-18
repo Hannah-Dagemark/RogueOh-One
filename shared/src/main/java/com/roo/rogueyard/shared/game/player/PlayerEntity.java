@@ -156,8 +156,9 @@ public class PlayerEntity extends Entity {
   public void positionPlayerInDescent(WalkableLayer layer) {
     Vector2 playerPosition = this.getComponent(PhysicsBodyComponent.class).body.getPosition();
     if (playerPosition != null) {
-      Vector2 availablePosition = layer.getPositionWithSpace(50);
-      this.getComponent(PhysicsBodyComponent.class).body.setTransform(availablePosition, 0);
+      this.getComponent(PhysicsBodyComponent.class)
+          .body
+          .setTransform(layer.getPlayerSpawnPoint(), 0);
     }
   }
 
