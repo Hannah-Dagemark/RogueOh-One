@@ -46,7 +46,7 @@ public class BulkerNpcFactory implements NpcFactory {
   private static final float baseXp = 25;
   private static final float layerXpFactor = 1.1f;
   private static final float baseDamage = 15;
-  private static final float layerDamageFactor = 1.05f;
+  private static final float layerDamageFactor = 1.1f;
   private static final float radius = 3f;
   private static final float linearDamping = 1f;
   private static final float density = 3f;

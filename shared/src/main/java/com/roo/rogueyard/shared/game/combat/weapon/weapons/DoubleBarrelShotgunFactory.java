@@ -16,15 +16,17 @@ import com.roo.rogueyard.shared.game.statemachine.GraphBundleRef;
 import com.roo.rogueyard.shared.game.visual.VisualType;
 import java.util.Random;
 
+/** A factory for the double barrel shotgun weapon. */
 class DoubleBarrelShotgunFactory extends SimpleRangedWeaponFactory {
   private static final float cooldownTime = 0.35f;
   private static final float positionOffset = 2f;
   private static final float speed = 100f;
+  private static final float reloadVolume = 0.5f;
 
   protected final float reloadTime = 1f;
 
   /**
-   * Creates a double barrel shotgun factory.
+   * Creates a {@link DoubleBarrelShotgunFactory}
    *
    * @param projectileCount The amount of projectiles to fire.
    * @param projectileDamage The damage projectiles do.
@@ -55,11 +57,15 @@ class DoubleBarrelShotgunFactory extends SimpleRangedWeaponFactory {
     var useSecond = main.newState();
     var reload = main.newState();
 
-    readyFirst.transition(WeaponConditions.used(), useFirst, this::action);
+    readyFirst
+        .transition(WeaponConditions.used(), useFirst, this::action)
+        .onEnter(ctx -> ctx.useInput = null);
 
     useFirst.transition(WeaponConditions.cooldown(), readySecond);
 
-    readySecond.transition(WeaponConditions.used(), useSecond, this::action);
+    readySecond
+        .transition(WeaponConditions.used(), useSecond, this::action)
+        .onEnter(ctx -> ctx.useInput = null);
 
     useSecond.transition(WeaponConditions.cooldown(), reload);
 
@@ -73,6 +79,8 @@ class DoubleBarrelShotgunFactory extends SimpleRangedWeaponFactory {
   }
 
   protected void reloadAction(WeaponContext ctx) {
-    GameModel.getEventBus().external.publish(new PlaySoundEvent(assetSource, SoundCue.RELOAD));
+    GameModel.getEventBus()
+        .external
+        .publish(new PlaySoundEvent(assetSource, SoundCue.RELOAD, reloadVolume));
   }
 }
