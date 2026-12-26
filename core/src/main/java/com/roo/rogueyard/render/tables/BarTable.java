@@ -14,7 +14,7 @@ import com.roo.rogueyard.Assets;
 import com.roo.rogueyard.shared.engine.utils.MathUtilities;
 
 /** LibGDX Graphics2d.ui 'Table' element which displays a bar for a currency. */
-public abstract class BarTable extends Table {
+public abstract class BarTable extends Table implements TableSubscriptionToModel {
   private final TextureRegion[][] textureSheet;
   private final int textureSheetWidth;
   private final int textureCount;

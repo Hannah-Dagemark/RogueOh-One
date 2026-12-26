@@ -15,7 +15,7 @@ import com.roo.rogueyard.render.tables.InventoryTable;
 import com.roo.rogueyard.render.tables.LevelBarTable;
 import com.roo.rogueyard.render.tables.PauseButtonTable;
 import com.roo.rogueyard.render.tables.PauseMenuTable;
-import com.roo.rogueyard.screens.GameControllerScreen;
+import com.roo.rogueyard.shared.game.event.GameEventBus;
 
 /**
  * The View responsible for rendering the User Interface during the main gameplay loop. This
@@ -60,15 +60,13 @@ public class UIView implements View {
    * Add subscribers required by the different UI subtables using the subscription function in the
    * given Game Controller Screen.
    *
-   * @param gameController which game controller screen the subscribers should be registered using
+   * @param gameEventBus the game event bus the subscribers should be registered using
    */
-  public void addSubscribers(GameControllerScreen gameController) {
-    this.healthBarTable.addSubscribers(gameController);
-    this.levelBarTable.addSubscribers(gameController);
-    this.inventoryTable.addSubscribers(gameController);
-    this.ammoCountTable.addSubscribers(gameController);
-    this.pauseButtonTable.addSubscribers(gameController);
-    this.pauseMenuTable.addSubscribers(gameController);
+  public void attachSubscriptions(GameEventBus gameEventBus) {
+    this.healthBarTable.addSubscribers(gameEventBus);
+    this.levelBarTable.addSubscribers(gameEventBus);
+    this.inventoryTable.addSubscribers(gameEventBus);
+    this.ammoCountTable.addSubscribers(gameEventBus);
   }
 
   @Override

@@ -3,8 +3,8 @@ package com.roo.rogueyard.render.tables;
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.roo.rogueyard.Assets;
-import com.roo.rogueyard.screens.GameControllerScreen;
 import com.roo.rogueyard.shared.game.combat.HealthComponent;
+import com.roo.rogueyard.shared.game.event.GameEventBus;
 import com.roo.rogueyard.shared.game.event.events.UpdateHealthEvent;
 import com.roo.rogueyard.shared.game.player.PlayerEntity;
 import java.util.function.Consumer;
@@ -29,8 +29,9 @@ public class HealthBarTable extends BarTable {
         startingFilled);
   }
 
-  public void addSubscribers(GameControllerScreen gameControllerScreen) {
-    gameControllerScreen.subscribeToModelEvent(UpdateHealthEvent.class, updateHealthListener);
+  @Override
+  public void addSubscribers(GameEventBus gameEventBus) {
+    gameEventBus.subscribe(UpdateHealthEvent.class, updateHealthListener);
   }
 
   private void onUpdateHealthEvent(UpdateHealthEvent event) {

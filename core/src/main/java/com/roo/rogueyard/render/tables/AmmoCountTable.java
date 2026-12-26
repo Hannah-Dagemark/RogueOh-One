@@ -10,8 +10,8 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.ui.Stack;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.roo.rogueyard.Assets;
-import com.roo.rogueyard.screens.GameControllerScreen;
 import com.roo.rogueyard.shared.game.event.CreateAmmoEvent;
+import com.roo.rogueyard.shared.game.event.GameEventBus;
 import com.roo.rogueyard.shared.game.event.events.UpdateAmmoEvent;
 import com.roo.rogueyard.shared.game.item.Ammo;
 import com.roo.rogueyard.shared.game.visual.VisualType;
@@ -24,7 +24,7 @@ import java.util.function.Consumer;
  * Element on the HUD which displays the player's health. Listens to health update events, updating
  * itself based on the health change if the event belongs to the player entity.
  */
-public class AmmoCountTable extends Table {
+public class AmmoCountTable extends Table implements TableSubscriptionToModel {
   private static final Map<VisualType, String> shellIcons =
       new HashMap<>() {
         {
@@ -52,9 +52,10 @@ public class AmmoCountTable extends Table {
     this.add(ammoCountStack).grow().center();
   }
 
-  public void addSubscribers(GameControllerScreen gameControllerScreen) {
-    gameControllerScreen.subscribeToModelEvent(UpdateAmmoEvent.class, updateAmmoListener);
-    gameControllerScreen.subscribeToModelEvent(CreateAmmoEvent.class, createAmmoListener);
+  @Override
+  public void addSubscribers(GameEventBus gameEventBus) {
+    gameEventBus.subscribe(UpdateAmmoEvent.class, updateAmmoListener);
+    gameEventBus.subscribe(CreateAmmoEvent.class, createAmmoListener);
   }
 
   public void draw(SpriteBatch batch) {

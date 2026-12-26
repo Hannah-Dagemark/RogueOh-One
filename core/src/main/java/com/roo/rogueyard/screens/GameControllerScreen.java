@@ -13,7 +13,6 @@ import com.roo.rogueyard.CameraController;
 import com.roo.rogueyard.audio.SoundManager;
 import com.roo.rogueyard.input.PlayerInputProcessor;
 import com.roo.rogueyard.shared.game.GameModel;
-import com.roo.rogueyard.shared.game.event.GameEvent;
 import com.roo.rogueyard.shared.game.event.events.CreateVisualEntityEvent;
 import com.roo.rogueyard.shared.game.event.events.CreateVisualLayerEvent;
 import com.roo.rogueyard.shared.game.event.events.DescendEvent;
@@ -25,7 +24,6 @@ import com.roo.rogueyard.views.SceneTransitionView;
 import com.roo.rogueyard.views.UIView;
 import java.util.OptionalInt;
 import java.util.Random;
-import java.util.function.Consumer;
 
 /**
  * The main screen where the game is played.
@@ -129,9 +127,9 @@ public class GameControllerScreen extends BaseScreen {
 
     initInputProcessors(gameView.getCamera(), gameView.getCameraController());
 
-    initGeneralViewListeners();
+    initGameViewSubscriptions();
 
-    addUISubscribers();
+    initUIViewSubscriptions();
   }
 
   /**
@@ -148,11 +146,12 @@ public class GameControllerScreen extends BaseScreen {
   }
 
   /**
-   * Private method which manages subscriptions to general view listeners, which are ones that
-   * directly influence creation, modification or deletion of visual entities and are required as a
-   * baseline.
+   * Private method which uses Mediator Wiring to connect view listeners with model events from the
+   * model event bus. This method allows the view to be informed of changes in the model, without
+   * ever needing to know of the controller, which is good for concern. Also makes it easy to know
+   * what view is dependent on what model event(s)!
    */
-  private void initGeneralViewListeners() {
+  private void initGameViewSubscriptions() {
     gameModel
         .getExternalEventBus()
         .subscribe(CreateVisualLayerEvent.class, gameView.createVisualMapListener);
@@ -173,8 +172,8 @@ public class GameControllerScreen extends BaseScreen {
    * Add subscribers to all UI events in the UI View. In the event other ' UI Views ' are added in
    * the future, they'd go here.
    */
-  private void addUISubscribers() {
-    uiView.addSubscribers(this);
+  private void initUIViewSubscriptions() {
+    uiView.attachSubscriptions(gameModel.getExternalEventBus());
   }
 
   public void pauseGame() {
@@ -226,20 +225,6 @@ public class GameControllerScreen extends BaseScreen {
   @Override
   public void dispose() {
     // TODO: something probably
-  }
-
-  /**
-   * Method which handles the subscription to events from the model classed used by the view class
-   * to update visuals which rely on model state
-   *
-   * @param eventType The type of event which the listener should be listening for
-   * @param listener The listener function which should be called upon an event being triggered of
-   *     type 'eventType'
-   * @param <T> The class of the eventType which the listener is listening for
-   */
-  public <T extends GameEvent> void subscribeToModelEvent(
-      Class<T> eventType, Consumer<T> listener) {
-    gameModel.getExternalEventBus().subscribe(eventType, listener);
   }
 
   private void onDescend(DescendEvent event) {

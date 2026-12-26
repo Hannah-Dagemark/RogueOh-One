@@ -3,7 +3,7 @@ package com.roo.rogueyard.render.tables;
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.roo.rogueyard.Assets;
-import com.roo.rogueyard.screens.GameControllerScreen;
+import com.roo.rogueyard.shared.game.event.GameEventBus;
 import com.roo.rogueyard.shared.game.event.events.UpdateXpEvent;
 import com.roo.rogueyard.shared.game.player.LevelComponent;
 import com.roo.rogueyard.shared.game.player.PlayerEntity;
@@ -29,8 +29,9 @@ public class LevelBarTable extends BarTable {
     setLabelText(labelText(1));
   }
 
-  public void addSubscribers(GameControllerScreen gameControllerScreen) {
-    gameControllerScreen.subscribeToModelEvent(UpdateXpEvent.class, updateXpListener);
+  @Override
+  public void addSubscribers(GameEventBus gameEventBus) {
+    gameEventBus.subscribe(UpdateXpEvent.class, updateXpListener);
   }
 
   private void onUpdateXpEvent(UpdateXpEvent event) {

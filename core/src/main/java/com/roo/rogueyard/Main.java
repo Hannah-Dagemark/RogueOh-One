@@ -6,9 +6,10 @@ import com.roo.rogueyard.screens.MainMenuScreen;
 
 /** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
 public class Main extends Game {
+
   @Override
   public void create() {
     Assets.init();
-    setScreen(new MainMenuScreen(this));
+    this.setScreen(new MainMenuScreen(this));
   }
 }

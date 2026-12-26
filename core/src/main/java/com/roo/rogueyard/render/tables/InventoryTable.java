@@ -11,7 +11,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Value;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.roo.rogueyard.Assets;
-import com.roo.rogueyard.screens.GameControllerScreen;
+import com.roo.rogueyard.shared.game.event.GameEventBus;
 import com.roo.rogueyard.shared.game.event.events.UpdateInventoryEvent;
 import com.roo.rogueyard.shared.game.item.Item;
 import com.roo.rogueyard.shared.game.visual.VisualType;
@@ -24,7 +24,7 @@ import java.util.function.Consumer;
  * hotbar. Stores the different Icons used for items when in the player's inventory, and changes
  * icons using Inventory Update Events.
  */
-public class InventoryTable extends Table {
+public class InventoryTable extends Table implements TableSubscriptionToModel {
   private static String EMPTY_TEXT = "Fist";
 
   /**
@@ -97,8 +97,9 @@ public class InventoryTable extends Table {
     this.add(inventoryStack).grow().center();
   }
 
-  public void addSubscribers(GameControllerScreen gameControllerScreen) {
-    gameControllerScreen.subscribeToModelEvent(UpdateInventoryEvent.class, updateInventoryListener);
+  @Override
+  public void addSubscribers(GameEventBus gameEventBus) {
+    gameEventBus.subscribe(UpdateInventoryEvent.class, updateInventoryListener);
   }
 
   private static void onUpdateInventoryEvent(UpdateInventoryEvent event) {
