@@ -8,9 +8,9 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.roo.rogueyard.Assets;
-import com.roo.rogueyard.screens.GameControllerScreen;
+import com.roo.rogueyard.shared.game.UIModelInputMethods;
 
-public class PauseButtonTable extends Table {
+public class PauseButtonTable extends Table implements TableGameModelMethodCalls {
   private static final TextureRegion[][] pauseButtonTextureSheet =
       TextureRegion.split(Assets.getTexture("element/pause-button.png"), 32, 32);
 
@@ -33,8 +33,9 @@ public class PauseButtonTable extends Table {
     this.add(pauseButton).grow().top().right();
   }
 
-  public void addSubscribers(GameControllerScreen gameControllerScreen) {
-    pauseGameMethod = gameControllerScreen::pauseGame;
+  @Override
+  public void addMethodCalls(UIModelInputMethods gameModelUIInputMethods) {
+    pauseGameMethod = gameModelUIInputMethods::pause;
   }
 
   public void pauseGame() {

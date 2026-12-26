@@ -13,26 +13,27 @@ import com.roo.rogueyard.CameraController;
 import com.roo.rogueyard.audio.SoundManager;
 import com.roo.rogueyard.input.PlayerInputProcessor;
 import com.roo.rogueyard.shared.game.GameModel;
-import com.roo.rogueyard.shared.game.event.GameEvent;
+import com.roo.rogueyard.shared.game.PlayerInputMethods;
+import com.roo.rogueyard.shared.game.UIModelInputMethods;
 import com.roo.rogueyard.shared.game.event.events.CreateVisualEntityEvent;
 import com.roo.rogueyard.shared.game.event.events.CreateVisualLayerEvent;
 import com.roo.rogueyard.shared.game.event.events.DescendEvent;
 import com.roo.rogueyard.shared.game.event.events.DestroyVisualEntityEvent;
 import com.roo.rogueyard.shared.game.event.events.GameOverEvent;
+import com.roo.rogueyard.shared.game.event.events.GameReturnToMenuEvent;
 import com.roo.rogueyard.shared.game.event.events.PlayerCreatedEvent;
 import com.roo.rogueyard.views.GameView;
 import com.roo.rogueyard.views.SceneTransitionView;
 import com.roo.rogueyard.views.UIView;
 import java.util.OptionalInt;
 import java.util.Random;
-import java.util.function.Consumer;
 
 /**
  * The main screen where the game is played.
  *
  * <p>Acts as the controller part of MVC.
  */
-public class GameControllerScreen extends BaseScreen {
+public class GameCoordinatorScreen extends BaseScreen {
 
   /* The duration of [seconds] a frame is allowed to take */
   private static final float MAX_DELTA_TIME = 0.06f;
@@ -46,6 +47,7 @@ public class GameControllerScreen extends BaseScreen {
   private OptionalInt seed;
   private boolean devMode = false;
   private boolean resetGameNextFrame;
+  private boolean returnToMenuNextFrame;
 
   /** The default aspect ratio of the game viewport. */
   public static final Vector2 DEFAULT_ASPECT_RATIO = new Vector2(16f, 9f);
@@ -63,43 +65,43 @@ public class GameControllerScreen extends BaseScreen {
   private Stage gameUIStage;
 
   /**
-   * Creates a {@link GameControllerScreen} with no given seed and dev mode disabled
+   * Creates a {@link GameCoordinatorScreen} with no given seed and dev mode disabled
    *
    * @param game The LibGDX game.
    */
-  public GameControllerScreen(Game game) {
+  public GameCoordinatorScreen(Game game) {
     this(game, OptionalInt.empty(), false);
   }
 
   /**
-   * Creates a {@link GameControllerScreen} with dev mode disabled
+   * Creates a {@link GameCoordinatorScreen} with dev mode disabled
    *
    * @param game The LibGDX game.
    * @param seed The game seed.
    */
-  public GameControllerScreen(Game game, int seed) {
+  public GameCoordinatorScreen(Game game, int seed) {
     this(game, seed, false);
   }
 
   /**
-   * Creates a {@link GameControllerScreen}
+   * Creates a {@link GameCoordinatorScreen}
    *
    * @param game The LibGDX game.
    * @param seed The game seed.
    * @param devMode If true renders debug.
    */
-  public GameControllerScreen(Game game, int seed, boolean devMode) {
+  public GameCoordinatorScreen(Game game, int seed, boolean devMode) {
     this(game, OptionalInt.of(seed), devMode);
   }
 
   /**
-   * Creates a {@link GameControllerScreen}
+   * Creates a {@link GameCoordinatorScreen}
    *
    * @param game The LibGDX game.
    * @param seed The game seed, if empty chooses random seed every game restart.
    * @param devMode If true renders debug.
    */
-  public GameControllerScreen(Game game, OptionalInt seed, boolean devMode) {
+  public GameCoordinatorScreen(Game game, OptionalInt seed, boolean devMode) {
     super(game);
 
     this.seed = seed;
@@ -129,9 +131,11 @@ public class GameControllerScreen extends BaseScreen {
 
     initInputProcessors(gameView.getCamera(), gameView.getCameraController());
 
-    initGeneralViewListeners();
+    initGameViewSubscriptions();
 
-    addUISubscribers();
+    initUIViewSubscriptions();
+
+    initUIViewMethodCalls();
   }
 
   /**
@@ -142,17 +146,23 @@ public class GameControllerScreen extends BaseScreen {
   private void initInputProcessors(OrthographicCamera camera, CameraController cameraController) {
     InputMultiplexer multiplexer = new InputMultiplexer();
     multiplexer.addProcessor(gameUIStage);
-    multiplexer.addProcessor(new PlayerInputProcessor(this, gameModel, camera));
+
+    /* Casting here is redundant, it is however kept for clarity as it communicates the way in which the player input processor receives the gameModel references as separate interfaces of different methods :3 */
+    multiplexer.addProcessor(
+        new PlayerInputProcessor(
+            (UIModelInputMethods) gameModel, (PlayerInputMethods) gameModel, camera));
+
     multiplexer.addProcessor(cameraController);
     Gdx.input.setInputProcessor(multiplexer);
   }
 
   /**
-   * Private method which manages subscriptions to general view listeners, which are ones that
-   * directly influence creation, modification or deletion of visual entities and are required as a
-   * baseline.
+   * Private method which uses Mediator Wiring to connect view listeners with model events from the
+   * model event bus. This method allows the view to be informed of changes in the model, without
+   * ever needing to know of the controller, which is good for concern. Also makes it easy to know
+   * what view is dependent on what model event(s)!
    */
-  private void initGeneralViewListeners() {
+  private void initGameViewSubscriptions() {
     gameModel
         .getExternalEventBus()
         .subscribe(CreateVisualLayerEvent.class, gameView.createVisualMapListener);
@@ -167,33 +177,29 @@ public class GameControllerScreen extends BaseScreen {
         .subscribe(PlayerCreatedEvent.class, gameView.transformPlayerListener);
     gameModel.getExternalEventBus().subscribe(GameOverEvent.class, this::onGameOver);
     gameModel.getExternalEventBus().subscribe(DescendEvent.class, this::onDescend);
+    gameModel.getSystemEventBus().subscribe(GameReturnToMenuEvent.class, this::onReturnToMenu);
   }
 
   /**
    * Add subscribers to all UI events in the UI View. In the event other ' UI Views ' are added in
    * the future, they'd go here.
    */
-  private void addUISubscribers() {
-    uiView.addSubscribers(this);
+  private void initUIViewSubscriptions() {
+    uiView.attachSubscriptions(gameModel.getExternalEventBus(), gameModel.getSystemEventBus());
   }
 
-  public void pauseGame() {
-    uiView.pause();
-    gameModel.pause();
-  }
-
-  public void unpauseGame() {
-    uiView.unPause();
-    gameModel.unpause();
-  }
-
-  public void returnToMenu() {
-    game.setScreen(new MainMenuScreen(game));
+  private void initUIViewMethodCalls() {
+    uiView.attachMethodCalls((UIModelInputMethods) gameModel);
   }
 
   @Override
   public void render(float deltaTime) {
     deltaTime = Math.min(MAX_DELTA_TIME, Gdx.graphics.getDeltaTime());
+
+    if (returnToMenuNextFrame) {
+      game.setScreen(new MainMenuScreen(game));
+      return;
+    }
 
     if (resetGameNextFrame) {
       resetGameNextFrame = false;
@@ -228,23 +234,16 @@ public class GameControllerScreen extends BaseScreen {
     // TODO: something probably
   }
 
-  /**
-   * Method which handles the subscription to events from the model classed used by the view class
-   * to update visuals which rely on model state
-   *
-   * @param eventType The type of event which the listener should be listening for
-   * @param listener The listener function which should be called upon an event being triggered of
-   *     type 'eventType'
-   * @param <T> The class of the eventType which the listener is listening for
-   */
-  public <T extends GameEvent> void subscribeToModelEvent(
-      Class<T> eventType, Consumer<T> listener) {
-    gameModel.getExternalEventBus().subscribe(eventType, listener);
-  }
-
   private void onDescend(DescendEvent event) {
     sceneTransitionView.startDescend(event.layer() + 1);
     gameModel.pause();
+    if (uiView.paused()) {
+      uiView.unPause();
+    }
+  }
+
+  private void onReturnToMenu(GameReturnToMenuEvent event) {
+    returnToMenuNextFrame = true;
   }
 
   private void onGameOver(GameOverEvent event) {

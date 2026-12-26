@@ -11,9 +11,9 @@ import com.badlogic.gdx.scenes.scene2d.ui.Value;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.roo.rogueyard.Assets;
-import com.roo.rogueyard.screens.GameControllerScreen;
+import com.roo.rogueyard.shared.game.UIModelInputMethods;
 
-public class PauseMenuTable extends Table {
+public class PauseMenuTable extends Table implements TableGameModelMethodCalls {
   private static final TextureRegion[][] longButtonTextureSheet =
       TextureRegion.split(Assets.getTexture("element/wide-button.png"), 32, 16);
 
@@ -72,16 +72,17 @@ public class PauseMenuTable extends Table {
         .center();
   }
 
-  public void addSubscribers(GameControllerScreen gameControllerScreen) {
-    unpauseGameMethod = gameControllerScreen::unpauseGame;
-    returnToMenuMethod = gameControllerScreen::returnToMenu;
-  }
-
   public void unpauseGame() {
     unpauseGameMethod.run();
   }
 
   public void returnToMenu() {
     returnToMenuMethod.run();
+  }
+
+  @Override
+  public void addMethodCalls(UIModelInputMethods gameModelUIInputMethods) {
+    unpauseGameMethod = gameModelUIInputMethods::unpause;
+    returnToMenuMethod = gameModelUIInputMethods::returnToMenu;
   }
 }

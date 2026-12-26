@@ -24,6 +24,8 @@ import com.roo.rogueyard.shared.game.event.GameEventBus;
 import com.roo.rogueyard.shared.game.event.events.CreateVisualLayerEvent;
 import com.roo.rogueyard.shared.game.event.events.DescendEvent;
 import com.roo.rogueyard.shared.game.event.events.GameOverEvent;
+import com.roo.rogueyard.shared.game.event.events.GamePausedEvent;
+import com.roo.rogueyard.shared.game.event.events.GameReturnToMenuEvent;
 import com.roo.rogueyard.shared.game.event.events.PlayMusicEvent;
 import com.roo.rogueyard.shared.game.event.events.UpdateAmmoEvent;
 import com.roo.rogueyard.shared.game.event.events.UpdateHealthEvent;
@@ -46,7 +48,7 @@ import com.roo.rogueyard.shared.game.world.PreserveBetweenScenesComponent;
 import com.roo.rogueyard.shared.game.world.WorldManager;
 
 /** Holds the game state. */
-public final class GameModel {
+public final class GameModel implements PlayerInputMethods, UIModelInputMethods {
   private static final CompositeEventBus eventBus = new CompositeEventBus();
 
   private Entity[] enemies;
@@ -180,9 +182,14 @@ public final class GameModel {
     return eventBus.external;
   }
 
+  public GameEventBus getSystemEventBus() {
+    return eventBus.system;
+  }
+
   /** Update the game state. */
   public void update(float deltaTime) {
     if (paused) {
+      eventBus.system.dispatch();
       return;
     }
 
@@ -203,6 +210,7 @@ public final class GameModel {
 
     eventBus.internal.dispatch();
     eventBus.external.dispatch();
+    eventBus.system.dispatch();
   }
 
   /**
@@ -211,11 +219,24 @@ public final class GameModel {
    */
   public void pause() {
     paused = true;
+    eventBus.system.publish(new GamePausedEvent(paused));
   }
 
   /** Unpauses the game model. Does nothing if it is not paused. */
   public void unpause() {
     paused = false;
+    eventBus.system.publish(new GamePausedEvent(paused));
+  }
+
+  /** Switches the state of the game from paused to unpaused, and vice versa */
+  public void changePauseState() {
+    paused = !paused;
+    eventBus.system.publish(new GamePausedEvent(paused));
+  }
+
+  /** Return to game title menu */
+  public void returnToMenu() {
+    eventBus.system.publish(new GameReturnToMenuEvent());
   }
 
   /**
