@@ -13,11 +13,14 @@ import com.roo.rogueyard.CameraController;
 import com.roo.rogueyard.audio.SoundManager;
 import com.roo.rogueyard.input.PlayerInputProcessor;
 import com.roo.rogueyard.shared.game.GameModel;
+import com.roo.rogueyard.shared.game.PlayerInputMethods;
+import com.roo.rogueyard.shared.game.UIModelInputMethods;
 import com.roo.rogueyard.shared.game.event.events.CreateVisualEntityEvent;
 import com.roo.rogueyard.shared.game.event.events.CreateVisualLayerEvent;
 import com.roo.rogueyard.shared.game.event.events.DescendEvent;
 import com.roo.rogueyard.shared.game.event.events.DestroyVisualEntityEvent;
 import com.roo.rogueyard.shared.game.event.events.GameOverEvent;
+import com.roo.rogueyard.shared.game.event.events.GameReturnToMenuEvent;
 import com.roo.rogueyard.shared.game.event.events.PlayerCreatedEvent;
 import com.roo.rogueyard.views.GameView;
 import com.roo.rogueyard.views.SceneTransitionView;
@@ -44,6 +47,7 @@ public class GameControllerScreen extends BaseScreen {
   private OptionalInt seed;
   private boolean devMode = false;
   private boolean resetGameNextFrame;
+  private boolean returnToMenuNextFrame;
 
   /** The default aspect ratio of the game viewport. */
   public static final Vector2 DEFAULT_ASPECT_RATIO = new Vector2(16f, 9f);
@@ -130,6 +134,8 @@ public class GameControllerScreen extends BaseScreen {
     initGameViewSubscriptions();
 
     initUIViewSubscriptions();
+
+    initUIViewMethodCalls();
   }
 
   /**
@@ -140,7 +146,12 @@ public class GameControllerScreen extends BaseScreen {
   private void initInputProcessors(OrthographicCamera camera, CameraController cameraController) {
     InputMultiplexer multiplexer = new InputMultiplexer();
     multiplexer.addProcessor(gameUIStage);
-    multiplexer.addProcessor(new PlayerInputProcessor(this, gameModel, camera));
+
+    /* Casting here is redundant, it is however kept for clarity as it communicates the way in which the player input processor receives the gameModel references as separate interfaces of different methods :3 */
+    multiplexer.addProcessor(
+        new PlayerInputProcessor(
+            (UIModelInputMethods) gameModel, (PlayerInputMethods) gameModel, camera));
+
     multiplexer.addProcessor(cameraController);
     Gdx.input.setInputProcessor(multiplexer);
   }
@@ -166,6 +177,7 @@ public class GameControllerScreen extends BaseScreen {
         .subscribe(PlayerCreatedEvent.class, gameView.transformPlayerListener);
     gameModel.getExternalEventBus().subscribe(GameOverEvent.class, this::onGameOver);
     gameModel.getExternalEventBus().subscribe(DescendEvent.class, this::onDescend);
+    gameModel.getSystemEventBus().subscribe(GameReturnToMenuEvent.class, this::onReturnToMenu);
   }
 
   /**
@@ -173,26 +185,21 @@ public class GameControllerScreen extends BaseScreen {
    * the future, they'd go here.
    */
   private void initUIViewSubscriptions() {
-    uiView.attachSubscriptions(gameModel.getExternalEventBus());
+    uiView.attachSubscriptions(gameModel.getExternalEventBus(), gameModel.getSystemEventBus());
   }
 
-  public void pauseGame() {
-    uiView.pause();
-    gameModel.pause();
-  }
-
-  public void unpauseGame() {
-    uiView.unPause();
-    gameModel.unpause();
-  }
-
-  public void returnToMenu() {
-    game.setScreen(new MainMenuScreen(game));
+  private void initUIViewMethodCalls() {
+    uiView.attachMethodCalls((UIModelInputMethods) gameModel);
   }
 
   @Override
   public void render(float deltaTime) {
     deltaTime = Math.min(MAX_DELTA_TIME, Gdx.graphics.getDeltaTime());
+
+    if (returnToMenuNextFrame) {
+      game.setScreen(new MainMenuScreen(game));
+      return;
+    }
 
     if (resetGameNextFrame) {
       resetGameNextFrame = false;
@@ -230,6 +237,13 @@ public class GameControllerScreen extends BaseScreen {
   private void onDescend(DescendEvent event) {
     sceneTransitionView.startDescend(event.layer() + 1);
     gameModel.pause();
+    if (uiView.paused()) {
+      uiView.unPause();
+    }
+  }
+
+  private void onReturnToMenu(GameReturnToMenuEvent event) {
+    returnToMenuNextFrame = true;
   }
 
   private void onGameOver(GameOverEvent event) {

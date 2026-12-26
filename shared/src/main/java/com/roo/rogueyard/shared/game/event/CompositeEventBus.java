@@ -9,8 +9,15 @@ public class CompositeEventBus {
   /** Strictly used for events subscribed to outside the model. */
   public final GameEventBus external;
 
+  /**
+   * Strictly used for events which handle system calls. These are dispatched with no regards to the
+   * current game state, such as if the game is paused or buffering
+   */
+  public final GameEventBus system;
+
   public CompositeEventBus() {
     internal = new GameEventBus();
     external = new GameEventBus();
+    system = new GameEventBus();
   }
 }

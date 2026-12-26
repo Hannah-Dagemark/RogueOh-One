@@ -15,7 +15,10 @@ import com.roo.rogueyard.render.tables.InventoryTable;
 import com.roo.rogueyard.render.tables.LevelBarTable;
 import com.roo.rogueyard.render.tables.PauseButtonTable;
 import com.roo.rogueyard.render.tables.PauseMenuTable;
+import com.roo.rogueyard.shared.game.UIModelInputMethods;
 import com.roo.rogueyard.shared.game.event.GameEventBus;
+import com.roo.rogueyard.shared.game.event.events.GamePausedEvent;
+import java.util.function.Consumer;
 
 /**
  * The View responsible for rendering the User Interface during the main gameplay loop. This
@@ -36,6 +39,8 @@ public class UIView implements View {
   private PauseButtonTable pauseButtonTable;
   private final Viewport uiViewport;
   private boolean paused;
+
+  private final Consumer<GamePausedEvent> gamePausedEventListener = this::onGamePausedEvent;
 
   public UIView(Stage gameUIStage, boolean debugMode, Vector2 defaultViewportSize) {
     batch = new SpriteBatch();
@@ -62,11 +67,18 @@ public class UIView implements View {
    *
    * @param gameEventBus the game event bus the subscribers should be registered using
    */
-  public void attachSubscriptions(GameEventBus gameEventBus) {
+  public void attachSubscriptions(GameEventBus gameEventBus, GameEventBus systemEventBus) {
+    systemEventBus.subscribe(GamePausedEvent.class, gamePausedEventListener);
+
     this.healthBarTable.addSubscribers(gameEventBus);
     this.levelBarTable.addSubscribers(gameEventBus);
     this.inventoryTable.addSubscribers(gameEventBus);
     this.ammoCountTable.addSubscribers(gameEventBus);
+  }
+
+  public void attachMethodCalls(UIModelInputMethods gameModelUIInputMethods) {
+    this.pauseButtonTable.addMethodCalls(gameModelUIInputMethods);
+    this.pauseMenuTable.addMethodCalls(gameModelUIInputMethods);
   }
 
   @Override
@@ -93,6 +105,14 @@ public class UIView implements View {
     gameUIStage.act(deltaTime);
 
     gameUIStage.draw();
+  }
+
+  private void onGamePausedEvent(GamePausedEvent event) {
+    if (event.isPaused()) {
+      pause();
+    } else {
+      unPause();
+    }
   }
 
   public void pause() {

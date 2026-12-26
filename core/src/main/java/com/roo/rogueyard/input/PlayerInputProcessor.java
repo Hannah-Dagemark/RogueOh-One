@@ -6,8 +6,8 @@ import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.math.Vector3;
-import com.roo.rogueyard.screens.GameControllerScreen;
-import com.roo.rogueyard.shared.game.GameModel;
+import com.roo.rogueyard.shared.game.PlayerInputMethods;
+import com.roo.rogueyard.shared.game.UIModelInputMethods;
 
 /**
  * Processor for the Player class. Used for movement and combat input. Should be lowest in input
@@ -28,8 +28,8 @@ public class PlayerInputProcessor extends InputAdapter {
   private static final int swapHotbarKey = Input.Keys.TAB;
   private static final int pauseKey = Input.Keys.ESCAPE;
 
-  private final GameModel gameModel;
-  private final GameControllerScreen gameControllerScreen;
+  private final PlayerInputMethods gameModelPlayerInputMethods;
+  private final UIModelInputMethods gameModelUIInputMethods;
   private final OrthographicCamera camera;
 
   private boolean left;
@@ -43,18 +43,20 @@ public class PlayerInputProcessor extends InputAdapter {
   /**
    * Creates a player input processor.
    *
-   * @param gameModel The game model.
+   * @param gameModelPlayerInputMethods The player input methods of the GameModel.
    * @param camera The game camera.
    */
   public PlayerInputProcessor(
-      GameControllerScreen gameControllerScreen, GameModel gameModel, OrthographicCamera camera) {
-    this.gameControllerScreen = gameControllerScreen;
-    this.gameModel = gameModel;
+      UIModelInputMethods gameModelUIInputMethods,
+      PlayerInputMethods gameModelPlayerInputMethods,
+      OrthographicCamera camera) {
+    this.gameModelUIInputMethods = gameModelUIInputMethods;
+    this.gameModelPlayerInputMethods = gameModelPlayerInputMethods;
     this.camera = camera;
   }
 
   private void updateInputVector() {
-    gameModel.setMovementInput(
+    gameModelPlayerInputMethods.setMovementInput(
         new Vector2()
             .mulAdd(leftVector, left ? 1 : 0)
             .mulAdd(rightVector, right ? 1 : 0)
@@ -87,19 +89,19 @@ public class PlayerInputProcessor extends InputAdapter {
         yield true;
       }
       case dashKey -> {
-        gameModel.dashInput();
+        gameModelPlayerInputMethods.dashInput();
         yield true;
       }
       case actionKey -> {
-        gameModel.playerActionInput();
+        gameModelPlayerInputMethods.playerActionInput();
         yield true;
       }
       case swapHotbarKey -> {
-        gameModel.playerSwapSlotsInput();
+        gameModelPlayerInputMethods.playerSwapSlotsInput();
         yield true;
       }
       case pauseKey -> {
-        gameControllerScreen.pauseGame();
+        gameModelUIInputMethods.changePauseState();
         yield true;
       }
       default -> false;
@@ -168,10 +170,10 @@ public class PlayerInputProcessor extends InputAdapter {
   private void updatePointerPositionInput(int screenX, int screenY) {
     touchPoint.set(screenX, screenY, 0);
     camera.unproject(touchPoint);
-    gameModel.setPointerPositionInput(new Vector2(touchPoint.x, touchPoint.y));
+    gameModelPlayerInputMethods.setPointerPositionInput(new Vector2(touchPoint.x, touchPoint.y));
   }
 
   private void updatePointerDownInput() {
-    gameModel.setPointerDownInput(dragging);
+    gameModelPlayerInputMethods.setPointerDownInput(dragging);
   }
 }
