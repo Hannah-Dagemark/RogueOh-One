@@ -189,7 +189,7 @@ public class MainMenuScreen extends BaseScreen {
   }
 
   private void startGame() {
-    game.setScreen(new GameControllerScreen(game, seed, devMode));
+    game.setScreen(new GameCoordinatorScreen(game, seed, devMode));
   }
 
   public void changeDebug() {

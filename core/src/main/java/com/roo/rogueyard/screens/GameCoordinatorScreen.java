@@ -33,7 +33,7 @@ import java.util.Random;
  *
  * <p>Acts as the controller part of MVC.
  */
-public class GameControllerScreen extends BaseScreen {
+public class GameCoordinatorScreen extends BaseScreen {
 
   /* The duration of [seconds] a frame is allowed to take */
   private static final float MAX_DELTA_TIME = 0.06f;
@@ -65,43 +65,43 @@ public class GameControllerScreen extends BaseScreen {
   private Stage gameUIStage;
 
   /**
-   * Creates a {@link GameControllerScreen} with no given seed and dev mode disabled
+   * Creates a {@link GameCoordinatorScreen} with no given seed and dev mode disabled
    *
    * @param game The LibGDX game.
    */
-  public GameControllerScreen(Game game) {
+  public GameCoordinatorScreen(Game game) {
     this(game, OptionalInt.empty(), false);
   }
 
   /**
-   * Creates a {@link GameControllerScreen} with dev mode disabled
+   * Creates a {@link GameCoordinatorScreen} with dev mode disabled
    *
    * @param game The LibGDX game.
    * @param seed The game seed.
    */
-  public GameControllerScreen(Game game, int seed) {
+  public GameCoordinatorScreen(Game game, int seed) {
     this(game, seed, false);
   }
 
   /**
-   * Creates a {@link GameControllerScreen}
+   * Creates a {@link GameCoordinatorScreen}
    *
    * @param game The LibGDX game.
    * @param seed The game seed.
    * @param devMode If true renders debug.
    */
-  public GameControllerScreen(Game game, int seed, boolean devMode) {
+  public GameCoordinatorScreen(Game game, int seed, boolean devMode) {
     this(game, OptionalInt.of(seed), devMode);
   }
 
   /**
-   * Creates a {@link GameControllerScreen}
+   * Creates a {@link GameCoordinatorScreen}
    *
    * @param game The LibGDX game.
    * @param seed The game seed, if empty chooses random seed every game restart.
    * @param devMode If true renders debug.
    */
-  public GameControllerScreen(Game game, OptionalInt seed, boolean devMode) {
+  public GameCoordinatorScreen(Game game, OptionalInt seed, boolean devMode) {
     super(game);
 
     this.seed = seed;
