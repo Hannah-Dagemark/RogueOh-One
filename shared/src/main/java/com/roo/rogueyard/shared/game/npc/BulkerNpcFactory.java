@@ -77,7 +77,7 @@ public class BulkerNpcFactory implements NpcFactory {
     Entity enemy = EntityManager.getInstance().createEntity();
     enemy.addComponent(new TransformComponent(position, scale, 0f));
     enemy.addComponent(new PhysicsBodyComponent(bodyBlueprint()));
-    enemy.addComponent(new WanderBehaviourComponent());
+    enemy.addComponent(new WanderBehaviourComponent(3f, 100f, true));
     enemy.addComponent(new AssetSourceComponent(AssetSource.BULKER));
     enemy.addComponent(new HealthComponent(health));
     enemy.addComponent(new BaseDamageComponent(DamageTypes.melee(damage)));
@@ -133,9 +133,7 @@ public class BulkerNpcFactory implements NpcFactory {
     if (bulker.getComponent(HuntBehaviourComponent.class) != null) {
       bulker.removeComponent(HuntBehaviourComponent.class);
     }
-    if (bulker.getComponent(WanderBehaviourComponent.class).wanderTargetPosition != null) {
-      bulker.getComponent(WanderBehaviourComponent.class).wanderTargetPosition = null;
-    }
+    bulker.getComponent(WanderBehaviourComponent.class).stopWandering();
     bulker.addComponent(new HuntBehaviourComponent(target, acceleration, maxVelocity));
   }
 
@@ -144,8 +142,9 @@ public class BulkerNpcFactory implements NpcFactory {
     Entity bulker = trackerAndTracked.tracker();
     Entity target = trackerAndTracked.tracked();
 
-    bulker.getComponent(WanderBehaviourComponent.class).wanderTargetPosition =
-        target.getComponent(TransformComponent.class).position;
+    bulker
+        .getComponent(WanderBehaviourComponent.class)
+        .wanderToPosition(target.getComponent(TransformComponent.class).position);
     bulker.removeComponent(HuntBehaviourComponent.class);
   }
 }

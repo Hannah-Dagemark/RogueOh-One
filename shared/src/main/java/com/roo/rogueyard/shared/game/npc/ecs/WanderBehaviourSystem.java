@@ -2,10 +2,12 @@
 package com.roo.rogueyard.shared.game.npc.ecs;
 
 import com.badlogic.gdx.math.Vector2;
+import com.roo.rogueyard.shared.engine.ecs.ECSManager;
 import com.roo.rogueyard.shared.engine.ecs.ECSSystemSingle;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.game.physics.PhysicsBodyComponent;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
+import com.roo.rogueyard.shared.game.world.WorldManager;
 
 public class WanderBehaviourSystem extends ECSSystemSingle<WanderBehaviourComponent> {
   private static final float acceleration = 30000;
@@ -33,12 +35,21 @@ public class WanderBehaviourSystem extends ECSSystemSingle<WanderBehaviourCompon
         velocity.nor().scl(maxVelocity);
         body.setLinearVelocity(velocity);
       }
-      if (transform.position.epsilonEquals(component.wanderTargetPosition, 0.5f)) {
+      if (transform.position.epsilonEquals(component.wanderTargetPosition, 1f)) {
         component.wanderTargetPosition = null;
       }
-    } else if (component.deltaBetweenWander != 0) {
-      /* TODO: Add random wander to enemies */
-      return;
+    } else if (component.wandering) {
+      component.subtractWanderDelta(ECSManager.getInstance().getDeltaTime());
+      if (component.getRemainingDelta() == 0) {
+        Vector2 entityPosition = entity.getComponent(TransformComponent.class).position;
+        var positionAttempt =
+            WorldManager.getInstance()
+                .getCurrentLayer()
+                .getPositionWithSpaceNearOrigin(
+                    5, component.wanderMovementDistanceMaximum, entityPosition, true);
+        positionAttempt.ifPresent(position -> component.wanderTargetPosition = position);
+        component.resetWanderDelta();
+      }
     }
   }
 }

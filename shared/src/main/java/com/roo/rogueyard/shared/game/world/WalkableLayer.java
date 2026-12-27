@@ -335,6 +335,24 @@ public class WalkableLayer {
                 worldPositionToTilePosition(playerSpawnPoint)));
   }
 
+  public Optional<Vector2> getPositionWithSpaceNearOrigin(
+      int zoneDiameter, float maximumDistanceFromOrigin, Vector2 origin) {
+    return getPositionWithSpaceNearOrigin(zoneDiameter, maximumDistanceFromOrigin, origin, false);
+  }
+
+  public Optional<Vector2> getPositionWithSpaceNearOrigin(
+      int zoneDiameter,
+      float maximumDistanceFromOrigin,
+      Vector2 origin,
+      boolean needsLineOfSightToOrigin) {
+    return findPositionSatisfying(position ->
+        inBounds(position, zoneDiameter)
+            && !awayFromPosition(
+                position, maximumDistanceFromOrigin, worldPositionToTilePosition(origin))
+            && (!needsLineOfSightToOrigin
+                || hasLineOfSight(origin, tilePositionToWorldPosition(position))));
+  }
+
   /**
    * Finds a position satisfying the given requirement.
    *
