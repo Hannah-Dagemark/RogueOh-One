@@ -27,17 +27,18 @@ public class TrackingBehaviourSystem extends ECSSystemSingle<TrackingBehaviourCo
   @Override
   protected void updateSingle(Entity entity, TrackingBehaviourComponent trackingBehaviour) {
     var transform = entity.getComponent(TransformComponent.class);
-    var huntBehaviour = entity.getComponent(HuntBehaviourComponent.class);
+    Entity trackedEntity = trackingBehaviour.trackedEntity;
 
-    if (huntBehaviour != null) {
-      var huntedTransform = huntBehaviour.huntTarget.getComponent(TransformComponent.class);
-      var delta = new Vector2(transform.position).sub(huntedTransform.position);
+    if (trackedEntity != null) {
+      var trackedTransform = trackedEntity.getComponent(TransformComponent.class);
+      var delta = new Vector2(transform.position).sub(trackedTransform.position);
 
       if (delta.len() > trackingBehaviour.trackingDistance
           || !WorldManager.getInstance()
-              .hasLineOfSightInCurrentLayer(transform.position, huntedTransform.position)) {
+              .hasLineOfSightInCurrentLayer(transform.position, trackedTransform.position)) {
         trackingBehaviour.onTrackingBrokenWithTarget.accept(
-            new TrackingBehaviourComponent.TrackerAndTracked(entity, huntBehaviour.huntTarget));
+            new TrackingBehaviourComponent.TrackerAndTracked(entity, trackedEntity));
+        trackingBehaviour.trackedEntity = null;
       }
     } else {
       Map<Entity, AllegianceComponent> eligibleTargets =
@@ -49,6 +50,7 @@ public class TrackingBehaviourSystem extends ECSSystemSingle<TrackingBehaviourCo
         if (isEligibleTarget(entity, targetEntity, trackingBehaviour)) {
           trackingBehaviour.onLockedTarget.accept(
               new TrackingBehaviourComponent.TrackerAndTracked(entity, targetEntity));
+          trackingBehaviour.trackedEntity = targetEntity;
         }
       }
     }

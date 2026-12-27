@@ -83,7 +83,7 @@ public class BulkerNpcFactory implements NpcFactory {
     enemy.addComponent(new BaseDamageComponent(DamageTypes.melee(damage)));
     enemy.addComponent(
         new TrackingBehaviourComponent(50, this::onLockedTarget, this::onTrackingBrokenWithTarget));
-    enemy.addComponent(new VisualComponent(VisualType.ENEMY, true));
+    enemy.addComponent(new VisualComponent(VisualType.BULKER, true));
     enemy.addComponent(new XpComponent(xp));
     enemy.addComponent(new AllegianceComponent(AllegianceType.HOSTILE));
     enemy.addComponent(new DeathComponent(onDeath(enemy)));

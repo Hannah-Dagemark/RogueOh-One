@@ -6,6 +6,7 @@ public enum AssetSource {
   PLAYER,
   GOOBER,
   BULKER,
+  PEEPER,
   DESCEND_POINT,
   TRACTOR,
   GAME,

@@ -10,6 +10,7 @@ import com.roo.rogueyard.shared.engine.utils.seed.RandomRef;
 import com.roo.rogueyard.shared.game.item.Item;
 import com.roo.rogueyard.shared.game.item.items.Rock;
 import com.roo.rogueyard.shared.game.npc.BulkerNpcFactory;
+import com.roo.rogueyard.shared.game.npc.PeeperNpcFactory;
 import com.roo.rogueyard.shared.game.physics.LayerBodyFactory;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.visual.VisualComponent;
@@ -139,13 +140,18 @@ public class WalkableLayer {
    */
   private Entity[] generateEnemies(Random randomNumberGenerator, int difficultyFactor) {
     BulkerNpcFactory standardEnemyFactory = new BulkerNpcFactory(randomNumberGenerator);
+    PeeperNpcFactory specialEnemyFactory = new PeeperNpcFactory(randomNumberGenerator);
     int amountOfEnemies = randomNumberGenerator.nextInt(difficultyFactor, difficultyFactor * 2);
     Entity[] enemies = new Entity[amountOfEnemies];
     for (int i = 0; i < amountOfEnemies; i++) {
       Vector2 position =
           tryGetPositionWithSpace(
               ENEMY_SPAWN_ZONE_DIAMETER, ENEMY_MIN_DISTANCE_TO_PLAYER_SPAWN_POINT);
-      enemies[i] = standardEnemyFactory.createNPC(position);
+      if (i % 3 == 2) {
+        enemies[i] = specialEnemyFactory.createNPC(position);
+      } else {
+        enemies[i] = standardEnemyFactory.createNPC(position);
+      }
     }
     return enemies;
   }

@@ -17,6 +17,8 @@ public class TrackingBehaviourComponent implements Component {
   /** The maximum vision distance of the player. */
   public float trackingDistance;
 
+  public Entity trackedEntity = null;
+
   public Consumer<TrackerAndTracked> onLockedTarget;
   public Consumer<TrackerAndTracked> onTrackingBrokenWithTarget;
 

@@ -32,7 +32,11 @@ public class WanderBehaviourComponent implements Component {
   }
 
   public void wanderToPosition(Vector2 position) {
-    wandering = true;
+    wanderToPosition(position, true);
+  }
+
+  public void wanderToPosition(Vector2 position, boolean wanderAfterArrival) {
+    wandering = wanderAfterArrival;
     remainingWanderDelta = deltaBetweenWander;
     wanderTargetPosition = position;
   }
