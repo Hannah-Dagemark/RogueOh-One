@@ -177,6 +177,11 @@ public class PlayerEntity extends Entity {
         Usable primary = (Usable) this.getComponent(InventoryComponent.class).getPrimary();
         var transform = getComponent(TransformComponent.class);
         var worldPosition = new Vector2(transform.position).add(relativePointerPosition);
+        System.out.println(
+            "Attacker position "
+                + this.getComponent(TransformComponent.class).position
+                + "\nAttacked position "
+                + worldPosition);
         primary.use(new UseInput(this, worldPosition));
       }
     }

@@ -10,6 +10,7 @@ import com.roo.rogueyard.shared.engine.utils.seed.RandomRef;
 import com.roo.rogueyard.shared.game.item.Item;
 import com.roo.rogueyard.shared.game.item.items.Rock;
 import com.roo.rogueyard.shared.game.npc.BulkerNpcFactory;
+import com.roo.rogueyard.shared.game.npc.PeeperNpcFactory;
 import com.roo.rogueyard.shared.game.physics.LayerBodyFactory;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.visual.VisualComponent;
@@ -139,13 +140,18 @@ public class WalkableLayer {
    */
   private Entity[] generateEnemies(Random randomNumberGenerator, int difficultyFactor) {
     BulkerNpcFactory standardEnemyFactory = new BulkerNpcFactory(randomNumberGenerator);
+    PeeperNpcFactory specialEnemyFactory = new PeeperNpcFactory(randomNumberGenerator);
     int amountOfEnemies = randomNumberGenerator.nextInt(difficultyFactor, difficultyFactor * 2);
     Entity[] enemies = new Entity[amountOfEnemies];
     for (int i = 0; i < amountOfEnemies; i++) {
       Vector2 position =
           tryGetPositionWithSpace(
               ENEMY_SPAWN_ZONE_DIAMETER, ENEMY_MIN_DISTANCE_TO_PLAYER_SPAWN_POINT);
-      enemies[i] = standardEnemyFactory.createNPC(position);
+      if (i % 3 == 2) {
+        enemies[i] = specialEnemyFactory.createNPC(position);
+      } else {
+        enemies[i] = standardEnemyFactory.createNPC(position);
+      }
     }
     return enemies;
   }
@@ -335,6 +341,24 @@ public class WalkableLayer {
                 worldPositionToTilePosition(playerSpawnPoint)));
   }
 
+  public Optional<Vector2> getPositionWithSpaceNearOrigin(
+      int zoneDiameter, float maximumDistanceFromOrigin, Vector2 origin) {
+    return getPositionWithSpaceNearOrigin(zoneDiameter, maximumDistanceFromOrigin, origin, false);
+  }
+
+  public Optional<Vector2> getPositionWithSpaceNearOrigin(
+      int zoneDiameter,
+      float maximumDistanceFromOrigin,
+      Vector2 origin,
+      boolean needsLineOfSightToOrigin) {
+    return findPositionSatisfying(position ->
+        inBounds(position, zoneDiameter)
+            && !awayFromPosition(
+                position, maximumDistanceFromOrigin, worldPositionToTilePosition(origin))
+            && (!needsLineOfSightToOrigin
+                || hasLineOfSight(origin, tilePositionToWorldPosition(position))));
+  }
+
   /**
    * Finds a position satisfying the given requirement.
    *
@@ -383,6 +407,25 @@ public class WalkableLayer {
             return false;
           }
         }
+      }
+    }
+    return true;
+  }
+
+  boolean hasLineOfSight(Vector2 origin, Vector2 destination) {
+    origin = worldPositionToTilePosition(origin);
+    destination = worldPositionToTilePosition(destination);
+    Vector2 directionVector = new Vector2(destination).sub(origin).setLength(1);
+    int i = 0;
+    for (Vector2 checkPosition = new Vector2(origin);
+        !checkPosition.epsilonEquals(destination, 1);
+        checkPosition.add(directionVector)) {
+      if (getLayerLayout()[(int) checkPosition.x][(int) checkPosition.y] == 1) {
+        return false;
+      }
+      i += 1;
+      if (i > 1000) {
+        throw new RuntimeException("Too many checks");
       }
     }
     return true;

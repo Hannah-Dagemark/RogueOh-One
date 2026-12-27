@@ -9,5 +9,6 @@ public enum AllegianceType {
   FRIENDLY,
   WARY,
   NEUTRAL,
-  HOSTILE
+  HOSTILE,
+  CONSPICUOUS,
 }

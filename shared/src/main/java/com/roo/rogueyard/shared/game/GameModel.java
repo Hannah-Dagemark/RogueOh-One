@@ -29,8 +29,10 @@ import com.roo.rogueyard.shared.game.event.events.UpdateAmmoEvent;
 import com.roo.rogueyard.shared.game.event.events.UpdateHealthEvent;
 import com.roo.rogueyard.shared.game.item.InventoryComponent;
 import com.roo.rogueyard.shared.game.item.items.ShotgunShell;
+import com.roo.rogueyard.shared.game.npc.ecs.AttackBehaviourSystem;
 import com.roo.rogueyard.shared.game.npc.ecs.HuntBehaviourSystem;
 import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourSystem;
+import com.roo.rogueyard.shared.game.npc.ecs.WanderBehaviourSystem;
 import com.roo.rogueyard.shared.game.npc.ecs.XpComponent;
 import com.roo.rogueyard.shared.game.physics.PhysicsSystem;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
@@ -109,12 +111,14 @@ public final class GameModel {
     new ResistanceSystem();
     new HealthSystem(eventBus);
     new PhysicsSystem();
+    new WanderBehaviourSystem();
     new TrackingBehaviourSystem();
     new HuntBehaviourSystem();
     new VelocitySystem();
     new VelocityFactorSystem();
     new VisualSystem(eventBus);
     new LevelSystem(eventBus);
+    new AttackBehaviourSystem();
   }
 
   private void initWorld() {

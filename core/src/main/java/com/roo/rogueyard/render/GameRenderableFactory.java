@@ -16,7 +16,8 @@ public final class GameRenderableFactory {
   public GameRenderable fromVisualComponent(VisualComponent visual, Entity entity) {
     return switch (visual.visualType) {
       case VisualType.PLAYER -> createPlayer(visual, entity);
-      case VisualType.ENEMY -> createEnemy(visual, entity);
+      case VisualType.BULKER -> createBulker(visual, entity);
+      case VisualType.PEEPER -> createPeeper(visual, entity);
       case VisualType.DESCENDPOINT -> createDescendPoint(visual, entity);
       case VisualType.BULLET -> createBullet(visual, entity);
       case VisualType.ROCK -> createRock(visual, entity);
@@ -38,8 +39,13 @@ public final class GameRenderableFactory {
     return new GameRenderableEntity(sprite, entity);
   }
 
-  private GameRenderable createEnemy(VisualComponent visual, Entity entity) {
+  private GameRenderable createBulker(VisualComponent visual, Entity entity) {
     var sprite = new Sprite(Assets.getTexture("bulker.png"));
+    return new GameRenderableEntity(sprite, entity);
+  }
+
+  private GameRenderable createPeeper(VisualComponent visual, Entity entity) {
+    var sprite = new Sprite(Assets.getTexture("peeper.png"));
     return new GameRenderableEntity(sprite, entity);
   }
 

@@ -7,7 +7,8 @@ package com.roo.rogueyard.shared.game.visual;
  */
 public enum VisualType {
   PLAYER,
-  ENEMY,
+  BULKER,
+  PEEPER,
   DESCENDPOINT,
   BULLET,
   ROCK,

@@ -23,7 +23,9 @@ import com.roo.rogueyard.shared.game.item.items.SawedOffDoubleBarrelShotgun;
 import com.roo.rogueyard.shared.game.item.items.ScrappyRevolver;
 import com.roo.rogueyard.shared.game.item.items.TheFirstRock;
 import com.roo.rogueyard.shared.game.item.items.UltraRifle;
+import com.roo.rogueyard.shared.game.npc.ecs.HuntBehaviourComponent;
 import com.roo.rogueyard.shared.game.npc.ecs.TrackingBehaviourComponent;
+import com.roo.rogueyard.shared.game.npc.ecs.WanderBehaviourComponent;
 import com.roo.rogueyard.shared.game.npc.ecs.XpComponent;
 import com.roo.rogueyard.shared.game.physics.BodyBlueprint;
 import com.roo.rogueyard.shared.game.physics.PhysicsBodyComponent;
@@ -51,6 +53,8 @@ public class BulkerNpcFactory implements NpcFactory {
   private static final float linearDamping = 1f;
   private static final float density = 3f;
   private static final Vector2 scale = new Vector2(1f, 1f);
+  private static final float acceleration = 30000;
+  private static final float maxVelocity = 0.01f;
 
   private final Random random;
 
@@ -73,11 +77,13 @@ public class BulkerNpcFactory implements NpcFactory {
     Entity enemy = EntityManager.getInstance().createEntity();
     enemy.addComponent(new TransformComponent(position, scale, 0f));
     enemy.addComponent(new PhysicsBodyComponent(bodyBlueprint()));
+    enemy.addComponent(new WanderBehaviourComponent(3f, 100f, true));
     enemy.addComponent(new AssetSourceComponent(AssetSource.BULKER));
     enemy.addComponent(new HealthComponent(health));
     enemy.addComponent(new BaseDamageComponent(DamageTypes.melee(damage)));
-    enemy.addComponent(new TrackingBehaviourComponent(200));
-    enemy.addComponent(new VisualComponent(VisualType.ENEMY, true));
+    enemy.addComponent(
+        new TrackingBehaviourComponent(50, this::onLockedTarget, this::onTrackingBrokenWithTarget));
+    enemy.addComponent(new VisualComponent(VisualType.BULKER, true));
     enemy.addComponent(new XpComponent(xp));
     enemy.addComponent(new AllegianceComponent(AllegianceType.HOSTILE));
     enemy.addComponent(new DeathComponent(onDeath(enemy)));
@@ -119,5 +125,26 @@ public class BulkerNpcFactory implements NpcFactory {
             .dropItemOntoLayer(item.get(), enemy.getComponent(TransformComponent.class).position);
       }
     };
+  }
+
+  private void onLockedTarget(TrackingBehaviourComponent.TrackerAndTracked trackerAndTracked) {
+    Entity bulker = trackerAndTracked.tracker();
+    Entity target = trackerAndTracked.tracked();
+    if (bulker.getComponent(HuntBehaviourComponent.class) != null) {
+      bulker.removeComponent(HuntBehaviourComponent.class);
+    }
+    bulker.getComponent(WanderBehaviourComponent.class).stopWandering();
+    bulker.addComponent(new HuntBehaviourComponent(target, acceleration, maxVelocity));
+  }
+
+  private void onTrackingBrokenWithTarget(
+      TrackingBehaviourComponent.TrackerAndTracked trackerAndTracked) {
+    Entity bulker = trackerAndTracked.tracker();
+    Entity target = trackerAndTracked.tracked();
+
+    bulker
+        .getComponent(WanderBehaviourComponent.class)
+        .wanderToPosition(target.getComponent(TransformComponent.class).position);
+    bulker.removeComponent(HuntBehaviourComponent.class);
   }
 }
