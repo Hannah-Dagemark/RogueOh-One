@@ -76,7 +76,7 @@ public class BulkerNpcFactory implements NpcFactory {
     enemy.addComponent(new AssetSourceComponent(AssetSource.BULKER));
     enemy.addComponent(new HealthComponent(health));
     enemy.addComponent(new BaseDamageComponent(DamageTypes.melee(damage)));
-    enemy.addComponent(new TrackingBehaviourComponent(200));
+    enemy.addComponent(new TrackingBehaviourComponent(50));
     enemy.addComponent(new VisualComponent(VisualType.ENEMY, true));
     enemy.addComponent(new XpComponent(xp));
     enemy.addComponent(new AllegianceComponent(AllegianceType.HOSTILE));

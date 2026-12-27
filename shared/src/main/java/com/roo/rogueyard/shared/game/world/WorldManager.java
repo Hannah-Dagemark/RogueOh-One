@@ -1,6 +1,7 @@
 /* (C)2026 Rogue Oh-One: Arvid Mellegård, Hampus Blix, Hannah Dagemark, Love Lysell Berglund */
 package com.roo.rogueyard.shared.game.world;
 
+import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.shared.engine.HasStaticState;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
 import com.roo.rogueyard.shared.engine.utils.seed.PseudoSeed;
@@ -82,6 +83,10 @@ public final class WorldManager implements HasStaticState {
    */
   public int getCurrentLayerNumber() {
     return currentMap.getCurrentLayerPosition();
+  }
+
+  public boolean hasLineOfSightInCurrentLayer(Vector2 origin, Vector2 destination) {
+    return currentMap.getCurrentLayer().hasLineOfSight(origin, destination);
   }
 
   /**

@@ -388,6 +388,25 @@ public class WalkableLayer {
     return true;
   }
 
+  boolean hasLineOfSight(Vector2 origin, Vector2 destination) {
+    origin = worldPositionToTilePosition(origin);
+    destination = worldPositionToTilePosition(destination);
+    Vector2 directionVector = new Vector2(destination).sub(origin).setLength(1);
+    int i = 0;
+    for (Vector2 checkPosition = new Vector2(origin);
+        !checkPosition.epsilonEquals(destination, 1);
+        checkPosition.add(directionVector)) {
+      if (getLayerLayout()[(int) checkPosition.x][(int) checkPosition.y] == 1) {
+        return false;
+      }
+      i += 1;
+      if (i > 1000) {
+        throw new RuntimeException("Too many checks");
+      }
+    }
+    return true;
+  }
+
   /**
    * If the given position is at least the given minimum distance away from other given position
    *

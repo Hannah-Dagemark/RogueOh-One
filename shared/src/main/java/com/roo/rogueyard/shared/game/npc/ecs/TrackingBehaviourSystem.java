@@ -9,6 +9,7 @@ import com.roo.rogueyard.shared.game.combat.AllegianceComponent;
 import com.roo.rogueyard.shared.game.combat.AllegianceType;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
 import com.roo.rogueyard.shared.game.player.PlayerEntity;
+import com.roo.rogueyard.shared.game.world.WorldManager;
 import java.util.Map;
 
 /**
@@ -40,7 +41,9 @@ public class TrackingBehaviourSystem extends ECSSystemSingle<TrackingBehaviourCo
       var huntedTransform = huntBehaviour.huntTarget.getComponent(TransformComponent.class);
       var delta = new Vector2(transform.position).sub(huntedTransform.position);
 
-      if (delta.len() > trackingBehaviour.trackingDistance) {
+      if (delta.len() > trackingBehaviour.trackingDistance
+          || !WorldManager.getInstance()
+              .hasLineOfSightInCurrentLayer(transform.position, huntedTransform.position)) {
         entity.removeComponent(HuntBehaviourComponent.class);
       }
     } else {
@@ -52,36 +55,40 @@ public class TrackingBehaviourSystem extends ECSSystemSingle<TrackingBehaviourCo
         var targetTransform = target.getValue();
         Vector2 delta = new Vector2(transform.position).sub(targetTransform.position);
         if (delta.len() <= trackingBehaviour.trackingDistance) {
-          /*
-           * First, check if the target has a TrackingBehaviourComponent. Then, if it
-           * does, check allegiance. TODO: refactor allegiance from hunting component to
-           * combat-ish component change here when that's done
-           */
-          if (targetEntity.getComponent(TrackingBehaviourComponent.class) != null) {
-            var targetTrackingBehaviour =
-                targetEntity.getComponent(TrackingBehaviourComponent.class);
+          if (WorldManager.getInstance()
+              .hasLineOfSightInCurrentLayer(transform.position, targetTransform.position)) {
+            /*
+             * First, check if the target has a TrackingBehaviourComponent. Then, if it
+             * does, check allegiance. TODO: refactor allegiance from hunting component to
+             * combat-ish component change here when that's done
+             */
+            if (targetEntity.getComponent(TrackingBehaviourComponent.class) != null) {
+              var targetTrackingBehaviour =
+                  targetEntity.getComponent(TrackingBehaviourComponent.class);
 
-            AllegianceType allegianceA = null;
-            AllegianceType allegianceB = null;
+              AllegianceType allegianceA = null;
+              AllegianceType allegianceB = null;
 
-            if (targetEntity.getComponent(AllegianceComponent.class) != null) {
-              allegianceB = targetEntity.getComponent(AllegianceComponent.class).allegiance;
-            }
-            if (entity.getComponent(AllegianceComponent.class) != null) {
-              allegianceA = entity.getComponent(AllegianceComponent.class).allegiance;
-            }
+              if (targetEntity.getComponent(AllegianceComponent.class) != null) {
+                allegianceB = targetEntity.getComponent(AllegianceComponent.class).allegiance;
+              }
+              if (entity.getComponent(AllegianceComponent.class) != null) {
+                allegianceA = entity.getComponent(AllegianceComponent.class).allegiance;
+              }
 
-            if (allegianceA == allegianceB) {
+              if (allegianceA == allegianceB) {
+                continue;
+              }
+
+            } else if (targetEntity.getClass() != PlayerEntity.class) {
               continue;
             }
-
-          } else if (targetEntity.getClass() != PlayerEntity.class) {
-            continue;
+            // TODO: Move the acceleration and such to somewhere else.
+            // This should be defined per enemy.
+            entity.addComponent(
+                new HuntBehaviourComponent(targetEntity, acceleration, maxVelocity));
+            break;
           }
-          // TODO: Move the acceleration and such to somewhere else.
-          // This should be defined per enemy.
-          entity.addComponent(new HuntBehaviourComponent(targetEntity, acceleration, maxVelocity));
-          break;
         }
       }
     }
