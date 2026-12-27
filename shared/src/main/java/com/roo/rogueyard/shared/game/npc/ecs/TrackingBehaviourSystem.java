@@ -5,6 +5,7 @@ import com.badlogic.gdx.math.Vector2;
 import com.roo.rogueyard.shared.engine.ecs.ComponentManager;
 import com.roo.rogueyard.shared.engine.ecs.ECSSystemSingle;
 import com.roo.rogueyard.shared.engine.ecs.Entity;
+import com.roo.rogueyard.shared.engine.ecs.EntityManager;
 import com.roo.rogueyard.shared.game.combat.AllegianceComponent;
 import com.roo.rogueyard.shared.game.combat.AllegianceType;
 import com.roo.rogueyard.shared.game.physics.TransformComponent;
@@ -37,14 +38,32 @@ public class TrackingBehaviourSystem extends ECSSystemSingle<TrackingBehaviourCo
     var transform = entity.getComponent(TransformComponent.class);
     var huntBehaviour = entity.getComponent(HuntBehaviourComponent.class);
 
-    if (huntBehaviour != null) {
+    if (huntBehaviour != null
+        && huntBehaviour.huntTarget.getComponent(AllegianceComponent.class).allegiance
+            == AllegianceType.CONSPICUOUS) {
+      var huntedTransform = huntBehaviour.huntTarget.getComponent(TransformComponent.class);
+      if (transform.position.epsilonEquals(huntedTransform.position, 1)) {
+        entity.removeComponent(HuntBehaviourComponent.class);
+        huntBehaviour = null;
+      }
+    }
+
+    if (huntBehaviour != null
+        && huntBehaviour.huntTarget.getComponent(AllegianceComponent.class).allegiance
+            != AllegianceType.CONSPICUOUS) {
       var huntedTransform = huntBehaviour.huntTarget.getComponent(TransformComponent.class);
       var delta = new Vector2(transform.position).sub(huntedTransform.position);
 
       if (delta.len() > trackingBehaviour.trackingDistance
           || !WorldManager.getInstance()
               .hasLineOfSightInCurrentLayer(transform.position, huntedTransform.position)) {
+        Entity lastKnownLocationEntity = EntityManager.getInstance().createEntity();
+        lastKnownLocationEntity.addComponent(new TransformComponent(huntedTransform.position));
+        lastKnownLocationEntity.addComponent(new AllegianceComponent(AllegianceType.CONSPICUOUS));
+
         entity.removeComponent(HuntBehaviourComponent.class);
+        entity.addComponent(
+            new HuntBehaviourComponent(lastKnownLocationEntity, acceleration, maxVelocity));
       }
     } else {
       Map<Entity, TransformComponent> eligibleTargets =
@@ -85,6 +104,9 @@ public class TrackingBehaviourSystem extends ECSSystemSingle<TrackingBehaviourCo
             }
             // TODO: Move the acceleration and such to somewhere else.
             // This should be defined per enemy.
+            if (entity.getComponent(HuntBehaviourComponent.class) != null) {
+              entity.removeComponent(HuntBehaviourComponent.class);
+            }
             entity.addComponent(
                 new HuntBehaviourComponent(targetEntity, acceleration, maxVelocity));
             break;
